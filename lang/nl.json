@@ -37,10 +37,6 @@
 "s_card_err": "16 tekens verwacht, {n} gekregen",
 "st_title": "Status",
 "st_checking": "Controleren...",
-"st_online": "Online",
-"st_offline": "Offline",
-"st_resp": "Antwoord in {ms} ms. Laatst gecontroleerd: {time}.",
-"st_fail": "Controle mislukt (HTTP {n}).",
 "f_title": "Vrienden & beloningen",
 "f_code": "Jouw vriendcode",
 "f_copy": "Kopiëren",
@@ -262,5 +258,6 @@
 "c_quit": "Stoppen",
 "c_buy_title": "Wii-punten kopen met een creditcard",
 "c_buy_text": "Shroombrew is gratis, dus Wii-punten zijn ook gratis. Kopen met een creditcard kan hier niet.",
-"c_buy_text2": "Om Wii-punten toe te voegen, wissel je een Wii-puntenkaart in. Je krijgt een kaartcode op {site}."
+"c_buy_text2": "Om Wii-punten toe te voegen, wissel je een Wii-puntenkaart in. Je krijgt een kaartcode op {site}.",
+"er_unavailable": "Die titel is niet beschikbaar."
 }

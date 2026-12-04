@@ -9,7 +9,7 @@
 html{background:#fff}
 body{margin:0;color:var(--ink);font-family:"WiiShop","Segoe UI","Hiragino Sans","Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans CJK KR","Malgun Gothic","Microsoft YaHei",system-ui,sans-serif;font-size:18px;line-height:1.5;
   background:linear-gradient(90deg,var(--edge) 0,#fff 70px,#fff calc(100% - 70px),var(--edge) 100%);min-height:100vh}
-.wrap{max-width:900px;margin:0 auto;padding:0 28px 60px}
+.wrap{max-width:900px;margin:0 auto;padding:0 28px 60px;padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
 header.top{padding-top:22px;position:relative}
 h1{margin:0;color:var(--cyan);font-weight:normal;font-size:38px;line-height:1.2}
 h2{color:var(--cyan);font-weight:normal;font-size:26px;margin:0 0 8px}
@@ -52,11 +52,11 @@ th{color:var(--cyan-d);font-weight:normal;cursor:pointer;white-space:nowrap}
   box-shadow:0 0 0 3px #fff,0 0 0 5px var(--cyan),0 8px 24px rgba(0,0,0,.18)}
 .card .face{position:relative;aspect-ratio:920/460;width:100%;background-size:cover;background-position:center;
   display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 14px}
-.card[data-pts="1000"] .face{background-image:url("cards/card-1000.png");box-shadow:0 0 0 3px #fff,0 0 0 5px #34beed}
-.card[data-pts="2000"] .face{background-image:url("cards/card-2000.png");box-shadow:0 0 0 3px #fff,0 0 0 5px #2e86de}
-.card[data-pts="3000"] .face{background-image:url("cards/card-3000.png");box-shadow:0 0 0 3px #fff,0 0 0 5px #8e44ad}
-.card[data-pts="4000"] .face{background-image:url("cards/card-4000.png");box-shadow:0 0 0 3px #fff,0 0 0 5px #16a085}
-.card[data-pts="5000"] .face{background-image:url("cards/card-5000.png");box-shadow:0 0 0 3px #fff,0 0 0 5px #f39c12}
+.card[data-pts="1000"] .face{background-image:url("card-art/card-1000.png");box-shadow:0 0 0 3px #fff,0 0 0 5px #34beed}
+.card[data-pts="2000"] .face{background-image:url("card-art/card-2000.png");box-shadow:0 0 0 3px #fff,0 0 0 5px #2e86de}
+.card[data-pts="3000"] .face{background-image:url("card-art/card-3000.png");box-shadow:0 0 0 3px #fff,0 0 0 5px #8e44ad}
+.card[data-pts="4000"] .face{background-image:url("card-art/card-4000.png");box-shadow:0 0 0 3px #fff,0 0 0 5px #16a085}
+.card[data-pts="5000"] .face{background-image:url("card-art/card-5000.png");box-shadow:0 0 0 3px #fff,0 0 0 5px #f39c12}
 .card .face small{display:block;opacity:.95;letter-spacing:1px;text-transform:uppercase;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .card .face .num{font-size:26px;letter-spacing:3px;margin:6px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap;word-break:break-all;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .card .face .pts{position:absolute;right:16px;top:12px;font-size:30px;font-weight:bold;text-shadow:0 1px 2px rgba(0,0,0,.3)}
@@ -66,4 +66,98 @@ th{color:var(--cyan-d);font-weight:normal;cursor:pointer;white-space:nowrap}
 .cardlist .card{margin-left:0}
 .timer{font-size:20px;color:var(--cyan-d)}
 .big{font-size:32px;letter-spacing:2px;color:var(--cyan-d)}
-@media(max-width:560px){.wrap{padding:0 14px 40px}h1{font-size:30px}.card .face .num{font-size:20px;letter-spacing:1px}.card .body{padding:12px 14px 16px}}
+@media(max-width:560px){.wrap{padding:0 14px 40px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}h1{font-size:30px}.card .face .num{font-size:20px;letter-spacing:1px}.card .body{padding:12px 14px 16px}}
+
+/* ---- Wii polish: glossy pill buttons, soft press, no grey tap flash ---- */
+button,.btn{background:linear-gradient(#fff,#eef9fe);box-shadow:0 1px 0 #bfe8f8,inset 0 1px 0 #fff;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,box-shadow .15s,transform .05s}
+button:hover,.btn:hover{background:linear-gradient(#fff,#dcf3fd);box-shadow:0 0 0 3px rgba(52,190,237,.25)}
+button:active,.btn:active{transform:translateY(1px)}
+button.main,.btn.main{background:linear-gradient(#5dd0f6,#2db4ea)}
+a,nav a,select,input,label{touch-action:manipulation;-webkit-tap-highlight-color:rgba(52,190,237,.2)}
+
+/* ---- the shop's grey loading ring, top left ---- */
+#busy{position:fixed;top:10px;left:10px;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));width:56px;height:56px;opacity:0;pointer-events:none;z-index:2147483000;transition:opacity .25s}
+/* quick loads never show it */
+#busy.on{opacity:1;transition-delay:.2s;animation:sb-spin 1.1s linear infinite}
+@keyframes sb-spin{to{transform:rotate(360deg)}}
+
+/* ---- Important Info, drawn like the box on the Wii Shop Channel's start
+   page (W_01): flat cyan title bar, white rows that light up when pointed at,
+   the animated NEW badge in a column on the left. Sizes are the Wii's x1.4. ---- */
+.ii{margin:0 0 22px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 0 14px rgba(0,0,0,.22)}
+.ii-head{background:#34beed;color:#fff;font-size:28px;line-height:41px;text-align:center}
+.ii-list{list-style:none;margin:0;padding:0 0 6px}
+.ii-row{display:flex;align-items:center;width:100%;min-height:35px;margin:0;padding:0 14px 0 0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;color:#333;font-size:20px;text-align:left;line-height:1.25;transform:none}
+.ii-row:hover,.ii-row:focus-visible{background:#c4f1fc;box-shadow:none;outline:0}
+.ii-row:active{background:#96d9ef;transform:none}
+.ii-n{flex:none;width:84px;text-align:center;line-height:0}
+.ii-n img{width:48px;height:20px}
+.ii-title{flex:1;min-width:0;padding:5px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ii-body{display:none;margin:0 14px 8px 84px;padding:8px 12px;border-radius:6px;background:#f2fbfe;color:#444;font-size:17px}
+.ii-when{display:block;color:var(--mute);font-size:14px}
+.ii-list li.open .ii-body{display:block}
+.ii-list li.open .ii-row{background:#c4f1fc}
+.ii-older{display:block;margin:-14px 4px 18px auto;padding:0;min-height:0;border:0;background:none;box-shadow:none;color:var(--cyan-d);font-size:15px;text-decoration:underline}
+.ii-older:hover{background:none;box-shadow:none}
+
+/* ---- status page, laid out like a classic status page ---- */
+.st-banner{border-radius:12px;padding:14px 20px;color:#fff;font-size:22px;margin:0 0 18px;background:#2fcc66}
+.st-banner.st-minor{background:#f1c40f;color:#3a3000}
+.st-banner.st-major{background:#e67e22}
+.st-banner.st-critical{background:#e74c3c}
+.st-banner.st-wait{background:var(--pale);color:var(--cyan-d)}
+.st-notice{border:2px solid #f1c40f;background:#fffbea;border-radius:12px;padding:10px 16px;margin:0 0 18px}
+.st-notice p{margin:4px 0 0}
+.st-group{border:2px solid var(--edge);border-radius:12px;margin:0 0 18px;background:#fff;overflow:hidden}
+.st-ghead{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;border-radius:0;box-shadow:none;background:var(--pale);padding:10px 16px;font-size:19px;color:var(--ink);text-align:left}
+.st-ghead:hover{background:#dcf3fd;box-shadow:none}
+.st-ghead::before{content:"\2212";display:inline-block;width:1em;color:var(--cyan-d)}
+.st-group.closed .st-ghead::before{content:"+"}
+.st-group.closed .st-comps{display:none}
+.st-gname{flex:1}
+.st-comp{padding:12px 16px 10px;background:radial-gradient(circle,#c4c4c4 1.1px,transparent 1.6px) 0 100%/8px 6px repeat-x}
+.st-comp:last-child{background:none}
+.st-ctop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.st-cname{font-size:17px}
+.st-state{font-size:15px;white-space:nowrap}
+.st-c-operational{color:#1e9e51}.st-c-degraded_performance{color:#b7950b}.st-c-partial_outage{color:#d35400}
+.st-c-major_outage{color:#c0392b}.st-c-under_maintenance{color:#2e86de}
+.st-bars{display:flex;gap:2px;height:34px;margin:8px 0 4px}
+.st-day{flex:1 1 0;min-width:2px;border-radius:2px;background:#2fcc66}
+.st-d-degraded{background:#f1c40f}.st-d-outage{background:#e74c3c}.st-d-nodata{background:#d6dde1}
+.st-day:hover{opacity:.65}
+.st-legend{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:13px}
+.st-legend .st-ago::before{content:attr(data-d90)}
+.st-past{margin-top:26px}
+.st-pday h3{font-weight:normal;font-size:18px;margin:14px 0 4px;padding-bottom:6px;background:radial-gradient(circle,#8c8c8c 1.2px,transparent 1.7px) 0 100%/8px 6px repeat-x}
+.st-inc{margin:6px 0 12px}
+.st-iname{display:block;font-size:18px;color:#d4a20b}
+.st-i-major .st-iname{color:#e67e22}.st-i-critical .st-iname{color:#c0392b}
+.st-upd{margin:4px 0 0;font-size:15px}
+.st-foot{margin-top:18px}
+
+/* ---- phones and tablets ---- */
+@media(max-width:860px) and (min-width:601px){.st-day:nth-child(-n+30){display:none}.st-legend .st-ago::before{content:attr(data-d60)}}
+@media(max-width:700px){
+  body{font-size:16px;background:#fff}
+  /* the language menu stays top right; keep the title clear of it */
+  h1{padding-right:130px}
+  header.top nav select{top:24px;max-width:120px}
+  nav a,nav span.cur{padding:7px 14px}
+  .box{padding:14px}
+  h2{font-size:22px}
+  .hero p{font-size:18px}
+  button,.btn{min-height:44px;padding:9px 20px}
+  button.sm{min-height:36px}
+  input,select,textarea{min-height:44px;font-size:16px}
+  .ii-head{font-size:23px;line-height:34px}
+  .ii-row{font-size:16px;min-height:34px}
+  .ii-n{width:62px}
+  .ii-n img{width:40px;height:16px}
+  .ii-title{white-space:normal}
+  .ii-body{margin-left:12px;font-size:15px}
+  .st-banner{font-size:19px}
+}
+@media(max-width:600px){.st-day:nth-child(-n+60){display:none}.st-legend .st-ago::before{content:attr(data-d30)}}
+@media(prefers-reduced-motion:reduce){#busy.on{animation-duration:4s}button,.btn{transition:none}}

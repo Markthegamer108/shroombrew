@@ -1,8 +1,16 @@
 /* One page for the whole site: index.html holds a <template id="p-NAME"> per
-   page and PAGES below starts it. Addresses are #NAME (&options after, like
-   #status&down); 404.html sends old cards.html-style URLs here. */
+   page and PAGES below starts it. Addresses are /NAME, with options after ?
+   (/status?down). Following a link between pages swaps the template in place
+   instead of loading a new page, so the music keeps playing. #fxdate=... is a
+   preview for shroombrew-fx.js and is left alone. */
 (function () {
   function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
   var gamesWaiting = null;
   // games.js (the whole catalog, ~1 MB) is only fetched by the pages that list titles.
   function withGames(cb) {
@@ -16,7 +24,7 @@
   }
 
   var PAGES = {
-    index: { title: "i_title" },
+    index: { title: "i_title", start: function () { importantInfo($("info")); } },
 
     wad: { title: "wad_h" },
 
@@ -251,7 +259,7 @@
             if (g.link) {
               var a = document.createElement("a"); a.href = (g.link.charAt(0) === "/" ? App.base : "") + g.link; a.textContent = I18N.t("t_download"); td.appendChild(a);
               var sl = slugOf(g);
-              if (sl) { td.appendChild(document.createTextNode(" | ")); var b = document.createElement("a"); b.href = "#friends&gift=" + encodeURIComponent(sl); b.textContent = I18N.t("t_gift"); td.appendChild(b); }
+              if (sl) { td.appendChild(document.createTextNode(" | ")); var b = document.createElement("a"); b.href = Route.href("friends", "gift=" + encodeURIComponent(sl)); b.textContent = I18N.t("t_gift"); td.appendChild(b); }
             }
             tr.appendChild(td); tb.appendChild(tr);
           });
@@ -305,44 +313,137 @@
 
     status: {
       title: "st_title",
-      // Checks the shop server every 10 seconds. #status&down checks an address
-      // nothing answers on, so the "offline" view can be tried safely.
+      // The same data as Alphonse's /status: the uptime monitor on the shop
+      // server, checked every minute. /status?down shows what an outage looks like.
       start: function (params) {
-        var self = this, state = null, pending = null, sim = !!params.down;
-        var EN = { st_noresp: "No response from the server.", st_every: "Checked again every 10 seconds.", st_sim: "Simulated outage: the page is checking a server address that cannot answer.", st_sim_on: "Simulate an outage", st_sim_off: "Stop the simulation" };
-        function T(k, v) { var s = I18N.t(k, v); return (s === k && EN[k]) ? EN[k] : s; }
-        var origin = App.base || location.protocol + "//" + location.hostname;
-        function show() {
-          if (!$("s")) return;
-          $("every").textContent = T("st_every");
-          $("simnote").textContent = T("st_sim");
-          $("simnote").style.display = sim ? "" : "none";
-          $("simlink").textContent = T(sim ? "st_sim_off" : "st_sim_on");
-          $("simlink").setAttribute("href", sim ? "#status" : "#status&down");
-          if (!state) { $("s").textContent = T("st_checking"); return; }
-          $("s").innerHTML = state.ok ? "<span class='ok'>" + T("st_online") + "</span>" : "<span class='bad'>" + T("st_offline") + "</span>";
-          $("d").textContent = state.ok ? T("st_resp", { ms: state.ms, time: state.time }) : (state.code ? T("st_fail", { n: state.code }) : T("st_noresp")) + " " + state.time;
+        var self = this, sim = !!params.down, data = null, failed = false, pending = null;
+        var RANK = { operational: 0, under_maintenance: 0, degraded_performance: 1, partial_outage: 2, major_outage: 3 };
+        function T(k, v) { return I18N.t(k, v); }
+        function day(date) { return date.toLocaleDateString(I18N.lang(), { year: "numeric", month: "short", day: "numeric" }); }
+        function time(seconds) { return new Date(seconds * 1000).toLocaleTimeString(I18N.lang(), { hour: "2-digit", minute: "2-digit" }); }
+        function state(name) { return el("span", "st-state st-c-" + name, T("st_c_" + name)); }
+
+        function component(c) {
+          var status = sim ? "major_outage" : c.status, row = el("div", "st-comp"), top = el("div", "st-ctop");
+          var name = el("span", "st-cname", c.name);
+          if (c.description) name.title = c.description;
+          top.appendChild(name);
+          top.appendChild(state(status));
+          row.appendChild(top);
+          var bars = el("div", "st-bars");
+          for (var i = 0; i < c.days.length; i++) {
+            var d = c.days[i], bar = el("span", "st-day st-d-" + (sim && i === c.days.length - 1 ? "outage" : d.status));
+            bar.title = day(new Date(d.date + "T12:00:00")) + " · " +
+              (d.status === "nodata" ? T("st_nodata") : T("st_dayup", { n: d.uptime }));
+            bars.appendChild(bar);
+          }
+          row.appendChild(bars);
+          var legend = el("div", "st-legend");
+          var ago = el("span", "st-ago", "");
+          ago.setAttribute("data-d90", T("st_ago", { n: 90 }));
+          ago.setAttribute("data-d60", T("st_ago", { n: 60 }));
+          ago.setAttribute("data-d30", T("st_ago", { n: 30 }));
+          legend.appendChild(ago);
+          legend.appendChild(el("span", "st-up", c.uptime_90d === null ? T("st_nodata") : T("st_uptime", { n: c.uptime_90d.toFixed(2) })));
+          legend.appendChild(el("span", null, T("st_today")));
+          row.appendChild(legend);
+          return row;
         }
-        function check() {
+
+        function incidents(root) {
+          root.appendChild(el("h2", "st-past", T("st_past")));
+          var list = data.incidents || [], today = new Date();
+          for (var i = 0; i < 15; i++) {
+            var when = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i), box = el("div", "st-pday");
+            box.appendChild(el("h3", null, day(when)));
+            var found = list.filter(function (inc) { return new Date(inc.created * 1000).toDateString() === when.toDateString(); });
+            if (!found.length) box.appendChild(el("p", "muted", T(i === 0 ? "st_none_today" : "st_none")));
+            found.forEach(function (inc) {
+              var item = el("div", "st-inc st-i-" + inc.impact);
+              item.appendChild(el("div", "st-iname", inc.name));
+              (inc.updates || []).forEach(function (u) {
+                var line = el("p", "st-upd");
+                line.appendChild(el("b", null, T("st_u_" + u.status)));
+                line.appendChild(document.createTextNode(" - " + u.body + " "));
+                line.appendChild(el("small", "muted", time(u.at)));
+                item.appendChild(line);
+              });
+              box.appendChild(item);
+            });
+            root.appendChild(box);
+          }
+        }
+
+        function render() {
+          var root = $("st");
+          if (!root) return;
+          App.clear(root);
+          if (!data) {
+            root.appendChild(el("div", "st-banner " + (failed ? "st-critical" : "st-wait"), T(failed ? "st_unreach" : "st_checking")));
+            if (failed) root.appendChild(el("p", "muted", T("st_unreach_p")));
+            return;
+          }
+          var indicator = sim ? "critical" : data.status.indicator;
+          root.appendChild(el("div", "st-banner st-" + indicator, T(sim ? "st_sim_banner" : "st_ind_" + indicator)));
+          (data.notices || []).forEach(function (n) {
+            if (!n.title) return;
+            var box = el("div", "st-notice");
+            box.appendChild(el("b", null, n.title));
+            if (n.body) box.appendChild(el("p", null, n.body));
+            root.appendChild(box);
+          });
+          data.groups.forEach(function (g) {
+            var box = el("div", "st-group"), head = el("button", "st-ghead"), worst = "operational";
+            head.type = "button";
+            g.components.forEach(function (c) { if (RANK[c.status] > RANK[worst]) worst = c.status; });
+            head.appendChild(el("span", "st-gname", g.name));
+            head.appendChild(state(sim ? "major_outage" : worst));
+            head.onclick = function () { box.className = /closed/.test(box.className) ? "st-group" : "st-group closed"; };
+            box.appendChild(head);
+            var list = el("div", "st-comps");
+            g.components.forEach(function (c) { list.appendChild(component(c)); });
+            box.appendChild(list);
+            root.appendChild(box);
+          });
+          incidents(root);
+          var help = el("p", "st-foot"), toSupport = el("a", null, T("st_help"));
+          toSupport.href = Route.href("support");
+          help.appendChild(toSupport);
+          root.appendChild(help);
+          var foot = el("p", "muted", T("st_updated", { time: time(data.page.updated) }) + " ");
+          var demo = el("a", null, T(sim ? "st_sim_off" : "st_sim_on"));
+          demo.href = Route.href("status", sim ? "" : "down");
+          foot.appendChild(demo);
+          root.appendChild(foot);
+        }
+
+        function load() {
           if (pending) pending.abort();
-          var x = new XMLHttpRequest(), t0 = new Date().getTime();
+          var x = new XMLHttpRequest();
           pending = x;
-          x.open("GET", (sim ? origin.replace(/^(https?:\/\/[^\/:]+).*$/, "$1:9") : origin) + "/healthz?t=" + t0, true);
-          x.timeout = 8000;
+          App.busy(1);
+          x.open("GET", (App.base || "") + "/status.json", true);
+          x.timeout = 10000;
           x.onreadystatechange = function () {
-            if (x.readyState !== 4 || pending !== x) return;
+            if (x.readyState !== 4) return;
+            App.busy(-1);
+            if (pending !== x) return;
             pending = null;
-            state = { ok: x.status === 200, code: x.status, ms: new Date().getTime() - t0, time: new Date().toLocaleTimeString() };
-            show();
+            var d = null;
+            try { if (x.status === 200) d = JSON.parse(x.responseText); } catch (e) {}
+            if (d && d.groups) data = d;
+            failed = !d;
+            render();
           };
           x.send();
         }
-        self.visible = function () { if (!document.hidden) check(); };
+        self.timer = setInterval(function () { if (!document.hidden) load(); }, 60000);
+        self.visible = function () { if (!document.hidden) load(); };
         document.addEventListener("visibilitychange", self.visible);
-        self.timer = setInterval(function () { if (!document.hidden) check(); }, 10000);
-        self.abort = function () { if (pending) pending.abort(); pending = null; };
-        show(); check();
-        I18N.onChange = show;
+        self.abort = function () { if (pending) { var x = pending; pending = null; x.abort(); } };
+        render();
+        load();
+        I18N.onChange = render;
       },
       stop: function () {
         clearInterval(this.timer);
@@ -352,13 +453,118 @@
     }
   };
 
-  var current = null;
-  function route() {
-    var parts = location.hash.replace(/^#/, "").split("&"), name = parts[0], params = {};
-    for (var i = 1; i < parts.length; i++) {
+  // ---- Important Info -------------------------------------------------------
+  // The box from the Wii Shop Channel's start page. news.json lists updates,
+  // newest first; anything from the last 7 days wears the shop's NEW badge.
+  var INFO_SHOWN = 4;
+  function pick(value) {
+    if (value && typeof value === "object") return value[I18N.lang()] || value.en || "";
+    return value || "";
+  }
+  function importantInfo(root) {
+    if (!root) return;
+    var x = new XMLHttpRequest();
+    App.busy(1);
+    x.open("GET", "/news.json", true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      App.busy(-1);
+      var list = [];
+      try { if (x.status === 200) list = JSON.parse(x.responseText); } catch (e) {}
+      if (list.length && document.body.contains(root)) draw(root, list);
+    };
+    x.send();
+  }
+  function draw(root, list) {
+    var all = false, older = null;
+    function render() {
+      App.clear(root);
+      root.className = "ii";
+      root.appendChild(el("div", "ii-head", I18N.t("ii_title")));
+      var ul = el("ul", "ii-list");
+      list.forEach(function (item, i) {
+        if (!all && i >= INFO_SHOWN) return;
+        var li = el("li"), row = el("button", "ii-row"), badge = el("span", "ii-n"), body = el("div", "ii-body");
+        var when = new Date(item.date + "T00:00:00"), age = (new Date().getTime() - when.getTime()) / 86400000;
+        row.type = "button";
+        if (age < 7 && age > -1) {
+          var gif = el("img");
+          gif.src = App.base + "/oss/oss/common/images/banner/NEW_en.gif";
+          gif.alt = I18N.t("ii_new");
+          badge.appendChild(gif);
+        }
+        row.appendChild(badge);
+        row.appendChild(el("span", "ii-title", pick(item.title)));
+        body.appendChild(el("span", "ii-when", when.toLocaleDateString(I18N.lang(), { year: "numeric", month: "long", day: "numeric" })));
+        body.appendChild(document.createTextNode(pick(item.body)));
+        if (item.link) {
+          var more = el("a", null, " " + I18N.t("ii_more"));
+          more.href = item.link;
+          body.appendChild(more);
+        }
+        row.setAttribute("aria-expanded", "false");
+        row.onclick = function () {
+          var open = li.className !== "open";
+          li.className = open ? "open" : "";
+          row.setAttribute("aria-expanded", open ? "true" : "false");
+        };
+        li.appendChild(row);
+        li.appendChild(body);
+        ul.appendChild(li);
+      });
+      root.appendChild(ul);
+      if (list.length > INFO_SHOWN) {
+        if (!older) {
+          older = el("button", "ii-older");
+          older.type = "button";
+          older.onclick = function () { all = !all; render(); };
+          root.parentNode.insertBefore(older, root.nextSibling);
+        }
+        older.textContent = I18N.t(all ? "ii_fewer" : "ii_older");
+      }
+    }
+    render();
+    I18N.onChange = render;
+  }
+
+  // ---- Wii sounds ------------------------------------------------------------
+  // The shop's "decide" sound on every button and link. The gear menu can turn
+  // it off (stored as sbSounds).
+  var decide = null;
+  function soundsOn() { try { return localStorage.getItem("sbSounds") !== "0"; } catch (e) { return true; } }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("a[href],button,.btn,summary,label") : null;
+    if (!t || t.disabled || !soundsOn()) return;
+    if (!decide) {
+      decide = new Audio((App.base || "") + "/snd/decide.mp3");
+      decide.volume = 0.5;
+    }
+    try {
+      decide.currentTime = 0;
+      var p = decide.play();
+      if (p && p["catch"]) p["catch"](function () {});
+    } catch (err) {}
+  }, true);
+
+  // ---- addresses ---------------------------------------------------------------
+  var Route = window.ShroomRoute = {
+    href: function (name, query) { return "/" + name + (query ? "?" + query : ""); }
+  };
+  function fxHash() { return /^#fxdate=/.test(location.hash) ? location.hash : ""; }
+  function address() {
+    var name = location.pathname.replace(/^\/+|\/+$|\.html$/g, "") || "index", params = {};
+    var parts = location.search.replace(/^\?/, "").split("&");
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i]) continue;
       var kv = parts[i].split("=");
       params[decodeURIComponent(kv[0])] = kv.length > 1 ? decodeURIComponent(kv[1]) : "1";
     }
+    return { name: name, params: params };
+  }
+
+  var current = null;
+  function route() {
+    var here = address(), name = here.name, params = here.params;
     // Unknown names (or a bare #fxdate=... preview) show the start page.
     if (!PAGES[name] || !$("p-" + name)) name = "index";
     if (current && current.stop) current.stop();
@@ -375,8 +581,26 @@
     if (current.start) current.start(params);
     window.scrollTo(0, 0);
   }
-  // A language change re-titles the tab too.
-  window.addEventListener("hashchange", route);
-  function boot() { I18N.ready(route); }
+  function follow(e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a || a.target || a.hasAttribute("download")) return;
+    var href = a.getAttribute("href"), m = /^\/([a-z]*)(\?[^#]*)?$/.exec(href);
+    if (!m || !PAGES[m[1] || "index"]) return;
+    e.preventDefault();
+    if (href !== location.pathname + location.search) history.pushState(null, "", href + fxHash());
+    route();
+  }
+  function boot() {
+    // Old addresses: #cards and #status&down become /cards and /status?down,
+    // the old status.html#down becomes /status?down, cards.html becomes /cards.
+    var old = /^#([a-z]+)((?:&[^#]*)?)$/.exec(location.hash);
+    if (old && PAGES[old[1]]) history.replaceState(null, "", "/" + old[1] + (old[2] ? "?" + old[2].slice(1) : ""));
+    else if (old && old[1] === "down" && address().name === "status") history.replaceState(null, "", "/status?down");
+    else if (/\.html$/.test(location.pathname)) history.replaceState(null, "", location.pathname.replace(/(index)?\.html$/, "") + location.search + location.hash);
+    I18N.ready(route);
+  }
+  document.addEventListener("click", follow);
+  window.addEventListener("popstate", route);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

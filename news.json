@@ -1,0 +1,9 @@
+[
+  {"date": "2026-12-04", "title": "New status page",
+   "body": "See at a glance whether the shop, WiiWave and Alphonse are up, with 90 days of history. Alphonse's /status command shows the same thing in Discord.",
+   "link": "/status"},
+  {"date": "2026-12-04", "title": "Shorter addresses",
+   "body": "Pages now live at shroombrew.org/cards, /titles, /status and so on. Old links with # in them still work."},
+  {"date": "2026-12-03", "title": "Shroombrew is back",
+   "body": "After the outage in late November the shop moved to a new server. Your Wii doesn't need any changes; just open the Wii Shop Channel as usual."}
+]

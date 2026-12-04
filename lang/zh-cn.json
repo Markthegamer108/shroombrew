@@ -15,8 +15,6 @@
 "s_title": "支持",
 "st_title": "状态",
 "st_checking": "检查中……",
-"st_online": "在线",
-"st_offline": "离线",
 "f_title": "好友与奖励",
 "f_code": "你的好友代码",
 "f_copy": "复制",
@@ -237,5 +235,6 @@
 "c_quit": "退出",
 "c_buy_title": "使用信用卡购买Wii点数",
 "c_buy_text": "Shroombrew是免费的，因此Wii点数也是免费的。此处无法使用信用卡购买。",
-"c_buy_text2": "如需添加Wii点数，请兑换Wii点数卡。您可以在{site}获取卡片代码。"
+"c_buy_text2": "如需添加Wii点数，请兑换Wii点数卡。您可以在{site}获取卡片代码。",
+"er_unavailable": "该标题不可用。"
 }

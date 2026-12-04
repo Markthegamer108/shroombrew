@@ -15,8 +15,6 @@
 "s_title": "지원",
 "st_title": "상태",
 "st_checking": "확인 중...",
-"st_online": "온라인",
-"st_offline": "오프라인",
 "f_title": "친구 및 보상",
 "f_code": "내 친구 코드",
 "f_copy": "복사",
@@ -237,5 +235,6 @@
 "c_quit": "종료",
 "c_buy_title": "신용카드로 Wii 포인트 구입",
 "c_buy_text": "Shroombrew는 무료이므로 Wii 포인트도 무료입니다. 여기에서는 신용카드로 구입할 수 없습니다.",
-"c_buy_text2": "Wii 포인트를 추가하려면 Wii 포인트 카드를 등록하세요. 카드 코드는 {site}에서 받을 수 있습니다."
+"c_buy_text2": "Wii 포인트를 추가하려면 Wii 포인트 카드를 등록하세요. 카드 코드는 {site}에서 받을 수 있습니다.",
+"er_unavailable": "해당 타이틀은 이용할 수 없습니다."
 }

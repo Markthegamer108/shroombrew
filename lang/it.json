@@ -37,10 +37,6 @@
 "s_card_err": "Attesi 16 caratteri, trovati {n}",
 "st_title": "Stato",
 "st_checking": "Controllo...",
-"st_online": "Online",
-"st_offline": "Offline",
-"st_resp": "Risposta in {ms} ms. Ultimo controllo: {time}.",
-"st_fail": "Controllo non riuscito (HTTP {n}).",
 "f_title": "Amici e premi",
 "f_code": "Il tuo codice amico",
 "f_copy": "Copia",
@@ -262,5 +258,6 @@
 "c_quit": "Esci",
 "c_buy_title": "Acquista Punti Wii con carta di credito",
 "c_buy_text": "Shroombrew è gratuito, quindi anche i Punti Wii sono gratuiti. Qui non è possibile acquistarli con carta di credito.",
-"c_buy_text2": "Per aggiungere Punti Wii, riscatta una Wii Points Card. Ottieni un codice carta su {site}."
+"c_buy_text2": "Per aggiungere Punti Wii, riscatta una Wii Points Card. Ottieni un codice carta su {site}.",
+"er_unavailable": "Quel titolo non è disponibile."
 }

@@ -8,14 +8,30 @@
   function token() { try { return BASE ? localStorage.getItem(KEY) : null; } catch (e) { return null; } }
   function keep(t) { try { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); } catch (e) {} }
 
+  // The Wii Shop's grey loading ring, top left, while anything is loading.
+  var busyCount = 0, ring = null;
+  function busy(delta) {
+    busyCount = Math.max(0, busyCount + delta);
+    if (!ring && document.body) {
+      ring = document.createElement("img");
+      ring.id = "busy";
+      ring.alt = "";
+      ring.src = BASE + "/img/ringgray.png";
+      document.body.appendChild(ring);
+    }
+    if (ring) ring.className = busyCount ? "on" : "";
+  }
+
   function call(method, path, body, cb) {
     var x = new XMLHttpRequest();
+    busy(1);
     x.open(method, BASE + "/community/api/" + path, true);
     x.setRequestHeader("X-Shroombrew", "1");
     if (token()) x.setRequestHeader("Authorization", "Bearer " + token());
     if (body) x.setRequestHeader("Content-Type", "application/json");
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
+      busy(-1);
       var d = {};
       try { d = JSON.parse(x.responseText); } catch (e) {}
       if (BASE && path === "link" && x.status === 200 && d.token) { keep(d.token); delete d.token; }
@@ -65,5 +81,5 @@
     });
   }
 
-  window.App = { base: BASE, call: call, errText: errText, say: say, clear: clear, copyText: copyText, needLink: needLink };
+  window.App = { base: BASE, call: call, busy: busy, errText: errText, say: say, clear: clear, copyText: copyText, needLink: needLink };
 })();
