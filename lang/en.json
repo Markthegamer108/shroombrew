@@ -346,7 +346,7 @@
 "wad_s1": "Copy the WAD to the WAD folder on your SD card or USB drive.",
 "wad_s2": "Use YAWMME (YAWM ModMii Edition) or Wii Mod Lite under IOS249.",
 "wad_s3": "Install to system memory (NAND), then launch Wii Shop Channel.",
-"wad_warn": "Built for original Wii. vWii/Wii U is untested—back up first. If it still tries Nintendo, reinstall the patched WAD and relaunch.",
+"wad_warn": "Built for original Wii. vWii/Wii U is untested, so back up first. If it still tries Nintendo, reinstall the patched WAD and relaunch.",
 "ii_title": "Important Info:",
 "ii_new": "New!",
 "ii_older": "View older",
