@@ -456,6 +456,7 @@
   // ---- Important Info -------------------------------------------------------
   // The box from the Wii Shop Channel's start page. news.json lists updates,
   // newest first; anything from the last 7 days wears the shop's NEW badge.
+  // The shop's welcome is always the last row, as on the shop.
   var INFO_SHOWN = 4;
   function pick(value) {
     if (value && typeof value === "object") return value[I18N.lang()] || value.en || "";
@@ -471,7 +472,7 @@
       App.busy(-1);
       var list = [];
       try { if (x.status === 200) list = JSON.parse(x.responseText); } catch (e) {}
-      if (list.length && document.body.contains(root)) draw(root, list);
+      if (document.body.contains(root)) draw(root, list);
     };
     x.send();
   }
@@ -482,24 +483,22 @@
       root.className = "ii";
       root.appendChild(el("div", "ii-head", I18N.t("ii_title")));
       var ul = el("ul", "ii-list");
-      list.forEach(function (item, i) {
-        if (!all && i >= INFO_SHOWN) return;
+      function add(title, text, when, isNew, link) {
         var li = el("li"), row = el("button", "ii-row"), badge = el("span", "ii-n"), body = el("div", "ii-body");
-        var when = new Date(item.date + "T00:00:00"), age = (new Date().getTime() - when.getTime()) / 86400000;
         row.type = "button";
-        if (age < 7 && age > -1) {
+        if (isNew) {
           var gif = el("img");
           gif.src = App.base + "/oss/oss/common/images/banner/NEW_en.gif";
           gif.alt = I18N.t("ii_new");
           badge.appendChild(gif);
         }
         row.appendChild(badge);
-        row.appendChild(el("span", "ii-title", pick(item.title)));
-        body.appendChild(el("span", "ii-when", when.toLocaleDateString(I18N.lang(), { year: "numeric", month: "long", day: "numeric" })));
-        body.appendChild(document.createTextNode(pick(item.body)));
-        if (item.link) {
+        row.appendChild(el("span", "ii-title", title));
+        if (when) body.appendChild(el("span", "ii-when", when.toLocaleDateString(I18N.lang(), { year: "numeric", month: "long", day: "numeric" })));
+        body.appendChild(document.createTextNode(text));
+        if (link) {
           var more = el("a", null, " " + I18N.t("ii_more"));
-          more.href = item.link;
+          more.href = link;
           body.appendChild(more);
         }
         row.setAttribute("aria-expanded", "false");
@@ -511,7 +510,14 @@
         li.appendChild(row);
         li.appendChild(body);
         ul.appendChild(li);
+      }
+      list.forEach(function (item, i) {
+        if (!all && i >= INFO_SHOWN) return;
+        var when = new Date(item.date + "T00:00:00"), age = (new Date().getTime() - when.getTime()) / 86400000;
+        add(pick(item.title), pick(item.body), when, age < 7 && age > -1, item.link);
       });
+      // The shop's W_02 for its welcome line: the same three texts.
+      add(I18N.t("w_news_1"), I18N.t("w_news_2") + " " + I18N.t("n_body"), null, false, null);
       root.appendChild(ul);
       if (list.length > INFO_SHOWN) {
         if (!older) {
