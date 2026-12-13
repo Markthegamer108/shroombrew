@@ -1,10 +1,10 @@
 # Shroombrew
 
-Nintendo shut the Wii Shop Channel down in January 2019. Shroombrew is a fan-made server that brings it back.
+Nintendo shut the Wii Shop Channel down in January 2019. Shroombrew is a fan-made server that brings it back. Yeah, it's still going.
 
 You install a patched copy of the channel, and instead of trying to reach Nintendo it talks to this server. The website is at [shroombrew.org](https://shroombrew.org), where you can make Wii Points cards, look through every title and download the patched channel.
 
-It's free. The Wii Points here aren't real money and nothing is for sale. This isn't affiliated with Nintendo in any way.
+It's free. The Wii Points here aren't real money and nothing is for sale. This isn't affiliated with Nintendo in any way. Obviously.
 
 ## What's in this repo
 
@@ -21,9 +21,9 @@ Older notes from while the server was being built are in [docs/dev-notes.md](doc
 
 ## Where things are at
 
-The patched channel is built for the original Wii. It still hasn't been tested on a real console, and vWii on a Wii U hasn't been tried at all, so back up your NAND before installing it.
+The patched channel is built for the original Wii. It still hasn't been tested on a real console, and vWii on a Wii U hasn't been tried at all, so back up your NAND before installing it. You've been warned.
 
-Installing a title straight from the shop doesn't work yet. The server gets the download ready and the SD card app does the copying.
+Installing a title straight from the shop doesn't work yet. The server gets the download ready and the SD card app does the copying. It's a workaround, not magic.
 
 ## Running it yourself
 
@@ -38,7 +38,7 @@ Run the tests with `go test ./...`. If you have a throwaway database, `SHOP_INTE
 
 If you only want to look at the browser version, `go run reference_site.go reference_preview.go -root reference-site` runs it without a database.
 
-Behind a reverse proxy, make sure it sets `X-Forwarded-Proto`. And please don't commit your `config.xml`, keys, console credentials or NAND backups.
+Behind a reverse proxy, make sure it sets `X-Forwarded-Proto`. And please don't commit your `config.xml`, keys, console credentials or NAND backups. Seriously.
 
 ## Thanks
 
