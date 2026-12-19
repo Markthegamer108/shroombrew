@@ -394,5 +394,13 @@
 "g_unavailable": "This title is not available.",
 "er_unavailable": "That title is not available.",
 "er_notfound": "That page doesn't exist.",
-"er_reload": "Reload the page and try again."
+"er_reload": "Reload the page and try again.",
+"x_downloaded": "You downloaded",
+"x_success": "Download successful!",
+"x_tx_fail": "Transaction failure.",
+"x_try_msg": "Please wait a moment and try again.",
+"x_retry": "Try Again",
+"x_sd_ing": "Now downloading to an SD Card. Do not remove the SD Card.",
+"x_sd_blocks_after": "SD Card Blocks after Download:",
+"x_sd_failed": "An SD Card process failed. The SD Card may have been removed and reinserted."
 }

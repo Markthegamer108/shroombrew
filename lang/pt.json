@@ -259,5 +259,13 @@
 "c_buy_title": "Comprar Pontos Wii com cartão de crédito",
 "c_buy_text": "O Shroombrew é gratuito, por isso os Pontos Wii também são gratuitos. Não é possível comprar com cartão de crédito aqui.",
 "c_buy_text2": "Para adicionar Pontos Wii, resgata um cartão de Pontos Wii. Obtém um código de cartão em {site}.",
-"er_unavailable": "Esse título não está disponível."
+"er_unavailable": "Esse título não está disponível.",
+"x_downloaded": "Você baixou",
+"x_success": "Download concluído!",
+"x_tx_fail": "Falha na transação.",
+"x_try_msg": "Aguarde um momento e tente novamente.",
+"x_retry": "Tentar novamente",
+"x_sd_ing": "Baixando agora para um cartão SD. Não remova o cartão SD.",
+"x_sd_blocks_after": "Blocos no cartão SD após o download:",
+"x_sd_failed": "Falha em um processo do cartão SD. O cartão SD pode ter sido removido e inserido novamente."
 }

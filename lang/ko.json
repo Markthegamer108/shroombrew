@@ -236,5 +236,13 @@
 "c_buy_title": "신용카드로 Wii 포인트 구입",
 "c_buy_text": "Shroombrew는 무료이므로 Wii 포인트도 무료입니다. 여기에서는 신용카드로 구입할 수 없습니다.",
 "c_buy_text2": "Wii 포인트를 추가하려면 Wii 포인트 카드를 등록하세요. 카드 코드는 {site}에서 받을 수 있습니다.",
-"er_unavailable": "해당 타이틀은 이용할 수 없습니다."
+"er_unavailable": "해당 타이틀은 이용할 수 없습니다.",
+"x_downloaded": "다운로드했습니다",
+"x_success": "다운로드 성공!",
+"x_tx_fail": "거래에 실패했습니다.",
+"x_try_msg": "잠시 후 다시 시도해 주세요.",
+"x_retry": "다시 시도",
+"x_sd_ing": "SD 카드로 다운로드하고 있습니다. SD 카드를 빼지 마세요.",
+"x_sd_blocks_after": "다운로드 후 SD 카드 블록:",
+"x_sd_failed": "SD 카드 처리에 실패했습니다. SD 카드가 제거되었다가 다시 삽입되었을 수 있습니다."
 }

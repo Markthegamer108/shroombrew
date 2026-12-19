@@ -340,5 +340,13 @@
 "i_season": "La musique de la boutique joue aussi ici, avec de la neige tout le mois de décembre et des surprises certains jours. Le bouton ⚙ permet de tout désactiver.",
 "er_unavailable": "Ce titre n'est pas disponible.",
 "er_notfound": "Cette page n'existe pas.",
-"er_reload": "Rechargez la page et réessayez."
+"er_reload": "Rechargez la page et réessayez.",
+"x_downloaded": "Vous avez téléchargé",
+"x_success": "Téléchargement réussi !",
+"x_tx_fail": "Échec de la transaction.",
+"x_try_msg": "Veuillez patienter un instant, puis réessayez.",
+"x_retry": "Réessayer",
+"x_sd_ing": "Téléchargement en cours sur une carte SD. Ne retirez pas la carte SD.",
+"x_sd_blocks_after": "Blocs sur la carte SD après le téléchargement :",
+"x_sd_failed": "Une opération de la carte SD a échoué. La carte SD a peut-être été retirée, puis réinsérée."
 }

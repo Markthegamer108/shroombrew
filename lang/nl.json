@@ -259,5 +259,13 @@
 "c_buy_title": "Wii-punten kopen met een creditcard",
 "c_buy_text": "Shroombrew is gratis, dus Wii-punten zijn ook gratis. Kopen met een creditcard kan hier niet.",
 "c_buy_text2": "Om Wii-punten toe te voegen, wissel je een Wii-puntenkaart in. Je krijgt een kaartcode op {site}.",
-"er_unavailable": "Die titel is niet beschikbaar."
+"er_unavailable": "Die titel is niet beschikbaar.",
+"x_downloaded": "Je hebt gedownload",
+"x_success": "Downloaden gelukt!",
+"x_tx_fail": "Transactie mislukt.",
+"x_try_msg": "Wacht even en probeer het opnieuw.",
+"x_retry": "Opnieuw proberen",
+"x_sd_ing": "Nu downloaden naar een SD-kaart. Haal de SD-kaart er niet uit.",
+"x_sd_blocks_after": "SD-kaartblokken na download:",
+"x_sd_failed": "Een bewerking op de SD-kaart is mislukt. De SD-kaart is mogelijk verwijderd en opnieuw geplaatst."
 }

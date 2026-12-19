@@ -236,5 +236,13 @@
 "c_buy_title": "使用信用卡购买Wii点数",
 "c_buy_text": "Shroombrew是免费的，因此Wii点数也是免费的。此处无法使用信用卡购买。",
 "c_buy_text2": "如需添加Wii点数，请兑换Wii点数卡。您可以在{site}获取卡片代码。",
-"er_unavailable": "该标题不可用。"
+"er_unavailable": "该标题不可用。",
+"x_downloaded": "已下载",
+"x_success": "下载成功！",
+"x_tx_fail": "交易失败。",
+"x_try_msg": "请稍候片刻，然后重试。",
+"x_retry": "重试",
+"x_sd_ing": "正在下载到 SD 卡。请勿取出 SD 卡。",
+"x_sd_blocks_after": "下载后的 SD 卡区块数：",
+"x_sd_failed": "SD 卡操作失败。SD 卡可能已被取出并重新插入。"
 }

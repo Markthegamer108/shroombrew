@@ -340,5 +340,13 @@
 "i_season": "La música de la tienda también suena aquí, con nieve todo diciembre y sorpresas en días especiales. Usa el botón ⚙ para desactivar cualquiera.",
 "er_unavailable": "Ese título no está disponible.",
 "er_notfound": "Esa página no existe.",
-"er_reload": "Vuelve a cargar la página e inténtalo de nuevo."
+"er_reload": "Vuelve a cargar la página e inténtalo de nuevo.",
+"x_downloaded": "Has descargado",
+"x_success": "¡Descarga completada!",
+"x_tx_fail": "Error en la transacción.",
+"x_try_msg": "Espera un momento e inténtalo de nuevo.",
+"x_retry": "Reintentar",
+"x_sd_ing": "Descargando ahora a una tarjeta SD. No extraigas la tarjeta SD.",
+"x_sd_blocks_after": "Bloques en la tarjeta SD tras la descarga:",
+"x_sd_failed": "Se ha producido un error en el proceso de la tarjeta SD. Es posible que se haya extraído y vuelto a insertar la tarjeta SD."
 }
