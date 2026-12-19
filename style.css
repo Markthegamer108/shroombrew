@@ -10,6 +10,8 @@ html{background:#fff}
 body{margin:0;color:var(--ink);font-family:"WiiShop","Segoe UI","Hiragino Sans","Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans CJK KR","Malgun Gothic","Microsoft YaHei",system-ui,sans-serif;font-size:18px;line-height:1.5;
   background:linear-gradient(90deg,var(--edge) 0,#fff 70px,#fff calc(100% - 70px),var(--edge) 100%);min-height:100vh}
 .wrap{max-width:900px;margin:0 auto;padding:0 28px 60px;padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
+/* the title sheet has eight columns: give it room so Download | Gift is not scrolled out of sight */
+.wrap.wide{max-width:1120px}
 header.top{padding-top:22px;position:relative}
 h1{margin:0;color:var(--cyan);font-weight:normal;font-size:38px;line-height:1.2}
 h2{color:var(--cyan);font-weight:normal;font-size:26px;margin:0 0 8px}
