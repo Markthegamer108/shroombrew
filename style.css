@@ -163,3 +163,15 @@ a,nav a,select,input,label{touch-action:manipulation;-webkit-tap-highlight-color
 }
 @media(max-width:600px){.st-day:nth-child(-n+60){display:none}.st-legend .st-ago::before{content:attr(data-d30)}}
 @media(prefers-reduced-motion:reduce){#busy.on{animation-duration:4s}button,.btn{transition:none}}
+/* install guide (/wad): one step at a time, platform cards like the shop's big menu buttons */
+#wz h3{color:var(--cyan-d);font-weight:normal;font-size:20px;margin:18px 0 6px;padding-bottom:6px;background:radial-gradient(circle,#8c8c8c 1.2px,transparent 1.7px) 0 100%/8px 6px repeat-x}
+#wz h2+h3{margin-top:6px}
+#wz ol{padding-left:24px}#wz li{margin:4px 0}
+.wz-nav{margin-top:18px}
+.wz-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 16px}
+.wz-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;padding:14px;border-radius:18px;
+  background:linear-gradient(#fff,var(--pale));border:2px solid var(--cyan);box-shadow:0 3px 0 var(--edge)}
+.wz-card b{font-weight:normal;font-size:30px;color:var(--cyan-d)}
+.wz-card span{font-size:15px;color:var(--mute)}
+.wz-card:hover{background:var(--pale)}
+@media(max-width:600px){.wz-pick{grid-template-columns:1fr}.wz-card{min-height:80px}}

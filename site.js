@@ -26,7 +26,32 @@
   var PAGES = {
     index: { title: "i_title", start: function () { importantInfo($("info")); } },
 
-    wad: { title: "wad_h" },
+    // The install guide: one step at a time. Buttons with data-go open a step;
+    // /wad?wii, /wad?vwii and /wad?dolphin open that platform directly.
+    wad: {
+      title: "wad_h",
+      start: function (params) {
+        var steps = { start: 1, backup: 1, platform: 1, wii: 1, vwii: 1, dolphin: 1 };
+        var platforms = { wii: 1, vwii: 1, dolphin: 1 };
+        function go(step, keepScroll) {
+          var all = document.querySelectorAll("#wz .wz-step");
+          for (var i = 0; i < all.length; i++) all[i].style.display = all[i].getAttribute("data-step") === step ? "" : "none";
+          var href = "/wad" + (platforms[step] ? "?" + step : "");
+          if (href !== location.pathname + location.search) history.replaceState(null, "", href + location.hash);
+          if (!keepScroll) window.scrollTo(0, 0);
+        }
+        var first = "start";
+        for (var p in params) if (steps[p]) first = p;
+        go(first, true);
+        var wz = $("wz");
+        if (wz) wz.addEventListener("click", function (e) {
+          var b = e.target && e.target.closest ? e.target.closest("[data-go]") : null;
+          if (!b || !steps[b.getAttribute("data-go")]) return;
+          e.preventDefault();
+          go(b.getAttribute("data-go"));
+        });
+      }
+    },
 
     cards: {
       title: "k_title",
@@ -284,7 +309,7 @@
     support: {
       title: "s_title",
       start: function () {
-        var SPECIFIC = { 204034: 1, 204036: 1, 204058: 1, 201022: 1, 205100: 1, 205502: 1, 205151: 1, 205958: 1, 209600: 1, 209601: 1, 209557: 1, 109139: 1, 51330: 1, 51331: 1 };
+        var SPECIFIC = { 204034: 1, 204035: 1, 204036: 1, 204058: 1, 201022: 1, 205100: 1, 205502: 1, 205151: 1, 205958: 1, 209600: 1, 209601: 1, 209557: 1, 109139: 1, 51330: 1, 51331: 1 };
         var last = null;
         function explain(c) {
           var n = parseInt(c, 10);
@@ -580,6 +605,9 @@
     App.clear(view);
     view.appendChild(document.importNode($("p-" + name).content, true));
     $("nav").setAttribute("data-page", name);
+    // the title sheet's eight columns get a wider page (style.css .wrap.wide)
+    var wrap = document.querySelector(".wrap");
+    if (wrap) wrap.className = name === "titles" ? "wrap wide" : "wrap";
     $("title").setAttribute("data-i18n", current.title);
     $("msg").className = "";
     I18N.refresh();

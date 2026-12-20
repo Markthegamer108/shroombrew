@@ -33,7 +33,7 @@
 <meta name="theme-color" content="#34beed">
 <link rel="stylesheet" href="style.css">
 <script src="lang/en-inline.js"></script><script src="i18n.js"></script><script src="app.js"></script><script src="site.js"></script></head>
-<body><div class="wrap wide">
+<body><div class="wrap">
 <!-- The whole website is this one page. site.js shows one of the templates
      below for the address (/cards, /link, ...); the frame around it, the menu
      and the music stay put while you move between pages. -->
@@ -238,20 +238,81 @@
 <script src="https://shop.shroombrew.org/shroombrew-season.js" defer></script>
 </div>
 <template id="p-wad">
+<!-- Install guide: one step shows at a time (site.js, PAGES.wad). /wad?wii,
+     /wad?vwii and /wad?dolphin open a platform directly. -->
+<div id="wz">
+<section class="wz-step" data-step="start">
 <div class="box hero">
-  <h2 data-i18n="wad_h">Wii Shop Channel WAD</h2>
-  <p data-i18n="wad_p">Install the patched Wii Shop Channel on a Wii.</p>
-  <p><a class="btn main" data-i18n="wad_dl" download="WiiShop-Shroombrew-v21-r3.wad" href="https://shroombrew.org/WiiShop-Shroombrew-v21-r3.wad">Download WAD</a></p>
+  <h2 data-i18n="wz_ready">Ready to install?</h2>
+  <p data-i18n="wz_ready_p">Put the Shroombrew Wii Shop Channel on your Wii or in Dolphin.</p>
+  <p><button class="main" data-go="backup" data-i18n="wz_start">Start</button></p>
   <p class="muted" data-i18n="wad_meta" title="SHA-256: 3add9829728c028d6e0cdab128bcf8f25ee5d78c34ee3d56a79727c7cd5a3dc7">USA v21 r3 &middot; 26,102,400 bytes &middot; SHA-256 3add9829&hellip;5a3dc7</p>
 </div>
+</section>
+<section class="wz-step" data-step="backup" style="display:none">
 <div class="box">
-  <h2 data-i18n="wad_steps">Install</h2>
+  <h2 data-i18n="wz_bk_h">Back up your saves first</h2>
+  <p data-i18n="wz_bk_p1">Titles from Shroombrew use the same IDs as the originals. If you bought a game from Nintendo's Wii Shop Channel, downloading it again from Shroombrew can replace it together with its save data.</p>
+  <p data-i18n="wz_bk_p2">On the Wii, open Wii Settings, then Data Management, then Save Data, and copy those saves to an SD card. You can copy them back to the Wii System Memory afterwards.</p>
+  <p class="wz-nav"><button data-go="start" data-i18n="wz_back">Back</button> <button class="main" data-go="platform" data-i18n="wz_next">Next</button></p>
+</div>
+</section>
+<section class="wz-step" data-step="platform" style="display:none">
+<div class="box">
+  <h2 data-i18n="wz_pl_h">What are you installing on?</h2>
+  <div class="wz-pick">
+    <button class="wz-card" data-go="wii"><b>Wii</b><span data-i18n="wz_pl_wii">The original Wii</span></button>
+    <button class="wz-card" data-go="vwii"><b>vWii</b><span data-i18n="wz_pl_vwii">Wii mode on a Wii U</span></button>
+    <button class="wz-card" data-go="dolphin"><b>Dolphin</b><span data-i18n="wz_pl_dol">The emulator, on a PC</span></button>
+  </div>
+  <p class="muted"><span data-i18n="wz_pl_need">A Wii needs the Homebrew Channel before it can install the WAD.</span> <a href="https://wii.hacks.guide/" data-i18n="wz_pl_guide">No homebrew yet? Follow wii.hacks.guide</a></p>
+  <p class="wz-nav"><button data-go="backup" data-i18n="wz_back">Back</button></p>
+</div>
+</section>
+<section class="wz-step" data-step="vwii" style="display:none">
+<div class="box hero">
+  <h2>vWii</h2>
+  <p data-i18n="wz_vwii">The vWii WAD is not finished yet, sorry!</p>
+  <p class="wz-nav"><button data-go="platform" data-i18n="wz_back">Back</button></p>
+</div>
+</section>
+<section class="wz-step" data-step="wii" style="display:none">
+<div class="box">
+  <h2>Wii</h2>
+  <h3 data-i18n="wz_h_dl">1. Download the WAD</h3>
+  <p><a class="btn main" data-i18n="wad_dl" download="WiiShop-Shroombrew-v21-r3.wad" href="https://shroombrew.org/WiiShop-Shroombrew-v21-r3.wad">Download WAD</a></p>
+  <p class="muted" data-i18n="wad_meta" title="SHA-256: 3add9829728c028d6e0cdab128bcf8f25ee5d78c34ee3d56a79727c7cd5a3dc7">USA v21 r3 &middot; 26,102,400 bytes &middot; SHA-256 3add9829&hellip;5a3dc7</p>
+  <h3 data-i18n="wz_h_inst">2. Install it</h3>
   <ol>
     <li data-i18n="wad_s1">Copy the WAD to the WAD folder on your SD card or USB drive.</li>
     <li data-i18n="wad_s2">Use YAWMME (YAWM ModMii Edition) or Wii Mod Lite under IOS249.</li>
     <li data-i18n="wad_s3">Install to system memory (NAND), then launch Wii Shop Channel.</li>
   </ol>
-  <p class="muted" data-i18n="wad_warn">Built for original Wii. vWii/Wii U is untested&mdash;back up first. If it still tries Nintendo, reinstall the patched WAD and relaunch.</p>
+  <h3 data-i18n="wz_h_done">3. Done!</h3>
+  <p data-i18n="wz_wii_done">Open the Wii Shop Channel on the Wii Menu. It now connects to Shroombrew.</p>
+  <p class="muted" data-i18n="wz_wii_again">If it still tries Nintendo's servers, install the WAD again and restart the channel.</p>
+  <p class="wz-nav"><button data-go="platform" data-i18n="wz_back">Back</button></p>
+</div>
+</section>
+<section class="wz-step" data-step="dolphin" style="display:none">
+<div class="box">
+  <h2>Dolphin</h2>
+  <h3 data-i18n="wz_h_nand">1. Use your own Wii's NAND</h3>
+  <p data-i18n="wz_d_nand">Dolphin only opens the Wii Shop Channel with your own console's device credentials. Back up your Wii's NAND with BootMii, then in Dolphin choose Tools, Manage NAND, Import BootMii NAND Backup and pick nand.bin.</p>
+  <p class="muted"><a href="https://dolphin-emu.org/docs/guides/nand-usage-guide/" data-i18n="wz_d_nand_link">Dolphin's NAND usage guide</a> &middot; <a href="https://wii.hacks.guide/bootmii" data-i18n="wz_d_bootmii">Backing up with BootMii</a></p>
+  <h3 data-i18n="wz_h_dl2">2. Download the WAD</h3>
+  <p><a class="btn main" data-i18n="wad_dl" download="WiiShop-Shroombrew-v21-r3.wad" href="https://shroombrew.org/WiiShop-Shroombrew-v21-r3.wad">Download WAD</a></p>
+  <p class="muted" data-i18n="wad_meta" title="SHA-256: 3add9829728c028d6e0cdab128bcf8f25ee5d78c34ee3d56a79727c7cd5a3dc7">USA v21 r3 &middot; 26,102,400 bytes &middot; SHA-256 3add9829&hellip;5a3dc7</p>
+  <h3 data-i18n="wz_h_inst3">3. Install it</h3>
+  <ol>
+    <li data-i18n="wz_d_s1">In Dolphin, choose Tools, then Install WAD, and pick the WAD you downloaded.</li>
+    <li data-i18n="wz_d_s2">Choose Tools, then Load Wii System Menu, and open the Wii Shop Channel.</li>
+  </ol>
+  <h3 data-i18n="wz_h_dltitles">Downloading titles in Dolphin</h3>
+  <p data-i18n="wz_d_titles">Dolphin doesn't let the shop install titles by itself, so a download stops with error 204035. The shop then shows a short code. Open shop.shroombrew.org/d/ and that code on your PC, download the title's WAD and install it with Tools, Install WAD. It shows up on the Wii Menu like any other channel.</p>
+  <p class="wz-nav"><button data-go="platform" data-i18n="wz_back">Back</button></p>
+</div>
+</section>
 </div>
 </template>
 
