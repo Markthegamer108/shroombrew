@@ -348,5 +348,16 @@
 "x_retry": "Erneut versuchen",
 "x_sd_ing": "Wird jetzt auf eine SD-Karte heruntergeladen. Entferne die SD-Karte nicht.",
 "x_sd_blocks_after": "SD-Kartenblöcke nach dem Download:",
-"x_sd_failed": "Ein SD-Karten-Vorgang ist fehlgeschlagen. Die SD-Karte wurde möglicherweise entfernt und wieder eingesetzt."
+"x_sd_failed": "Ein SD-Karten-Vorgang ist fehlgeschlagen. Die SD-Karte wurde möglicherweise entfernt und wieder eingesetzt.",
+"c_h": "Kontakt",
+"c_p": "Wähle die passende Adresse. Jede Nachricht wird gelesen.",
+"c_support": "Hilfe zum Shop, dem WAD oder einem Fehlercode",
+"c_suggest": "Ideen, Spielanfragen und Feedback",
+"c_translate": "Übersetzungen",
+"c_legal": "Rechtliches und Takedown-Anfragen",
+"x_buy_soft": "Diese Software für {n} Wii-Punkte herunterladen.",
+"x_nospace": "Im Wii-Systemspeicher ist nicht genügend Platz.",
+"x_pc_fail": "Diese Software konnte nicht installiert werden.",
+"x_pc_dolphin": "Du spielst in Dolphin? Öffne auf deinem PC",
+"x_pc_install": "und installiere sie über Tools > WAD installieren."
 }

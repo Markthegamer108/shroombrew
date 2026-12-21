@@ -244,5 +244,18 @@
 "x_retry": "重试",
 "x_sd_ing": "正在下载到 SD 卡。请勿取出 SD 卡。",
 "x_sd_blocks_after": "下载后的 SD 卡区块数：",
-"x_sd_failed": "SD 卡操作失败。SD 卡可能已被取出并重新插入。"
+"x_sd_failed": "SD 卡操作失败。SD 卡可能已被取出并重新插入。",
+"c_h": "联系我们",
+"c_p": "选择最合适的地址。每条消息都会被阅读。",
+"c_support": "关于商店、WAD 或错误代码的帮助",
+"c_suggest": "想法、游戏请求和反馈",
+"c_translate": "翻译",
+"c_legal": "法律和移除请求",
+"er_notfound": "该页面不存在。",
+"er_reload": "重新加载页面并重试。",
+"x_buy_soft": "以 {n} Wii 点数下载此软件。",
+"x_nospace": "Wii 系统内存空间不足。",
+"x_pc_fail": "无法安装此软件。",
+"x_pc_dolphin": "正在使用 Dolphin 游玩吗？请在电脑上打开",
+"x_pc_install": "并通过 Tools > Install WAD 安装。"
 }

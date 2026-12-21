@@ -267,5 +267,18 @@
 "x_retry": "Tentar novamente",
 "x_sd_ing": "Baixando agora para um cartão SD. Não remova o cartão SD.",
 "x_sd_blocks_after": "Blocos no cartão SD após o download:",
-"x_sd_failed": "Falha em um processo do cartão SD. O cartão SD pode ter sido removido e inserido novamente."
+"x_sd_failed": "Falha em um processo do cartão SD. O cartão SD pode ter sido removido e inserido novamente.",
+"c_h": "Contacto",
+"c_p": "Escolha o endereço que melhor se adapta. Todas as mensagens são lidas.",
+"c_support": "Ajuda com a loja, o WAD ou um código de erro",
+"c_suggest": "Ideias, pedidos de jogos e feedback",
+"c_translate": "Traduções",
+"c_legal": "Legal e pedidos de remoção",
+"er_notfound": "Essa página não existe.",
+"er_reload": "Recarregue a página e tente novamente.",
+"x_buy_soft": "Baixar este software por {n} Pontos Wii.",
+"x_nospace": "Não há espaço suficiente na memória do sistema Wii.",
+"x_pc_fail": "Não foi possível instalar este software.",
+"x_pc_dolphin": "Jogando no Dolphin? No seu PC, abra",
+"x_pc_install": "e instale-o com Tools > Install WAD."
 }

@@ -267,5 +267,18 @@
 "x_retry": "Opnieuw proberen",
 "x_sd_ing": "Nu downloaden naar een SD-kaart. Haal de SD-kaart er niet uit.",
 "x_sd_blocks_after": "SD-kaartblokken na download:",
-"x_sd_failed": "Een bewerking op de SD-kaart is mislukt. De SD-kaart is mogelijk verwijderd en opnieuw geplaatst."
+"x_sd_failed": "Een bewerking op de SD-kaart is mislukt. De SD-kaart is mogelijk verwijderd en opnieuw geplaatst.",
+"c_h": "Contact",
+"c_p": "Kies het adres dat het beste past. Elk bericht wordt gelezen.",
+"c_support": "Help met de shop, de WAD of een foutcode",
+"c_suggest": "Ideeën, spelverzoeken en feedback",
+"c_translate": "Vertalingen",
+"c_legal": "Juridisch en verwijderverzoeken",
+"er_notfound": "Deze pagina bestaat niet.",
+"er_reload": "Herlaad de pagina en probeer het opnieuw.",
+"x_buy_soft": "Deze software downloaden voor {n} Wii-punten.",
+"x_nospace": "Er is niet genoeg ruimte in het Wii-systeemgeheugen.",
+"x_pc_fail": "Deze software kon niet worden geïnstalleerd.",
+"x_pc_dolphin": "Speel je in Dolphin? Open op je pc",
+"x_pc_install": "en installeer het met Tools > Install WAD."
 }

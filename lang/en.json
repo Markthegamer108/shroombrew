@@ -443,5 +443,8 @@
 "x_retry": "Try Again",
 "x_sd_ing": "Now downloading to an SD Card. Do not remove the SD Card.",
 "x_sd_blocks_after": "SD Card Blocks after Download:",
-"x_sd_failed": "An SD Card process failed. The SD Card may have been removed and reinserted."
+"x_sd_failed": "An SD Card process failed. The SD Card may have been removed and reinserted.",
+"x_pc_fail": "This software could not be installed.",
+"x_pc_dolphin": "Playing in Dolphin? On your PC, open",
+"x_pc_install": "and install it with Tools > Install WAD."
 }
