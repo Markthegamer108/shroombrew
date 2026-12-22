@@ -157,6 +157,7 @@
 "x_manual": "手動",
 "x_download": "下載",
 "x_prep": "正在為你的 SD 卡準備軟體。",
+"x_prep_nand": "正在為 Wii 主機儲存記憶體準備軟體。",
 "x_ready": "你的自製軟體包已準備好。",
 "x_useinst": "請在 Wii 上使用 Shroombrew Installer，或",
 "x_zip": "改為下載 ZIP。",
@@ -257,5 +258,9 @@
 "x_nospace": "Wii 系統記憶體空間不足。",
 "x_pc_fail": "無法安裝此軟體。",
 "x_pc_dolphin": "正在使用 Dolphin 遊玩嗎？請在電腦上開啟",
-"x_pc_install": "並透過 Tools > Install WAD 安裝。"
+"x_pc_install": "並透過 Tools > Install WAD 安裝。",
+"w_need_ios80": "請先安裝 Shroombrew 安裝步驟中列出的已修補 IOS80，才能安裝自製內容。",
+"w_home_q": "要把這個軟體也加入 Wii 選單，讓它像其他頻道一樣顯示嗎？",
+"w_yes": "是",
+"w_no": "否"
 }

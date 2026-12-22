@@ -157,6 +157,7 @@
 "x_manual": "수동",
 "x_download": "다운로드",
 "x_prep": "SD 카드용 소프트웨어를 준비하는 중입니다.",
+"x_prep_nand": "Wii 본체 저장 메모리용 소프트웨어를 준비하는 중입니다.",
 "x_ready": "홈브류 패키지가 준비되었습니다.",
 "x_useinst": "Wii에서 Shroombrew Installer를 사용하거나,",
 "x_zip": "대신 ZIP을 다운로드하세요.",
@@ -257,5 +258,9 @@
 "x_nospace": "Wii 본체 저장 메모리의 공간이 부족합니다.",
 "x_pc_fail": "이 소프트웨어를 설치할 수 없습니다.",
 "x_pc_dolphin": "Dolphin에서 플레이 중인가요? PC에서",
-"x_pc_install": "을 열고 Tools > Install WAD로 설치하세요."
+"x_pc_install": "을 열고 Tools > Install WAD로 설치하세요.",
+"w_need_ios80": "홈브루 콘텐츠를 설치하려면 Shroombrew 설치 과정에 안내된 패치된 IOS80을 설치해 주세요.",
+"w_home_q": "이 소프트웨어를 Wii 메뉴에도 추가해서 다른 채널처럼 표시할까요?",
+"w_yes": "예",
+"w_no": "아니요"
 }

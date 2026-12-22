@@ -180,6 +180,7 @@
 "x_manual": "Manual",
 "x_download": "Baixar",
 "x_prep": "Preparando o software para o seu cartão SD.",
+"x_prep_nand": "Preparando o software para a memória do sistema Wii.",
 "x_ready": "Seu pacote homebrew está pronto.",
 "x_useinst": "Use o Shroombrew Installer no seu Wii, ou",
 "x_zip": "baixe o ZIP em vez disso.",
@@ -280,5 +281,9 @@
 "x_nospace": "Não há espaço suficiente na memória do sistema Wii.",
 "x_pc_fail": "Não foi possível instalar este software.",
 "x_pc_dolphin": "Jogando no Dolphin? No seu PC, abra",
-"x_pc_install": "e instale-o com Tools > Install WAD."
+"x_pc_install": "e instale-o com Tools > Install WAD.",
+"w_need_ios80": "Instale o IOS80 modificado indicado no processo de instalação do Shroombrew para instalar conteúdo homebrew.",
+"w_home_q": "Deseja também adicionar este software ao Menu Wii, para que ele apareça lá como qualquer outro canal?",
+"w_yes": "Sim",
+"w_no": "Não"
 }

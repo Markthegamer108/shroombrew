@@ -157,6 +157,7 @@
 "x_manual": "手動",
 "x_download": "ダウンロード",
 "x_prep": "SDカード用のソフトを準備しています。",
+"x_prep_nand": "Wii本体保存メモリー用のソフトを準備しています。",
 "x_ready": "ホームブリューパッケージの準備ができました。",
 "x_useinst": "WiiでShroombrew Installerを使うか、",
 "x_zip": "かわりにZIPをダウンロードしてください。",
@@ -257,5 +258,9 @@
 "x_nospace": "Wii本体保存メモリーの空き容量が足りません。",
 "x_pc_fail": "このソフトをインストールできませんでした。",
 "x_pc_dolphin": "Dolphinでプレイしていますか？PCで",
-"x_pc_install": "を開き、Tools > Install WADからインストールしてください。"
+"x_pc_install": "を開き、Tools > Install WADからインストールしてください。",
+"w_need_ios80": "自作ソフトをダウンロードするには、Shroombrewのインストール手順にあるパッチ済みIOS80をインストールしてください。",
+"w_home_q": "このソフトをWiiメニューにも追加して、ほかのチャンネルと同じように表示しますか？",
+"w_yes": "はい",
+"w_no": "いいえ"
 }
