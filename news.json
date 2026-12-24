@@ -1,5 +1,35 @@
 [
  {
+  "date": "2026-12-24",
+  "title": {
+   "en": "Shroombrew is on Discord",
+   "de": "Shroombrew ist auf Discord",
+   "fr": "Shroombrew est sur Discord",
+   "es": "Shroombrew está en Discord",
+   "it": "Shroombrew è su Discord",
+   "pt": "O Shroombrew está no Discord",
+   "nl": "Shroombrew zit op Discord",
+   "ja": "ShroombrewのDiscordサーバー",
+   "ko": "Shroombrew 디스코드 서버",
+   "zh-cn": "Shroombrew 开通了 Discord",
+   "zh-tw": "Shroombrew 開通了 Discord"
+  },
+  "body": {
+   "en": "Get help, ask for titles and talk to other players, in any language. Open shroombrew.org/discord on a phone or computer.",
+   "de": "Hol dir Hilfe, wünsch dir Titel und sprich mit anderen Spielern, in jeder Sprache. Öffne shroombrew.org/discord auf einem Handy oder Computer.",
+   "fr": "Obtenez de l'aide, demandez des titres et discutez avec d'autres joueurs, dans toutes les langues. Ouvrez shroombrew.org/discord sur un téléphone ou un ordinateur.",
+   "es": "Pide ayuda, solicita títulos y habla con otros jugadores, en cualquier idioma. Abre shroombrew.org/discord en un teléfono o un ordenador.",
+   "it": "Chiedi aiuto, richiedi titoli e parla con altri giocatori, in qualsiasi lingua. Apri shroombrew.org/discord su un telefono o un computer.",
+   "pt": "Peça ajuda, solicite títulos e converse com outros jogadores, em qualquer idioma. Abra shroombrew.org/discord em um celular ou computador.",
+   "nl": "Krijg hulp, vraag titels aan en praat met andere spelers, in elke taal. Open shroombrew.org/discord op een telefoon of computer.",
+   "ja": "サポート、ソフトのリクエスト、ほかのプレイヤーとの交流ができます。どの言語でもかまいません。スマートフォンかパソコンで shroombrew.org/discord を開いてください。",
+   "ko": "도움을 받고, 타이틀을 요청하고, 다른 플레이어와 이야기해 보세요. 어떤 언어로 써도 됩니다. 스마트폰이나 컴퓨터에서 shroombrew.org/discord 를 열어 주세요.",
+   "zh-cn": "你可以在这里寻求帮助、请求软件、与其他玩家交流，使用任何语言都可以。请在手机或电脑上打开 shroombrew.org/discord。",
+   "zh-tw": "你可以在這裡尋求協助、許願軟體、與其他玩家交流，使用任何語言都可以。請在手機或電腦上開啟 shroombrew.org/discord。"
+  },
+  "link": "https://shroombrew.org/discord"
+ },
+ {
   "date": "2026-12-04",
   "title": {
    "en": "Shorter addresses",
