@@ -233,7 +233,7 @@ export class StatusStore extends DurableObject {
     const body =
       `Automatic monitoring noticed that ${name} ${wording}` +
       (detail ? ` (${detail}).` : ".") +
-      " We are looking into it.";
+      " M is looking into it.";
     if (open) {
       const updates = JSON.parse(open.updates);
       updates.push({ status: "investigating", at: now, body });

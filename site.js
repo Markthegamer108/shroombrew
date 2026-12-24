@@ -408,7 +408,7 @@
           return said(key, inc.name, { name: compName(inc.component, m[1]) });
         }
         function incText(inc, body) {
-          var m = /^Automatic monitoring noticed that (.*) (is not responding|is partly unavailable|is running slowly)(?: \((.*)\))?\. We are looking into it\.$/.exec(body);
+          var m = /^Automatic monitoring noticed that (.*) (is not responding|is partly unavailable|is running slowly)(?: \((.*)\))?\. (?:We are|M is) looking into it\.$/.exec(body);
           if (m) {
             var key = { "is not responding": "st_b_down", "is partly unavailable": "st_b_partial", "is running slowly": "st_b_slow" }[m[2]];
             return said(key, body, { name: compName(inc.component, m[1]), why: why(m[3]) });

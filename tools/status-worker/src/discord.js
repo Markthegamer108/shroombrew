@@ -37,7 +37,7 @@ export function message(role, { down, fell, back }, announced, now) {
   if (fell.length) {
     embeds.push({
       title: "Part of the shop is not working", url: page, color: 0xed4245,
-      description: "We noticed it automatically and will post here when it is back.",
+      description: "This was detected automatically. Another message will follow when it is back.",
       fields: [{ name: "Not working", value: names(fell) }],
     });
   }
