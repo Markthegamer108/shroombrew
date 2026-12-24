@@ -29,7 +29,7 @@ type hall struct {
 	entries map[string]*hallEntry // by original message
 }
 
-var hallLine = regexp.MustCompile(`^⭐ \*\*(\d+)\*\* .*https://discord\.com/channels/\d+/\d+/(\d+)`)
+var hallLine = regexp.MustCompile(`^⭐ (\d+) .*https://discord\.com/channels/\d+/\d+/(\d+)`)
 
 func (b *bot) loadHall() error {
 	b.hall.Lock()
@@ -126,7 +126,7 @@ func (b *bot) star(channel, message string) error {
 	if e == nil && n < starsWant || e != nil && e.stars == n {
 		return nil
 	}
-	line := fmt.Sprintf("%s **%d** · <@%s> in <#%s> · https://discord.com/channels/%s/%s/%s", star, n, m.Author.ID, channel, b.guild, channel, message)
+	line := fmt.Sprintf("%s %d  <@%s>  https://discord.com/channels/%s/%s/%s", star, n, m.Author.ID, b.guild, channel, message)
 	quiet := &discordgo.MessageAllowedMentions{}
 	if e != nil { // in once is in for good, only the number changes
 		if _, err = b.s.ChannelMessageEditComplex(&discordgo.MessageEdit{Channel: b.hall.channel, ID: e.line, Content: &line, AllowedMentions: quiet}); err == nil {

@@ -15,7 +15,7 @@ func TestCountStars(t *testing.T) {
 }
 
 func TestHallLine(t *testing.T) {
-	f := hallLine.FindStringSubmatch("⭐ **12** · <@1> in <#2> · https://discord.com/channels/3/4/5")
+	f := hallLine.FindStringSubmatch("⭐ 12  <@1>  https://discord.com/channels/3/4/5")
 	if f == nil || f[1] != "12" || f[2] != "5" {
 		t.Fatal(f)
 	}
@@ -23,10 +23,10 @@ func TestHallLine(t *testing.T) {
 
 func TestShortList(t *testing.T) {
 	names := strings.Split(strings.Repeat("A Rather Long Title,", 100), ",")[:100]
-	if s := shortList(names, 1000); len(s) > 1000 || !strings.HasSuffix(s, " more") {
+	if s := shortList(names, 1000, "and {n} more"); len(s) > 1000 || !strings.HasSuffix(s, " more") {
 		t.Fatal(len(s), s[len(s)-20:])
 	}
-	if s := shortList([]string{"A", "B"}, 1000); s != "A\nB" {
+	if s := shortList([]string{"A", "B"}, 1000, ""); s != "A\nB" {
 		t.Fatalf("%q", s)
 	}
 }
@@ -34,8 +34,28 @@ func TestShortList(t *testing.T) {
 func TestWeeklyEmbed(t *testing.T) {
 	d := weeklyDoc{New: true}
 	d.Titles = append(d.Titles, struct{ Name, Category, Icon string }{"Pong", "games", ""}, struct{ Name, Category, Icon string }{"Zelda", "Virtual Console", ""})
-	e := weeklyEmbed(d)
+	e := weeklyEmbed(d, "de")
 	if len(e.Fields) != 2 || e.Fields[0].Name != "Virtual Console" || e.Fields[1].Value != "Pong" {
 		t.Fatalf("%+v", e.Fields)
+	}
+}
+
+func TestTexts(t *testing.T) {
+	limits := map[string]int{"cmd_status": 100, "cmd_roles": 100, "cmd_rules": 100, "r_console": 150, "r_language": 150, "r_pings": 150}
+	for _, l := range languages {
+		for key, en := range texts["en"] {
+			s := tr(l, key)
+			if max := limits[key]; s == "" || max > 0 && len([]rune(s)) > max {
+				t.Errorf("%s %s: %q", l, key, s)
+			}
+			if strings.Count(s, "{#help}") != strings.Count(en, "{#help}") || strings.Count(s, "{n}") != strings.Count(en, "{n}") || strings.Count(s, "**") != strings.Count(en, "**") {
+				t.Errorf("%s %s differs in its placeholders", l, key)
+			}
+		}
+	}
+	for l, want := range map[discordgo.Locale]string{"de": "de", "es-419": "es", "pt-BR": "pt", "zh-TW": "zh-tw", "en-GB": "en", "pl": "en"} {
+		if got := langOf(l); got != want {
+			t.Errorf("%s: %s, want %s", l, got, want)
+		}
 	}
 }

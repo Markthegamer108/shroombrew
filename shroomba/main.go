@@ -55,8 +55,8 @@ func main() {
 	if _, err := s.ApplicationCommandBulkOverwrite(s.State.User.ID, b.guild, commands); err != nil {
 		log.Print("commands: ", err)
 	}
-	if err := b.rolesMessage(); err != nil {
-		log.Print("roles message: ", err)
+	if err := b.posts(); err != nil {
+		log.Print("posts: ", err)
 	}
 	if err := b.loadHall(); err != nil {
 		log.Print("hall of fame: ", err)

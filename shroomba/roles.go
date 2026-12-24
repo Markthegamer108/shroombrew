@@ -6,18 +6,19 @@ import (
 	"github.com/bwmarrin/discordgo"
 )
 
-type roleChoice struct{ name, emoji, info string }
+// roleChoice is a role people can pick. text is the key of its name in
+// texts.json; a console or a language is called the same everywhere.
+type roleChoice struct{ role, text string }
 
 // roleGroups are the only roles the bot gives out. None has any permissions.
 var roleGroups = []struct {
 	id, label string
 	choices   []roleChoice
 }{
-	{"console", "Where do you use the Wii Shop Channel?", []roleChoice{{"Wii", "🎮", ""}, {"Wii U", "📺", ""}, {"Dolphin", "🐬", ""}}},
-	{"language", "Which of these languages do you speak?", []roleChoice{{"Deutsch", "🇩🇪", ""}, {"Français", "🇫🇷", ""}, {"Español", "🇪🇸", ""},
-		{"Italiano", "🇮🇹", ""}, {"Português", "🇧🇷", ""}, {"Nederlands", "🇳🇱", ""}, {"日本語", "🇯🇵", ""}, {"한국어", "🇰🇷", ""}, {"中文", "🇨🇳", ""}}},
-	{"pings", "What should we ping you for?", []roleChoice{{"New titles", "🆕", "What was added to the shop this week"}, {"Sneak peeks", "👀", "What is being worked on"},
-		{"Shop status", "🛠️", "When the shop goes down or comes back"}, {"Events", "🎉", "Game nights and special days"}}},
+	{"console", "r_console", []roleChoice{{"Wii", ""}, {"Wii U", ""}, {"Dolphin", ""}}},
+	{"language", "r_language", []roleChoice{{"English", ""}, {"Deutsch", ""}, {"Français", ""}, {"Español", ""}, {"Italiano", ""},
+		{"Português", ""}, {"Nederlands", ""}, {"日本語", ""}, {"한국어", ""}, {"中文", ""}}},
+	{"pings", "r_pings", []roleChoice{{"New titles", "p_titles"}, {"Sneak peeks", "p_peeks"}, {"Shop status", "p_status"}, {"Events", "p_events"}}},
 }
 
 // roleIDs maps role names to IDs. A role with permissions is left out, so
@@ -33,15 +34,18 @@ func (b *bot) roleIDs() map[string]string {
 	return ids
 }
 
-func (b *bot) rolePicker(has []string) *discordgo.InteractionResponseData {
+func (b *bot) rolePicker(has []string, lang string) *discordgo.InteractionResponseData {
 	ids, none := b.roleIDs(), 0
-	d := &discordgo.InteractionResponseData{Content: "Pick what fits. It is saved right away, and you can change it whenever you like.", Flags: discordgo.MessageFlagsEphemeral}
+	d := &discordgo.InteractionResponseData{Content: tr(lang, "r_intro"), Flags: discordgo.MessageFlagsEphemeral}
 	for _, g := range roleGroups {
-		menu := discordgo.SelectMenu{MenuType: discordgo.StringSelectMenu, CustomID: g.id, Placeholder: g.label, MinValues: &none}
+		menu := discordgo.SelectMenu{MenuType: discordgo.StringSelectMenu, CustomID: g.id, Placeholder: tr(lang, g.label), MinValues: &none}
 		for _, c := range g.choices {
-			if id := ids[c.name]; id != "" {
-				menu.Options = append(menu.Options, discordgo.SelectMenuOption{Label: c.name, Value: c.name, Description: c.info,
-					Emoji: &discordgo.ComponentEmoji{Name: c.emoji}, Default: slices.Contains(has, id)})
+			if id := ids[c.role]; id != "" {
+				o := discordgo.SelectMenuOption{Label: c.role, Value: c.role, Default: slices.Contains(has, id)}
+				if c.text != "" {
+					o.Label, o.Description = tr(lang, c.text), tr(lang, c.text+"_d")
+				}
+				menu.Options = append(menu.Options, o)
 			}
 		}
 		if menu.MaxValues = len(menu.Options); menu.MaxValues > 0 {
@@ -60,7 +64,7 @@ func (b *bot) pickRoles(m *discordgo.Member, group string, picked []string) ([]s
 			continue
 		}
 		for _, c := range g.choices {
-			id, want := ids[c.name], slices.Contains(picked, c.name)
+			id, want := ids[c.role], slices.Contains(picked, c.role)
 			if id == "" || want == slices.Contains(has, id) {
 				continue
 			}
@@ -78,29 +82,6 @@ func (b *bot) pickRoles(m *discordgo.Member, group string, picked []string) ([]s
 		}
 	}
 	return has, nil
-}
-
-// rolesMessage puts the button into #welcome once.
-func (b *bot) rolesMessage() error {
-	c := b.channel("welcome")
-	if c == nil {
-		return nil
-	}
-	list, err := b.s.ChannelMessages(c.ID, 50, "", "", "")
-	if err != nil {
-		return err
-	}
-	for _, m := range list {
-		if b.mine(m) && len(m.Components) > 0 {
-			return nil
-		}
-	}
-	_, err = b.s.ChannelMessageSendComplex(c.ID, &discordgo.MessageSend{
-		Embeds: []*discordgo.MessageEmbed{{Title: "Make yourself at home", Color: blue, Description: "Tell us which console you use, which languages you speak and what you would like to be pinged for."}},
-		Components: []discordgo.MessageComponent{discordgo.ActionsRow{Components: []discordgo.MessageComponent{
-			discordgo.Button{Label: "Choose your roles", Style: discordgo.PrimaryButton, CustomID: "roles"}}}},
-	})
-	return err
 }
 
 // ping posts a message that notifies a role. Members cannot ping these roles,

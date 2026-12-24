@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -47,7 +48,8 @@ func (b *bot) weekly(now time.Time) error {
 			return nil
 		}
 	}
-	m, err := b.ping(c.ID, "New titles", &discordgo.MessageSend{Embeds: []*discordgo.MessageEmbed{weeklyEmbed(d)}})
+	m, err := b.ping(c.ID, "New titles", &discordgo.MessageSend{Embeds: []*discordgo.MessageEmbed{weeklyEmbed(d, "en")},
+		Components: row(readButton("weekly=" + d.Friday.Format(time.DateOnly)))})
 	if err != nil {
 		return err
 	}
@@ -58,44 +60,39 @@ func (b *bot) weekly(now time.Time) error {
 	return err
 }
 
-func weeklyEmbed(d weeklyDoc) *discordgo.MessageEmbed {
-	e := &discordgo.MessageEmbed{Title: "New this week", URL: "https://shroombrew.org/titles", Color: blue,
-		Description: fmt.Sprintf("%d new titles are in the Wii Shop Channel.", len(d.Titles)),
-		Footer:      &discordgo.MessageEmbedFooter{Text: "Happy shopping! " + d.Friday.Format("2 January 2006")}}
-	if len(d.Titles) == 1 {
-		e.Description = "A new title is in the Wii Shop Channel."
-	}
+func weeklyEmbed(d weeklyDoc, lang string) *discordgo.MessageEmbed {
+	e := &discordgo.MessageEmbed{Title: tr(lang, "n_title"), URL: "https://shroombrew.org/titles", Color: blue, Timestamp: d.Friday.Format(time.RFC3339)}
 	if !d.New {
-		e.Title, e.Description = "This week's picks", "Nothing new was added this week, so here are three titles worth a look."
+		e.Title, e.Description = tr(lang, "n_picks"), tr(lang, "n_picks_d")
 	}
 	if d.Titles[0].Icon != "" {
 		e.Thumbnail = &discordgo.MessageEmbedThumbnail{URL: d.Titles[0].Icon}
 	}
-	groups, order := map[string][]string{}, []string{"Virtual Console", "WiiWare", "Wii Channels", "Homebrew"}
+	groups := map[string][]string{}
 	for _, t := range d.Titles {
 		section := "Homebrew"
-		switch t.Category {
-		case "Virtual Console", "WiiWare":
+		if t.Category == "Virtual Console" || t.Category == "WiiWare" || t.Category == "Channels" {
 			section = t.Category
-		case "Channels":
-			section = "Wii Channels"
 		}
 		groups[section] = append(groups[section], t.Name)
 	}
-	for _, section := range order {
+	for _, section := range []string{"Virtual Console", "WiiWare", "Channels", "Homebrew"} {
 		if names := groups[section]; len(names) > 0 {
-			e.Fields = append(e.Fields, &discordgo.MessageEmbedField{Name: section, Value: shortList(names, 1000)})
+			if section == "Channels" {
+				section = tr(lang, "n_channels")
+			}
+			e.Fields = append(e.Fields, &discordgo.MessageEmbedField{Name: section, Value: shortList(names, 1000, tr(lang, "n_more"))})
 		}
 	}
 	return e
 }
 
 // shortList is one name per line, cut to what fits into a field.
-func shortList(names []string, max int) string {
+func shortList(names []string, max int, more string) string {
 	out := ""
 	for i, name := range names {
-		if len(out)+len(name)+30 > max {
-			return out + fmt.Sprintf("and %d more", len(names)-i)
+		if len(out)+len(name)+40 > max {
+			return out + strings.ReplaceAll(more, "{n}", strconv.Itoa(len(names)-i))
 		}
 		out += name + "\n"
 	}

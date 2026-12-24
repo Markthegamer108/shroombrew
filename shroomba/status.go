@@ -38,43 +38,47 @@ func getJSON(url string, v any) error {
 	return json.NewDecoder(r.Body).Decode(v)
 }
 
-var stateText = map[string]string{
-	"operational": "🟢 Working", "degraded_performance": "🟡 Slow", "partial_outage": "🟠 Partly down",
-	"major_outage": "🔴 Down", "under_maintenance": "🔧 Maintenance",
-}
-
 // presence is the line under the bot's name.
 func presence() string {
 	var d statusDoc
 	if getJSON(statusURL, &d) != nil {
-		return "Happy shopping!"
+		return "shroombrew.org"
 	}
 	for _, g := range d.Groups {
 		for _, c := range g.Components {
 			if c.ID == "wii-shop" && c.Status != "operational" {
-				return "The shop: " + stateText[c.Status]
+				return "Shop: " + tr("en", "st_c_"+c.Status)
 			}
 		}
 	}
-	return "The shop is open. Happy shopping!"
+	return "The shop is open"
 }
 
-func statusEmbed(d statusDoc) *discordgo.MessageEmbed {
+func statusEmbed(d statusDoc, lang string) *discordgo.MessageEmbed {
 	colour := map[string]int{"none": 0x3BA55D, "minor": 0xFAA61A, "major": 0xF57731, "critical": 0xED4245}[d.Status.Indicator]
-	e := &discordgo.MessageEmbed{Title: d.Status.Description, URL: statusPage, Color: colour, Timestamp: time.Now().UTC().Format(time.RFC3339)}
+	e := &discordgo.MessageEmbed{Title: "Shroombrew: " + tr(lang, "st_title"), URL: statusPage, Color: colour, Timestamp: time.Now().UTC().Format(time.RFC3339)}
 	for _, g := range d.Groups {
 		lines := []string{}
 		for _, c := range g.Components {
-			lines = append(lines, stateText[c.Status]+" · "+c.Name)
+			lines = append(lines, "**"+either(tr(lang, "st_n_"+c.ID), c.Name)+"**: "+either(tr(lang, "st_c_"+c.Status), c.Status))
 		}
-		e.Fields = append(e.Fields, &discordgo.MessageEmbedField{Name: g.Name, Value: strings.Join(lines, "\n")})
+		name := either(tr(lang, "st_g_"+strings.ToLower(strings.ReplaceAll(g.Name, " ", ""))), g.Name)
+		e.Fields = append(e.Fields, &discordgo.MessageEmbedField{Name: name, Value: strings.Join(lines, "\n")})
 	}
 	return e
 }
 
+func either(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
 var commands = []*discordgo.ApplicationCommand{
-	{Name: "status", Description: "Is the Wii Shop Channel working right now?"},
-	{Name: "roles", Description: "Pick your console, your languages and your pings"},
+	{Name: "status", Description: tr("en", "cmd_status"), DescriptionLocalizations: inAll("cmd_status")},
+	{Name: "roles", Description: tr("en", "cmd_roles"), DescriptionLocalizations: inAll("cmd_roles")},
+	{Name: "rules", Description: tr("en", "cmd_rules"), DescriptionLocalizations: inAll("cmd_rules")},
 }
 
 func (b *bot) interaction(s *discordgo.Session, i *discordgo.InteractionCreate) {
@@ -87,29 +91,41 @@ func (b *bot) interaction(s *discordgo.Session, i *discordgo.InteractionCreate) 
 		}
 	}
 	const reply, update = discordgo.InteractionResponseChannelMessageWithSource, discordgo.InteractionResponseUpdateMessage
+	lang := langOf(i.Locale)
 	switch i.Type {
 	case discordgo.InteractionApplicationCommand:
-		if i.ApplicationCommandData().Name == "roles" {
-			answer(reply, b.rolePicker(i.Member.Roles))
-			return
+		switch i.ApplicationCommandData().Name {
+		case "roles":
+			answer(reply, b.rolePicker(i.Member.Roles, lang))
+		case "rules":
+			answer(reply, b.private("rules", lang))
+		case "status":
+			var d statusDoc
+			if err := getJSON(statusURL, &d); err != nil {
+				answer(reply, &discordgo.InteractionResponseData{Content: tr(lang, "no_status"), Flags: discordgo.MessageFlagsEphemeral})
+				return
+			}
+			answer(reply, &discordgo.InteractionResponseData{Embeds: []*discordgo.MessageEmbed{statusEmbed(d, lang)}, Flags: discordgo.MessageFlagsEphemeral})
 		}
-		var d statusDoc
-		if err := getJSON(statusURL, &d); err != nil {
-			answer(reply, &discordgo.InteractionResponseData{Content: "The status could not be loaded. Please look at " + statusPage, Flags: discordgo.MessageFlagsEphemeral})
-			return
-		}
-		answer(reply, &discordgo.InteractionResponseData{Embeds: []*discordgo.MessageEmbed{statusEmbed(d)}})
 	case discordgo.InteractionMessageComponent:
 		data := i.MessageComponentData()
 		if data.CustomID == "roles" {
-			answer(reply, b.rolePicker(i.Member.Roles))
+			answer(reply, b.rolePicker(i.Member.Roles, lang))
+			return
+		}
+		if page, ok := strings.CutPrefix(data.CustomID, "read:"); ok {
+			answer(reply, b.private(page, lang))
+			return
+		}
+		if page, ok := strings.CutPrefix(data.CustomID, "lang:"); ok && len(data.Values) == 1 {
+			answer(update, b.private(page, data.Values[0]))
 			return
 		}
 		roles, err := b.pickRoles(i.Member, data.CustomID, data.Values)
-		d := b.rolePicker(roles)
+		d := b.rolePicker(roles, lang)
 		if err != nil {
 			fmt.Println("roles:", err)
-			d.Content = "That did not work. Please try again."
+			d.Content = tr(lang, "failed")
 		}
 		answer(update, d)
 	}

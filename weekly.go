@@ -80,6 +80,12 @@ type weeklyTitle struct {
 
 func (s *storefront) weeklyJSON(w http.ResponseWriter, r *http.Request) {
 	friday := weeklyFriday(time.Now())
+	if week, err := time.Parse("2006-01-02", r.URL.Query().Get("week")); err == nil {
+		// An earlier week; the bot shows old posts in other languages with it.
+		if t := weeklyFriday(week.Add(weeklyHour * time.Hour)); t.Before(friday) {
+			friday = t
+		}
+	}
 	apps, fresh := s.weeklyTitles(friday), true
 	if len(apps) == 0 {
 		apps, fresh = s.weeklyPicks(friday), false
