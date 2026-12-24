@@ -1495,6 +1495,10 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 			healthzDB(w, r)
 			return
 		}
+		if r.URL.Path == "/api/new-this-week.json" {
+			s.weeklyJSON(w, r)
+			return
+		}
 		if r.URL.Path == "/api/catalog" || r.URL.Path == "/api/v1/catalog" {
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			if r.Method != http.MethodHead {

@@ -182,6 +182,7 @@ func main() {
 	go cardJanitor()
 	go store.giftJanitor()
 	go store.keepWarm()
+	weeklyUpdate = store.weeklyNews
 	address := readConfig.Address
 	if override := os.Getenv("SHROOMBREW_ADDR"); override != "" {
 		address = override

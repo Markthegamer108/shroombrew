@@ -78,6 +78,16 @@ var (
 // currentNews returns the newest list there is and refreshes a stale one in
 // the background, so no page waits for the website.
 func currentNews() []newsItem {
+	list := websiteNews()
+	if weeklyUpdate != nil {
+		if item, ok := weeklyUpdate(time.Now()); ok {
+			return append([]newsItem{item}, list...)
+		}
+	}
+	return list
+}
+
+func websiteNews() []newsItem {
 	newsMu.Lock()
 	defer newsMu.Unlock()
 	if newsList == nil {
