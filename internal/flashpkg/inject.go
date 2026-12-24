@@ -51,15 +51,16 @@ type Options struct {
 	IconPNG        []byte
 	DisplayVersion string
 
-	// Zoom is "auto" (fit the stage), "default" (Nintendo's -304/+228 field),
-	// "fill" (stretch the stage to the screen), or explicit half-extents
-	// written as "H,V".
+	// Zoom is "auto" (the whole stage, undistorted), "default" (Nintendo's
+	// field: 608x456, or 832x456 on a 16:9 console), "fill" (stretch the stage
+	// to the screen), or half-extents for 4:3 written as "H,V".
 	Zoom string
 
 	Mouse           bool
 	Qwerty          bool
 	Quality         string
 	SharedObject    bool
+	Saves           []string // the movie's save names, see PreloadSaves
 	StrapReminder   string
 	HBMNoSave       bool
 	BackgroundColor string // "r g b a"; empty uses the SWF background
@@ -92,6 +93,10 @@ func Inject(o Options) ([]byte, error) {
 	}
 	info, _, err := Validate(o.SWF)
 	if err != nil {
+		return nil, err
+	}
+
+	if o.SWF, err = PreloadSaves(o.SWF, o.Saves); err != nil {
 		return nil, err
 	}
 
@@ -430,7 +435,7 @@ func patchConfig(arc *arclib.ARC, swfPath string, info Info, background, zoom st
 			}
 			sawKeymap = true
 		case strings.HasSuffix(lower, ".pcf"):
-			entry.file.Write(patchPCF(entry.file.Data, info, background, zoom, swfPath))
+			entry.file.Write(patchPCF(entry.file.Data, info, background, zoom, swfPath, strings.Contains(base, ".wide.")))
 		}
 	}
 	if !sawCommon {
@@ -544,10 +549,12 @@ func commonConfig(swfPath string, o Options) []byte {
 	return []byte(strings.Join(lines, "\r\n") + "\r\n")
 }
 
-func patchPCF(data []byte, info Info, background, zoom, swfPath string) []byte {
+// patchPCF edits one display file. wide marks the ones the runtime uses when
+// the console is set to 16:9.
+func patchPCF(data []byte, info Info, background, zoom, swfPath string, wide bool) []byte {
 	text := strings.ReplaceAll(string(data), "\r\n", "\n")
 	lines := strings.Split(text, "\n")
-	h, v := orthoExtents(zoom, info.Width, info.Height)
+	h, v := orthoExtents(zoom, info.Width, info.Height, wide)
 	changed := false
 	out := make([]string, 0, len(lines))
 	for _, line := range lines {
@@ -559,7 +566,7 @@ func patchPCF(data []byte, info Info, background, zoom, swfPath string) []byte {
 		key := strings.Fields(trim)[0]
 		switch {
 		case key == "ortho_rect":
-			out = append(out, fmt.Sprintf("ortho_rect                      -%d +%d +%d -%d # left top right bottom (608 x 456)", h, v, h, v))
+			out = append(out, fmt.Sprintf("ortho_rect                      -%d +%d +%d -%d # left top right bottom", h, v, h, v))
 			changed = true
 		case strings.HasPrefix(key, "background_"):
 			out = append(out, "background_color                "+background+"             # RGBA")
@@ -578,29 +585,39 @@ func patchPCF(data []byte, info Info, background, zoom, swfPath string) []byte {
 	return []byte(strings.Join(out, "\r\n"))
 }
 
-func orthoExtents(zoom string, width, height int) (int, int) {
+// orthoExtents returns half the width and height of the part of the stage the
+// television shows. The runtime stretches that part over the whole screen, so
+// it needs the screen's own shape (608x456, or 832x456 on a 16:9 console):
+// anything else distorts the picture, and anything smaller than the stage cuts
+// its edges off.
+func orthoExtents(zoom string, width, height int, wide bool) (int, int) {
+	screenW, screenH := 304.0, 228.0
+	if wide {
+		screenW = 416
+	}
+	zoom = strings.ToLower(strings.TrimSpace(zoom))
 	if width <= 0 || height <= 0 {
-		return 304, 228
+		zoom = "default"
 	}
-	switch strings.ToLower(strings.TrimSpace(zoom)) {
+	round := func(h, v float64) (int, int) { return int(math.Round(h)), int(math.Round(v)) }
+	switch zoom {
 	case "", "auto":
-		scale := math.Min(608/float64(width), 456/float64(height))
-		w, h := float64(width)*scale, float64(height)*scale
-		return int(math.Round((w + 5) / 2)), int(math.Round((h + 5) / 2))
+		scale := math.Max(float64(width)/2/screenW, float64(height)/2/screenH)
+		return round(screenW*scale, screenH*scale)
 	case "default":
-		return 304, 228
+		return round(screenW, screenH)
 	case "fill":
-		return int(math.Round(float64(width) / 2)), int(math.Round(float64(height) / 2))
+		return round(float64(width)/2, float64(height)/2)
 	}
-	parts := strings.FieldsFunc(zoom, func(r rune) bool { return r == 'x' || r == 'X' || r == ',' || r == '_' })
+	parts := strings.FieldsFunc(zoom, func(r rune) bool { return r == 'x' || r == ',' || r == '_' })
 	if len(parts) == 2 {
 		h, err1 := strconv.Atoi(parts[0])
 		v, err2 := strconv.Atoi(parts[1])
 		if err1 == nil && err2 == nil && h > 0 && v > 0 {
-			return h, v
+			return round(float64(h)*screenW/304, float64(v)) // given for 4:3
 		}
 	}
-	return 304, 228
+	return round(screenW, screenH)
 }
 
 func keymapFile(entries []KeymapEntry) []byte {
@@ -620,10 +637,7 @@ func keymapFile(entries []KeymapEntry) []byte {
 		if button == "" || key == "" {
 			continue
 		}
-		b.WriteString(button)
-		for i := len(button); i < 17; i++ {
-			b.WriteByte(' ')
-		}
+		fmt.Fprintf(&b, "%-20s ", button)
 		b.WriteString(key)
 		b.WriteString("\r\n")
 	}

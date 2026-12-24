@@ -230,9 +230,15 @@ func TestFlashChannelFromServerMovieAndCatalogueBase(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "flash", "square.swf"), swf, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.MkdirAll(filepath.Join(dir, "flash", "square", "levels"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "flash", "square", "levels", "1.txt"), []byte("one"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	const baseURL = "https://repo.mariocube.com/WADs/_WiiWare/B/Back%20to%20Nature%20%28Europe%29%20%28WiiWare%29.wad"
 	catalog := `[{"slug":"back-to-nature","name":"Back to Nature","category":"WiiWare","licensed":true,"url":{"zip":"` + baseURL + `"},"shop":{"title_id":"00010001574e4150","title_version":7}}]`
-	flash := `[{"slug":"square","name":"Square","author":"Shroombrew","url":{"zip":"flash/square.swf"},"shop":{"title_id":"0001000153515541","title_version":1}}]`
+	flash := `[{"slug":"square","name":"Square","author":"Shroombrew","url":{"zip":"flash/square.swf"},"flash_settings":{"quality":"low","buttons":{"b":"space"},"saves":["store"],"files":"square"},"shop":{"title_id":"0001000153515541","title_version":1}}]`
 	if err := os.WriteFile(filepath.Join(dir, "catalog.json"), []byte(catalog), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -272,6 +278,12 @@ func TestFlashChannelFromServerMovieAndCatalogueBase(t *testing.T) {
 	// a second title reuses the kept base
 	if _, err := s.flashTemplate(context.Background()); err != nil || fetches != 1 {
 		t.Fatalf("base fetched %d times (%v)", fetches, err)
+	}
+	if files, err := s.flashFiles("square"); err != nil || len(files) != 1 || files[0].Path != "levels/1.txt" {
+		t.Fatalf("files = %v (%v)", files, err)
+	}
+	if _, err := s.flashFiles("../channels"); err == nil {
+		t.Fatal("a folder outside flash/ was accepted")
 	}
 	// only plain names inside flash/
 	for _, bad := range []string{"flash/../catalog.json", "flash/sub/x.swf", "/etc/passwd", "flash/.swf"} {

@@ -33,6 +33,8 @@ type catalogApp struct {
 	Category string `json:"category"`
 	Version  string `json:"version"`
 	Flash    bool   `json:"flash"`
+	// FlashSettings are how a Flash title runs (flash_settings.go).
+	FlashSettings flashSettings `json:"flash_settings"`
 	// Licensed marks a real retail/Wii Shop title (Virtual Console, WiiWare,
 	// DLC, channels, IOS). WiiWare and Virtual Console titles use pinned
 	// on-demand patch recipes; other licensed WADs may be imported from their

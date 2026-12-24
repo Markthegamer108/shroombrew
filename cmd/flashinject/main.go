@@ -43,7 +43,8 @@ func main() {
 	strap := flag.String("strap", "none", "none, normal or no_ex")
 	hbmNoSave := flag.Bool("hbm-no-save", false, "skip the unsaved-data warning on HOME")
 	background := flag.String("background", "", `background colour "r g b a"`)
-	keymapPath := flag.String("keymap", "", "optional keymap file (BUTTON KEY per line)")
+	keymapPath := flag.String("keymap", "", "optional keymap file (BUTTON KEY per line); without one the D-pads are arrow keys")
+	saves := flag.String("saves", "", "the movie's save names (SharedObject.getLocal), comma separated")
 	out := flag.String("out", "", "output WAD")
 	check := flag.Bool("check", false, "only validate the movie")
 	flag.Parse()
@@ -115,7 +116,8 @@ func main() {
 		Mouse:           *mouse,
 		Qwerty:          *qwerty,
 		Quality:         *quality,
-		SharedObject:    *shared,
+		SharedObject:    *shared || *saves != "",
+		Saves:           strings.FieldsFunc(*saves, func(r rune) bool { return r == ',' }),
 		StrapReminder:   *strap,
 		HBMNoSave:       *hbmNoSave,
 		BackgroundColor: *background,
@@ -199,7 +201,7 @@ func readAssets(dir string) ([]flashpkg.Asset, error) {
 
 func readKeymap(name string) ([]flashpkg.KeymapEntry, error) {
 	if name == "" {
-		return nil, nil
+		return flashpkg.Buttons(nil)
 	}
 	data, err := os.ReadFile(name)
 	if err != nil {

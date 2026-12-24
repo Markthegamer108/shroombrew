@@ -172,7 +172,7 @@ func TestInjectFlashChannel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Contains(regional, []byte("ortho_rect                      -307 +231 +307 -231")) {
+	if !bytes.Contains(regional, []byte("ortho_rect                      -160 +120 +160 -120")) {
 		t.Fatalf("regional config was not patched:\n%s", regional)
 	}
 	// Back to Nature names its movie in each language's file: rewritten there
@@ -241,13 +241,28 @@ func TestInjectRejectsBadSWF(t *testing.T) {
 }
 
 func TestOrthoExtents(t *testing.T) {
-	if h, v := orthoExtents("default", 320, 240); h != 304 || v != 228 {
+	if h, v := orthoExtents("default", 320, 240, false); h != 304 || v != 228 {
 		t.Fatalf("default = %d,%d", h, v)
 	}
-	if h, v := orthoExtents("fill", 320, 240); h != 160 || v != 120 {
+	if h, v := orthoExtents("fill", 320, 240, false); h != 160 || v != 120 {
 		t.Fatalf("fill = %d,%d", h, v)
 	}
-	if h, v := orthoExtents("200,150", 320, 240); h != 200 || v != 150 {
+	if h, v := orthoExtents("200,150", 320, 240, false); h != 200 || v != 150 {
 		t.Fatalf("explicit = %d,%d", h, v)
+	}
+}
+
+func TestOrthoExtentsKeepTheScreenShape(t *testing.T) {
+	for _, c := range []struct {
+		w, h   int
+		wide   bool
+		eh, ev int
+	}{{640, 480, false, 320, 240}, {640, 480, true, 438, 240}, {520, 520, false, 347, 260}, {520, 520, true, 474, 260}, {400, 300, false, 200, 150}, {800, 300, true, 400, 219}} {
+		if h, v := orthoExtents("auto", c.w, c.h, c.wide); h != c.eh || v != c.ev {
+			t.Errorf("%+v: got %d,%d", c, h, v)
+		}
+	}
+	if h, v := orthoExtents("304,228", 1, 1, true); h != 416 || v != 228 {
+		t.Errorf("wide default: %d,%d", h, v)
 	}
 }

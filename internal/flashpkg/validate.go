@@ -28,7 +28,7 @@ const (
 	MaxSWF = 40 << 20
 
 	// WarnStageWidth and WarnStageHeight are SWF-Checker's limits. Larger
-	// stages are accepted but may clip on a 4:3 television.
+	// stages are scaled down to fit, which can make small text hard to read.
 	WarnStageWidth  = 700
 	WarnStageHeight = 500
 
@@ -86,7 +86,7 @@ func warningsFor(info Info) []Warning {
 	if info.Width > WarnStageWidth || info.Height > WarnStageHeight {
 		out = append(out, Warning{
 			Code: "stage-too-large",
-			Message: fmt.Sprintf("the stage is %dx%d; above %dx%d it may clip or overlap on a 4:3 TV",
+			Message: fmt.Sprintf("the stage is %dx%d; above %dx%d small text can be hard to read on a TV",
 				info.Width, info.Height, WarnStageWidth, WarnStageHeight),
 		})
 	}

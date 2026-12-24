@@ -291,6 +291,15 @@ func (s *storefront) buildFlashChannel(ctx context.Context, app catalogApp, id s
 	if err != nil {
 		return err
 	}
+	set := app.FlashSettings
+	buttons, err := flashpkg.Buttons(set.Buttons)
+	if err != nil {
+		return fmt.Errorf("Flash settings: %w", err)
+	}
+	files, err := s.flashFiles(set.Files)
+	if err != nil {
+		return fmt.Errorf("Flash files: %w", err)
+	}
 	icon := s.iconFor(ctx, app)
 	version := synthVersion(app)
 
@@ -307,9 +316,13 @@ func (s *storefront) buildFlashChannel(ctx context.Context, app catalogApp, id s
 		ReleaseDate:    time.Unix(app.ReleaseDate, 0),
 		IconPNG:        icon,
 		DisplayVersion: app.Version,
-		Zoom:           "auto",
+		Assets:         files,
+		Zoom:           set.Zoom,
 		Mouse:          true,
-		Quality:        "high",
+		Quality:        set.quality(),
+		SharedObject:   len(set.Saves) > 0,
+		Saves:          set.Saves,
+		Keymap:         buttons,
 	})
 	if err != nil {
 		return fmt.Errorf("inject Flash channel: %w", err)
