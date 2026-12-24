@@ -3,7 +3,7 @@
 // JSON the status page and Caine read keeps its exact shape.
 import { DurableObject } from "cloudflare:workers";
 import { GROUPS, PAGE } from "./components.js";
-import { announce } from "./discord.js";
+import { announce, showBoard } from "./discord.js";
 import { NOTICES } from "./notices.js";
 import { SEED } from "./seed.js";
 import { runCheck, shortError, OK, DEGRADED, DOWN, PARTIAL } from "./checks.js";
@@ -161,12 +161,17 @@ export class StatusStore extends DurableObject {
   }
 
   async tellDiscord() {
-    const row = this.sql.exec("SELECT value FROM meta WHERE key='discord'").toArray()[0];
+    const now = Date.now() / 1000;
+    const get = (key) => this.sql.exec("SELECT value FROM meta WHERE key=?", key).toArray()[0]?.value;
+    const set = (key, value) => this.sql.exec("INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)", key, value);
     const states = {};
     for (const r of this.sql.exec("SELECT component, state FROM current").toArray()) states[r.component] = r.state;
-    const before = row ? JSON.parse(row.value) : {};
-    const after = await announce(this.env, before, states, Date.now() / 1000);
-    if (after !== before) this.sql.exec("INSERT OR REPLACE INTO meta(key,value) VALUES('discord', ?)", JSON.stringify(after));
+    const before = JSON.parse(get("discord") ?? "{}");
+    const after = await announce(this.env, before, states, now);
+    if (after !== before) set("discord", JSON.stringify(after));
+    const shown = get("discord_board");
+    const shows = await showBoard(this.env, shown, JSON.parse(this.getStatus()), now);
+    if (shows !== shown) set("discord_board", shows);
   }
 
   record(component, state, latency, detail) {

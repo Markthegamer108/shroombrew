@@ -37,7 +37,8 @@ simultaneous outgoing connections.
 ## Discord
 
 When a part of the shop goes down or comes back, `src/discord.js` posts in
-#status and pings the "Shop status" role. It needs the bot's token, stored once
+#status and pings the "Shop status" role. The first message there is a board with
+the state of every service; it is edited whenever one changes. It needs the bot's token, stored once
 as a secret with `npx wrangler secret put DISCORD_TOKEN`; without it nothing is
 posted.
 
