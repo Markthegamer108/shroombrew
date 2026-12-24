@@ -19,7 +19,7 @@ T = {
 "p_titles": ["New titles", "Neue Titel", "Nouveaux titres", "Títulos nuevos", "Nuovi titoli", "Novos títulos", "Nieuwe titels", "新着ソフト", "새 타이틀", "新软件", "新軟體"],
 "p_titles_d": ["Every Friday", "Jeden Freitag", "Chaque vendredi", "Todos los viernes", "Ogni venerdì", "Toda sexta-feira", "Elke vrijdag", "毎週金曜日", "매주 금요일", "每周五", "每週五"],
 "p_peeks": ["Sneak peeks", "Vorschau", "Aperçus", "Adelantos", "Anteprime", "Prévias", "Voorproefjes", "開発中の内容", "미리보기", "抢先看", "搶先看"],
-"p_peeks_d": ["Things we are working on", "Woran wir gerade arbeiten", "Ce sur quoi nous travaillons", "En qué estamos trabajando", "A cosa stiamo lavorando", "No que estamos trabalhando", "Waar we aan werken", "現在取り組んでいること", "현재 작업 중인 내용", "我们正在做的事情", "我們正在做的事情"],
+"p_peeks_d": ["What M is working on", "Woran M gerade arbeitet", "Ce sur quoi M travaille", "En qué está trabajando M", "A cosa sta lavorando M", "No que M está trabalhando", "Waar M aan werkt", "Mが現在取り組んでいること", "M이 현재 작업 중인 내용", "M 正在做的事情", "M 正在做的事情"],
 "p_status": ["Shop status", "Shop-Status", "État de la boutique", "Estado de la tienda", "Stato del negozio", "Status da loja", "Shopstatus", "ショップの稼働状況", "샵 상태", "商店状态", "商店狀態"],
 "p_status_d": ["When the shop goes down or comes back", "Wenn der Shop ausfällt oder wieder läuft", "Quand la boutique tombe en panne ou revient", "Cuando la tienda se cae o vuelve a funcionar", "Quando il negozio smette di funzionare o riprende", "Quando a loja cai ou volta a funcionar", "Als de shop uitvalt of weer werkt", "ショップの停止時と復旧時", "샵이 중단되거나 복구될 때", "商店中断或恢复时", "商店中斷或恢復時"],
 "p_events": ["Events", "Veranstaltungen", "Événements", "Eventos", "Eventi", "Eventos", "Evenementen", "イベント", "이벤트", "活动", "活動"],
