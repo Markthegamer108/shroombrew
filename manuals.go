@@ -47,7 +47,24 @@ func manualLang(lang string) string {
 // findManual picks an archive and entry for a title and language. The entry is
 // index.html when the archive has one, otherwise the first page in the wanted
 // language, otherwise any page.
+// validTitleID accepts exactly 16 hex digits, so a title ID can be used as a
+// directory name.
+func validTitleID(id string) bool {
+	if len(id) != 16 {
+		return false
+	}
+	for _, c := range id {
+		if !(c >= '0' && c <= '9' || c >= 'A' && c <= 'F' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return true
+}
+
 func findManual(titleID, lang string) (manualRef, bool) {
+	if !validTitleID(titleID) {
+		return manualRef{}, false
+	}
 	key := titleID + "|" + manualLang(lang)
 	manualCache.Lock()
 	if ref, ok := manualCache.m[key]; ok {
@@ -133,12 +150,87 @@ func manualZip(path string) (*zip.ReadCloser, error) {
 	return zr, nil
 }
 
+// shopManualTitle is the Wii Shop Channel itself. Its Shopping Guide is the
+// archived Nintendo manual (ccs FFFD1AA9, the July 2016 build: English,
+// French, Spanish, German, Dutch, Italian, Japanese). The Korean shop
+// (HABK) had its own guide (ccs FFFD000C, August 2016).
+const (
+	shopManualTitle   = "0001000248414241"
+	shopManualTitleKR = "000100024841424B"
+)
+
+func isShopManual(id string) bool { return id == shopManualTitle || id == shopManualTitleKR }
+
+// shopManualEntry picks the Shopping Guide's start page the way the guide's
+// own html/index.html does from country, language and region (that page
+// needs query.js/index.js helpers that were never archived).
+func shopManualEntry(r *http.Request) (string, string) {
+	lang, country := langFor(r), countryFor(r)
+	region := nativeV2Region(r)
+	if region == "KR" || lang == "ko" {
+		if _, ok := findManual(shopManualTitleKR, "ko"); ok {
+			return shopManualTitleKR, "manual/NOK/index/index_Frameset.html"
+		}
+	}
+	return shopManualTitle, shopManualEntryWorld(lang, country, region)
+}
+
+func shopManualEntryWorld(lang, country, region string) string {
+	switch region {
+	case "JP", "KR":
+		return "manual/NCL/index/index_Frameset.html"
+	case "EU":
+		switch {
+		case country == "AU":
+			return "manual/NOE/startup_aus.html"
+		case country == "NZ":
+			return "manual/NOE/startup_nze.html"
+		case country == "DE":
+			return "manual/NOE/startup_noe.html"
+		}
+		switch lang {
+		case "es":
+			return "manual/NOE/startup_esp.html"
+		case "fr":
+			return "manual/NOE/startup_fra.html"
+		case "de":
+			return "manual/NOE/startup_ger.html"
+		case "nl":
+			return "manual/NOE/startup_hol.html"
+		case "it":
+			return "manual/NOE/startup_ita.html"
+		}
+		return "manual/NOE/startup.html"
+	}
+	switch lang {
+	case "es":
+		return "manual/NOA/startup_esp.html"
+	case "fr":
+		return "manual/NOA/startup_fra.html"
+	}
+	return "manual/NOA/startup.html"
+}
+
+// shopManualHelper supplies, on the console, the one function the archived
+// guide needs from the shop around it: showBack, used by its Back bar and by
+// wiiCloseManual. It returns to the page the guide was opened from (the
+// sbManRet cookie set by showHelp). Sounds, wallpaper and HOME stay native.
+const shopManualHelper = `<script type="text/javascript">function showBack(){var m=document.cookie.match(/(?:^|; )sbManRet=([^;]*)/),u=m?decodeURIComponent(m[1]):'';if(!/^\/[A-Za-z0-9_\/.?=&%-]*$/.test(u)||u.indexOf('//')===0)u='/oss/serv/W_03.html';location.href=u;}</script>`
+
 // manualPage redirects /manual?titleId=... to the archive's entry page.
 func (s *storefront) manualPage(w http.ResponseWriter, r *http.Request) {
 	id := strings.ToUpper(r.URL.Query().Get("titleId"))
-	if len(id) != 16 {
+	if !validTitleID(id) {
 		http.NotFound(w, r)
 		return
+	}
+	if isShopManual(id) {
+		if gid, entry := shopManualEntry(r); gid != "" {
+			if _, ok := findManual(gid, langFor(r)); ok {
+				http.Redirect(w, r, "/manual/"+gid+"/"+entry, http.StatusFound)
+				return
+			}
+		}
 	}
 	ref, ok := findManual(id, langFor(r))
 	if !ok {
@@ -179,6 +271,10 @@ func (s *storefront) manualFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := strings.ToUpper(rest[:slash])
+	if !validTitleID(id) {
+		http.NotFound(w, r)
+		return
+	}
 	rel := path.Clean(rest[slash+1:])
 	if strings.HasPrefix(rel, "..") || strings.Contains(rel, "\\") {
 		http.NotFound(w, r)
@@ -216,6 +312,18 @@ func (s *storefront) manualFile(w http.ResponseWriter, r *http.Request) {
 				// Manuals call the shop's native helpers for their Back button.
 				// The browser viewer supplies small ES3 stand-ins.
 				helper := []byte(`<script type="text/javascript">var shop=null;function wiiCloseManual(){history.back();}function wiiFocusSound(){}function wiiSelectSound(){}function wiiCancelSound(){}function trace(){}var snd={playSE:function(){},playBGM:function(){}};</script>`)
+				if isShopManual(id) && isWiiClient(r) {
+					// Inside the Shop Channel the guide's scripts reach the
+					// real shop and sound objects; it only lacks showBack.
+					helper = []byte(shopManualHelper)
+				} else if isShopManual(id) {
+					helper = append(helper, []byte(shopManualHelper)...)
+				}
+				if publicPreview(r) && !isWiiClient(r) {
+					// The guides name the console's own font; a PC gets the
+					// shop's copy instead of its default serif.
+					helper = append(helper, []byte(`<style type="text/css">@font-face{font-family:'Wii NTLG PGothic Regular';src:url(/oss/serv/font2.ttf)}@font-face{font-family:'PW-RodinNTLG TT M';src:url(/oss/serv/font2.ttf)}</style>`)...)
+				}
 				if i := bytes.LastIndex(bytes.ToLower(body), []byte("</body>")); i >= 0 {
 					body = append(append(append([]byte{}, body[:i]...), helper...), body[i:]...)
 				} else {

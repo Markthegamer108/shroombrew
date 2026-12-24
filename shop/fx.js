@@ -29,16 +29,23 @@
    the day's music and has dark mode; its settings sit behind the gear button.
    The shop's Settings > Seasonal Effects page (S_16_6) uses shroomFX.
    Settings live in one cookie on .shroombrew.org, so a choice made on either
-   site applies to both. */
+   site applies to both.
+   The Wii Shop Channel runs this file too: the server sends it to the console
+   between shop/wiifx-shim.js (what Opera 9.30 lacks) and shop/wiifx.js (the
+   looks it can't draw with CSS). window.shroomWii is set there. */
 (function () {
   if (window.shroomFX) return;
+  var wii = !!window.shroomWii;
   // The community site lives on shroombrew.org; this host serves the shop.
-  var isShop = !!document.getElementById("mariocanvas") || /^shop\./.test(location.hostname);
+  var isShop = wii || !!document.getElementById("mariocanvas") || /^shop\./.test(location.hostname);
   var base = isShop ? "" : "https://shop.shroombrew.org";
+  // shop/wiifx.js listens here on the console.
+  function hook() { if (window.shroomFXHook) window.shroomFXHook.apply(null, arguments); }
 
   // #fxdate=YYYY-MM-DD previews another day's effects. (Not a query string:
-  // the shop shell reads any query as a title to open.)
-  var now = new Date(), fx = /fxdate=(\d{4})-(\d{2})-(\d{2})/.exec(location.hash);
+  // the shop shell reads any query as a title to open.) A test console gets
+  // its date from the server as shroomFXDate.
+  var now = new Date(), fx = /fxdate=(\d{4})-(\d{2})-(\d{2})/.exec(window.shroomFXDate ? "fxdate=" + window.shroomFXDate : location.hash);
   if (fx) now = new Date(+fx[1], +fx[2] - 1, +fx[3], 12);
   var month = now.getMonth(), day = now.getDate();
 
@@ -97,7 +104,7 @@
         "background:linear-gradient(#fff,#e8e8e8);border-top:2px solid #222}" +
         "html::before{content:\"\";position:fixed;left:0;right:0;bottom:8px;height:16px;pointer-events:none;z-index:2147483000;" +
         "background:repeating-linear-gradient(90deg,transparent 0,transparent 14px,#222 14px,#222 22px,transparent 22px,transparent 32px,#222 32px,#222 40px,transparent 40px,transparent 70px)}" },
-    { name: "wobble", key: "w", label: "Deranged wobble", note: "April Fools' Day, for \"wii theme but it is deranged\".",
+    { name: "wobble", key: "w", label: "Wiizer wobble", note: "April Fools' Day, for the Weezer/Buddy Holly Wiizer mashup.",
       when: isDay(3, 1),
       css: "@keyframes sbWobble{0%,100%{transform:rotate(-1.2deg) skewX(1deg)}25%{transform:rotate(.8deg) skewY(-.6deg) scale(1.01)}50%{transform:rotate(1.4deg) skewX(-1.2deg)}75%{transform:rotate(-.6deg) skewY(.8deg) scale(.99)}}" +
         MOVE + "{animation:sbWobble 5s ease-in-out infinite;transform-origin:50% 50%}" },
@@ -190,7 +197,7 @@
     return v;
   }
   function track() {
-    if (month === 3 && day === 1) return ["theme1deranged"];
+    if (month === 3 && day === 1) return ["theme1wiizer"];
     if (month === 11) return ["theme1christmas"];
     if (month === 5 && day === 26) return ["theme1attention"];
     if (month === 0 && day === 14) return ["theme1reversed"];
@@ -211,6 +218,13 @@
   function today() {
     if (!fx) { now = new Date(); month = now.getMonth(); day = now.getDate(); }
   }
+  // The console plays the same songs through the channel (shop/wiifx-bgm.js):
+  // today's list, and the songs a day may pick from (Jan 30's two versions).
+  window.shroomFXTracks = function () { today(); return track(); };
+  window.shroomFXTrackChoices = function () {
+    today();
+    return month === 0 && day === 30 ? ["theme1depressing", "remix12"] : track();
+  };
 
   // ---- every page, frames included -------------------------------------------
   // The shop shows its pages in iframes; each newly loaded page gets the day's
@@ -246,7 +260,7 @@
   function hookFrame(f) {
     if (!f.__sbHooked) {
       f.__sbHooked = true;
-      f.addEventListener("load", function () { try { hookDoc(f.contentDocument); } catch (e) {} });
+      f.addEventListener("load", function () { try { hookDoc(f.contentDocument); } catch (e) {} }, false);
     }
     try { hookDoc(f.contentDocument); } catch (e) {}
   }
@@ -299,7 +313,9 @@
     }
   }
   function startParticles(mode) {
-    if (pCanvas || !document.body) return;
+    if (pCanvas && pCanvas.parentNode) return;
+    if (pCanvas) stopParticles();
+    if (!document.body) return;
     var kind = KINDS[mode];
     if (mode === "coins" && !coinImgs) {
       coinImgs = [];
@@ -307,57 +323,102 @@
     }
     pCanvas = document.createElement("canvas");
     pCanvas.setAttribute("aria-hidden", "true");
-    pCanvas.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483000";
+    // The console has no pointer-events, so there the canvas goes behind the
+    // page, where it can't take the pointer from the shop's buttons.
+    pCanvas.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:" + (wii ? 1 : 2147483000);
     document.body.appendChild(pCanvas);
-    var ctx = pCanvas.getContext("2d"), w = 0, h = 0, tick = 0;
+    var ctx = pCanvas.getContext("2d"), w = 0, h = 0, tick = 0, last = new Date().getTime();
+    hook("canvas", ctx);
     // Phones get fewer than tablets and desktops, and the canvas is only
     // resized when the screen changes (rotation, resizing).
-    function size() { w = pCanvas.width = window.innerWidth; h = pCanvas.height = window.innerHeight; }
+    // On a patched Wii Shop Channel the particles cover the whole TV
+    // (shroomFXScreen), not just the browser's 608px.
+    function size() {
+      var s = window.shroomFXScreen;
+      w = pCanvas.width = s ? s.width : window.innerWidth;
+      h = pCanvas.height = s ? s.height : window.innerHeight;
+    }
     size();
     pCanvas.__sbResize = size;
-    window.addEventListener("resize", size);
+    window.addEventListener("resize", size, false);
     var count = Math.max(12, Math.min(kind.max, Math.round(w * h / kind.per)));
-    function rnd(a) { return a[0] + Math.random() * (a[1] - a[0]); }
+    // Every page computes where each particle is from the clock, with fixed
+    // seeds, instead of starting from random places. The Wii loads every page
+    // from scratch, so the snow carries on across pages as it does in the web
+    // shop, whose page stays open. (Park-Miller: exact in doubles, ES3.)
+    function seeded(seed) {
+      var s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+    }
+    // A value for particle i's k-th trip across the screen (a sine hash:
+    // the generator above is linear in its seed, so trips would form lanes).
+    function tripRandom(i, k) {
+      var x = Math.sin(i * 127.1 + (k % 100000) * 311.7 + Math.floor(k / 100000) * 74.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+    var modeSeed = 0;
+    for (var mc = 0; mc < mode.length; mc++) modeSeed = (modeSeed * 31 + mode.charCodeAt(mc)) % 100000;
     parts = [];
-    for (var i = 0; i < count; i++) parts.push({ x: Math.random(), y: Math.random(), r: rnd(kind.r), v: rnd(kind.v), d: Math.random() * 6.28, c: i });
+    for (var i = 0; i < count; i++) {
+      var rnd = seeded(1 + modeSeed * 1009 + i * 104729);
+      rnd();
+      var y0 = rnd(), x0 = rnd(), rr = rnd(), vv = rnd(), d0 = rnd() * 6.28;
+      parts.push({ x: x0, y: y0, y0: y0, x0: x0, r: kind.r[0] + rr * (kind.r[1] - kind.r[0]), v: kind.v[0] + vv * (kind.v[1] - kind.v[0]), d: d0, d0: d0, c: i });
+    }
+    var EPOCH = Date.UTC(2026, 0, 1), TWO_PI = 6.283185307179586;
     pTimer = setInterval(function () {
-      if (document.hidden) return; // no work while the tab is in the background
-      tick++;
+      if (document.hidden) return;
+      // Speeds are per 33 ms of wall-clock time, so a slow device (the Wii
+      // draws every ~50 ms) shows everything falling just as fast.
+      var steps = (new Date().getTime() - EPOCH) / 33;
+      tick = steps;
       ctx.clearRect(0, 0, w, h);
       ctx.lineWidth = mode === "speed" ? 2 : 1;
       var dark = /(^|\s)sb-dark(\s|$)/.test(document.documentElement.className);
+      var spin = ((mode === "sparkles" ? 0.05 : 0.02) * steps) % TWO_PI;
       for (var j = 0; j < parts.length; j++) {
-        var f = parts[j];
-        f.d += mode === "sparkles" ? 0.05 : 0.02;
+        var f = parts[j], p, k;
+        f.d = f.d0 + spin;
         if (mode === "speed") {
-          f.x -= f.v;
-          if (f.x < -0.3) { f.x = 1.05; f.y = Math.random(); }
+          // From x = 1.05 to -0.3, then again at a new height.
+          p = f.x0 * 1.35 + f.v * steps;
+          k = Math.floor(p / 1.35);
+          f.x = 1.05 - (p - k * 1.35);
+          f.y = tripRandom(j, k);
         } else {
-          f.y += f.v;
-          if (f.y > 1.02) { f.y = -0.04; f.x = Math.random(); }
+          // From y = -0.04 to 1.02, then again at a new place across.
+          p = f.y0 + 0.04 + f.v * steps;
+          k = Math.floor(p / 1.06);
+          f.y = p - k * 1.06 - 0.04;
+          f.x = tripRandom(j, k);
         }
         draw(ctx, mode, f, w, h, dark, tick);
       }
     }, 33);
   }
   function stopParticles() {
-    if (!pCanvas) return;
-    clearInterval(pTimer);
-    window.removeEventListener("resize", pCanvas.__sbResize);
-    pCanvas.parentNode.removeChild(pCanvas);
+    if (pTimer) clearInterval(pTimer);
+    pTimer = null;
+    if (pCanvas && pCanvas.__sbResize) window.removeEventListener("resize", pCanvas.__sbResize, false);
+    if (pCanvas && pCanvas.parentNode) pCanvas.parentNode.removeChild(pCanvas);
     pCanvas = null;
+    parts = [];
   }
 
   // ---- class toggled now and then (awkward pauses, Megalovania shake) --------
   function every(cls, holdMs, gapMs) {
     var timer = null, root = document.documentElement;
-    function off() { root.className = root.className.replace(new RegExp("(^|\\s)" + cls + "(\\s|$)", "g"), " ").replace(/^\s+|\s+$/g, ""); }
+    function off() {
+      root.className = root.className.replace(new RegExp("(^|\\s)" + cls + "(\\s|$)", "g"), " ").replace(/^\s+|\s+$/g, "");
+      hook("class", cls, false);
+    }
     return {
       start: function () {
         if (timer) return;
         (function next() {
           timer = setTimeout(function () {
-            if (!document.hidden) { root.className += " " + cls; setTimeout(off, holdMs); }
+            if (!document.hidden) { root.className += " " + cls; hook("class", cls, true); setTimeout(off, holdMs); }
             next();
           }, gapMs * (0.6 + Math.random() * 0.8));
         })();
@@ -377,11 +438,20 @@
   function glitchVars(on) {
     var s = document.documentElement.style, r = function (n) { return (Math.random() * 2 - 1) * n; };
     var k = Math.min(1, (new Date().getTime() - gStart) / 180000);
-    s.setProperty("--sbgx", on ? r(4 + 10 * k).toFixed(1) + "px" : "0px");
-    s.setProperty("--sbgy", on ? r(2 + 6 * k).toFixed(1) + "px" : "0px");
-    s.setProperty("--sbgs", on ? r(1 + 4 * k).toFixed(1) + "deg" : "0deg");
-    s.setProperty("--sbgh", on ? r(40 + 140 * k).toFixed(0) + "deg" : "0deg");
-    s.setProperty("--sbgi", on && Math.random() < 0.15 * k ? "1" : "0");
+    var v = {
+      x: on ? r(4 + 10 * k).toFixed(1) : "0", y: on ? r(2 + 6 * k).toFixed(1) : "0",
+      s: on ? r(1 + 4 * k).toFixed(1) : "0", h: on ? r(40 + 140 * k).toFixed(0) : "0",
+      i: on && Math.random() < 0.15 * k ? "1" : "0"
+    };
+    hook("vars", v);
+    // Browsers without CSS variables (the console) drop these.
+    try {
+      s.setProperty("--sbgx", v.x + "px");
+      s.setProperty("--sbgy", v.y + "px");
+      s.setProperty("--sbgs", v.s + "deg");
+      s.setProperty("--sbgh", v.h + "deg");
+      s.setProperty("--sbgi", v.i);
+    } catch (e) {}
   }
   function startGlitch() {
     if (gTimer) return;
@@ -470,12 +540,22 @@
     } catch (e) {}
     return null;
   }
+  // A <video> element plays the mp3 instead of new Audio(): Chrome lets a page
+  // start a muted video before any click, but never muted audio.
+  function player(src) {
+    var v = document.createElement("video");
+    v.setAttribute("playsinline", "");
+    v.playsInline = true;
+    v.preload = "auto";
+    v.src = src;
+    return v;
+  }
   function startMusic() {
     wantsMusic = true;
     if (!audio) {
       var list = track(), saved = savedPosition();
       if (saved && saved.i < list.length) audioIndex = saved.i;
-      audio = new Audio(base + "/snd/" + list[audioIndex] + ".mp3");
+      audio = player(base + "/snd/" + list[audioIndex] + ".mp3");
       audio.volume = 0.35;
       // theme2 is the shop's loop; one-track days loop their song.
       audio.loop = list.length === 1 || list[audioIndex] === "theme2";
@@ -503,16 +583,126 @@
     }
     // Plays straight away when the browser allows it (Chrome does once the
     // site has been used a few times, or with Sound set to Allow for it).
+    // Otherwise the song still starts, muted, so the first tap only has to
+    // unmute it and it sounds as if it had been playing all along.
     var p = audio.play();
-    if (p && p["catch"]) p["catch"](function () {});
+    if (p && p["catch"]) p["catch"](function () {
+      if (!audio || !wantsMusic) return;
+      audio.muted = true;
+      var q = audio.play();
+      if (q && q["catch"]) q["catch"](function () {});
+    });
   }
   function stopMusic() { wantsMusic = false; if (audio) audio.pause(); }
   // Otherwise the first click, tap or key anywhere on the page starts it.
-  var UNLOCK = ["pointerdown", "mousedown", "touchend", "keydown"];
+  var UNLOCK = ["pointerdown", "mousedown", "touchend", "keydown", "click"];
   function unlock() {
-    if (!wantsMusic || !audio || !audio.paused) return;
-    startMusic();
+    if (!wantsMusic || !audio) return;
+    // A touch that only starts a scroll doesn't count as a click yet; unmuting
+    // then would make Chrome pause the song.
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;
+    audio.muted = false;
+    if (audio.paused) startMusic();
     if (!audio.paused) for (var i = 0; i < UNLOCK.length; i++) document.removeEventListener(UNLOCK[i], unlock, true);
+  }
+
+  // ---- tab icon ----------------------------------------------------------------
+  // The day's look reaches the tab icon too: snowflakes in December, confetti on
+  // 19 November and so on. Drawn from the site's own icon, so both sites keep theirs.
+  var ICON = {
+    snow: { colors: ["#fff"], edge: "#6cc4ee", shape: "flake" },
+    coins: { colors: ["#ffd23f"], edge: "#a86f00" },
+    petals: { colors: ["#ffb7d5", "#ff8fbf"], edge: "#d9668f" },
+    confetti: { colors: ["#34beed", "#f5c400", "#e8445a", "#4cc46e", "#a65fd8"] },
+    notes: { colors: ["#2e9e53"], shape: "note" },
+    twinkle: { colors: ["#fff6a8"], edge: "#c99a00", shape: "star" },
+    piano: { colors: ["#222", "#fff"], edge: "#222" },
+    glitch: { colors: ["#ff6a00", "#8e44ad", "#32d74b"] },
+    gloom: { filter: "grayscale(1)", colors: ["#8fb3cc"], shape: "rain" },
+    lofi: { filter: "sepia(.55) saturate(.7)", colors: [] },
+    smallcaps: { filter: "saturate(.4)", colors: [] },
+    metal: { colors: ["#c0392b"], edge: "#300" },
+    swamp: { filter: "hue-rotate(70deg)", colors: ["#6aa84f"] },
+    disco: { colors: ["#ff3cac", "#784ba0", "#2b86c5", "#ffd23f"] },
+    concert: { colors: ["#ffe9a8"], edge: "#b8860b", shape: "star" },
+    jazz: { colors: ["#c39bd3", "#f5b041"] },
+    parchment: { filter: "sepia(.8)", colors: [] },
+    crayon: { colors: ["#ff595e", "#ffca3a", "#8ac926", "#1982c4"] },
+    speed: { colors: ["#fff"], edge: "#34beed", shape: "rain" },
+    pulse: { colors: ["#e8445a"] }, shake: { colors: ["#e74c3c"] }, stall: { colors: ["#bbb"] },
+    wobble: { colors: ["#f39c12", "#34beed"] }, reverse: { filter: "invert(1) hue-rotate(180deg)", colors: [] }
+  };
+  var SPOTS = [[9, 9, 4.5], [53, 8, 3.5], [31, 5, 2.8], [57, 31, 4], [6, 37, 3.4], [47, 55, 4.5], [16, 56, 3.2], [37, 34, 2.4]];
+  var iconLinks = null, iconBase = null;
+  function iconDecor() {
+    var list = todays();
+    for (var i = 0; i < list.length; i++) if (ICON[list[i].name] && get(list[i].name)) return ICON[list[i].name];
+    return null;
+  }
+  function spot(g, look, x, y, r, k) {
+    var color = look.colors[k % look.colors.length];
+    g.fillStyle = g.strokeStyle = color;
+    g.lineWidth = 1.6;
+    if (look.shape === "flake" || look.shape === "star") {
+      g.beginPath();
+      for (var a = 0; a < (look.shape === "flake" ? 6 : 4); a++) {
+        var t = a * Math.PI / (look.shape === "flake" ? 3 : 2);
+        g.moveTo(x, y);
+        g.lineTo(x + Math.cos(t) * r * 1.5, y + Math.sin(t) * r * 1.5);
+      }
+      if (look.edge) { g.save(); g.strokeStyle = look.edge; g.lineWidth = 3.4; g.stroke(); g.restore(); }
+      g.stroke();
+    } else if (look.shape === "rain") {
+      g.beginPath();
+      g.moveTo(x, y - r * 1.6);
+      g.lineTo(x - r * 0.8, y + r * 1.6);
+      g.lineWidth = 2.2;
+      g.stroke();
+    } else if (look.shape === "note") {
+      g.font = "bold " + Math.round(r * 4) + "px Arial";
+      g.fillText("\u266A", x - r, y + r);
+    } else {
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+      if (look.edge) { g.strokeStyle = look.edge; g.lineWidth = 1.2; g.stroke(); }
+    }
+  }
+  function decorateIcon() {
+    if (!document.querySelectorAll) return; // the console has no tab icon
+    if (!iconLinks) {
+      iconLinks = document.querySelectorAll('link[rel~="icon"]');
+      for (var i = 0; i < iconLinks.length; i++) {
+        iconLinks[i].setAttribute("data-sb-href", iconLinks[i].getAttribute("href"));
+        if (!iconBase || iconLinks[i].getAttribute("type") === "image/png") iconBase = iconLinks[i].href;
+      }
+      if (!iconBase) iconBase = "/favicon.ico";
+    }
+    var look = iconDecor();
+    function setAll(url) {
+      for (var j = 0; j < iconLinks.length; j++) iconLinks[j].setAttribute("href", url || iconLinks[j].getAttribute("data-sb-href"));
+      if (!iconLinks.length && url) {
+        var l = document.createElement("link");
+        l.rel = "icon"; l.href = url;
+        (document.head || document.documentElement).appendChild(l);
+        iconLinks = [l];
+      }
+    }
+    if (!look) { setAll(null); return; }
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var c = document.createElement("canvas");
+        c.width = c.height = 64;
+        var g = c.getContext("2d");
+        if (look.filter && "filter" in g) g.filter = look.filter;
+        g.drawImage(img, 0, 0, 64, 64);
+        g.filter = "none";
+        for (var k = 0; k < SPOTS.length && look.colors.length; k++) spot(g, look, SPOTS[k][0], SPOTS[k][1], SPOTS[k][2], k);
+        setAll(c.toDataURL("image/png"));
+      } catch (e) {}
+    };
+    img.src = iconBase;
   }
 
   // ---- dark mode (shroombrew.org) -------------------------------------------
@@ -557,6 +747,14 @@
     }
     return l;
   }
+  // A switch kept in this browser only (site.js reads sbSounds).
+  function localRow(label, key, note) {
+    var l = row(label, "music", note), box = l.getElementsByTagName("input")[0], on = true;
+    try { on = localStorage.getItem(key) !== "0"; } catch (e) {}
+    box.checked = on;
+    box.onchange = function () { try { localStorage.setItem(key, box.checked ? "1" : "0"); } catch (e) {} };
+    return l;
+  }
   function buildPanel() {
     if (isShop || panel || !document.body) return;
     var btn = document.createElement("button");
@@ -582,6 +780,7 @@
     panel.appendChild(h);
     panel.appendChild(row("Dark mode", "dark", "Dark background for this website."));
     panel.appendChild(row("Music", "music", "Plays the Wii Shop music, with special tracks on some days."));
+    panel.appendChild(localRow("Button sounds", "sbSounds", "The Wii Shop's click sound on buttons and links."));
     // Special-day options only exist on their day; the next day they are gone.
     var list = todays();
     for (var i = 0; i < list.length; i++) panel.appendChild(row(list[i].label, list[i].name, list[i].note));
@@ -632,11 +831,15 @@
       else if (!on && active[fxi.name]) { active[fxi.name] = false; if (fxi.stop) fxi.stop(); }
     }
     hookDoc(document);
+    decorateIcon();
     if (!isShop) { setDark(get("dark")); if (get("music")) startMusic(); else stopMusic(); }
+    hook("apply", active);
   }
 
   window.shroomFX = {
     get: get, set: set,
+    // The day definitions, for shop/wiifx.js.
+    effects: EFFECTS,
     // [{name, label, note}] for today's special-day effects (S_16_6 lists these).
     today: function () {
       var l = todays(), out = [];
@@ -647,5 +850,6 @@
   };
   for (var u = 0; u < UNLOCK.length; u++) document.addEventListener(UNLOCK[u], unlock, true);
   function init() { buildPanel(); apply(); scheduleMidnight(); }
-  if (document.body) init(); else document.addEventListener("DOMContentLoaded", init);
+  // The console's Opera throws unless addEventListener gets all three arguments.
+  if (document.body) init(); else document.addEventListener("DOMContentLoaded", init, false);
 })();

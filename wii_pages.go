@@ -162,14 +162,26 @@ func (s *storefront) friendsPage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		var err error
-		switch r.Form.Get("action") {
+		var got int
+		giftSlug := ""
+		action := r.Form.Get("action")
+		switch action {
 		case "redeem":
-			var got int
 			if got, err = redeemReferral(ctx, wallet, r.Form.Get("code")); err == nil {
 				flash = tl(lang, "f_done", "n", strconv.Itoa(got))
 			}
 		case "accept", "decline":
-			err = s.resolveGift(ctx, wallet, r.Form.Get("id"), r.Form.Get("action"))
+			if incoming, _, e := s.listGifts(ctx, wallet); e == nil {
+				for _, g := range incoming {
+					if g.ID == r.Form.Get("id") {
+						giftSlug = g.Slug
+					}
+				}
+			}
+			err = s.resolveGift(ctx, wallet, r.Form.Get("id"), action)
+		}
+		if s.friendFormReturn(w, r, r.Form.Get("return"), action, giftSlug, got, err) {
+			return
 		}
 		if err != nil {
 			flash = errText(lang, err)
@@ -179,6 +191,12 @@ func (s *storefront) friendsPage(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed", 405)
+		return
+	}
+	// Friends & Rewards is Nintendo's Connection Ambassador screen (C_01);
+	// gifts and updates have their own pages. ?old=1 keeps this list view.
+	if r.URL.Query().Get("old") != "1" {
+		http.Redirect(w, r, "/oss/serv/C_01.html", http.StatusSeeOther)
 		return
 	}
 	flash = r.URL.Query().Get("msg")
@@ -274,71 +292,6 @@ func (s *storefront) ratingPage(w http.ResponseWriter, r *http.Request) {
 }
 
 // ---- gifting ---------------------------------------------------------------
-
-// giftPage sends one catalogue title to another Wii's friend code. The
-// community API already holds the points, refunds and ownership rules; this is
-// the shop-side screen that starts the gift and shows the sending result.
-func (s *storefront) giftPage(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet && r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", 405)
-		return
-	}
-	lang := langFor(r)
-	wallet, err := walletID(w, r)
-	if err != nil {
-		http.Error(w, "Wallet unavailable", 500)
-		return
-	}
-	id := strings.ToUpper(r.URL.Query().Get("titleId"))
-	if id == "" {
-		id = strings.ToUpper(r.FormValue("titleId"))
-	}
-	app, ok := s.appByTitleID(id)
-	if !ok {
-		http.NotFound(w, r)
-		return
-	}
-	app = s.regionApp(app, r)
-	if _, ok := s.downloadTarget(app); !ok {
-		content := `<div class="panel"><p>` + html.EscapeString(tl(lang, "g_unavailable")) + `</p></div>` + shopFootT(lang, "/oss/serv/B_05.html?titleId="+id)
-		writeShopPage(w, tl(lang, "g_title"), content)
-		return
-	}
-	price := classicPriceFor(app)
-	csrf := csrfToken(wallet)
-	esc := html.EscapeString
-	var b strings.Builder
-	b.WriteString(`<div class="panel">`)
-	if r.Method == http.MethodPost {
-		if !validShopPost(r, wallet) {
-			http.Error(w, "Reload the page and try again", 403)
-			return
-		}
-		code := r.FormValue("code")
-		message := r.FormValue("message")
-		if _, sendErr := s.sendGift(r.Context(), wallet, code, app.Slug, message); sendErr != nil {
-			b.WriteString(`<p class="err"><b>` + esc(errText(lang, sendErr)) + `</b></p>`)
-			if sendErr == errNoPoints {
-				b.WriteString(`<p><a class="opt" href="/points?return=` + url.QueryEscape("/gift?titleId="+id) + `">` + esc(tl(lang, "g_add")) + `</a></p>`)
-			}
-		} else {
-			b.WriteString(`<p class="center">` + esc(tl(lang, "g_sent", "code", normalizeFriendCode(code))) + `</p>`)
-			b.WriteString(`<p class="center"><img src="/oss/oss/common/images/banner/gift_b.gif" width="240" alt=""></p>`)
-			b.WriteString(`<p class="center">` + uiButton("/oss/serv/B_05.html?titleId="+id, tl(lang, "g_continue")) + `</p>`)
-			b.WriteString(`</div>` + shopFootT(lang, "/oss/serv/B_05.html?titleId="+id))
-			writeShopPage(w, tl(lang, "g_sending"), b.String())
-			return
-		}
-	}
-	b.WriteString(`<p><img src="/icons/` + esc(app.Slug) + `.png" width="64" height="48" style="float:left;margin:0 12px 8px 0;border:0" alt=""><b>` + esc(app.Name) + `</b><br>` + esc(tl(lang, "g_points", "n", strconv.Itoa(price))) + `</p>`)
-	b.WriteString(`<p class="small">` + esc(tl(lang, "g_note")) + `</p>`)
-	b.WriteString(`<form method="post" action="/gift"><input type="hidden" name="csrf" value="` + csrf + `"><input type="hidden" name="titleId" value="` + esc(id) + `">`)
-	b.WriteString(`<p>` + esc(tl(lang, "g_code")) + ` <input name="code" maxlength="14" size="14" value="` + esc(r.FormValue("code")) + `" onclick="try{if(parent.keyboard)parent.keyboard(this,'` + esc(tl(lang, "g_code")) + `');}catch(e){}"></p>`)
-	b.WriteString(`<p>` + esc(tl(lang, "g_message")) + ` <input name="message" maxlength="120" size="38" value="` + esc(r.FormValue("message")) + `" onclick="try{if(parent.keyboard)parent.keyboard(this,'` + esc(tl(lang, "g_message")) + `');}catch(e){}"></p>`)
-	b.WriteString(`<p>` + uiSubmit("", "", tl(lang, "g_send")) + `</p></form>`)
-	b.WriteString(`</div>` + shopFootT(lang, "/oss/serv/B_05.html?titleId="+id))
-	writeShopPage(w, tl(lang, "g_title"), b.String())
-}
 
 // ---- link the website to this Wii ------------------------------------------
 
@@ -505,6 +458,9 @@ func (s *storefront) featureInfo(w http.ResponseWriter, r *http.Request) {
 		title = tl(lang, "w_news_title")
 		panel = `<div class="panel news" data-head="` + esc(tl(lang, "w_news_head")) + `">`
 		content = `<p class="blue"><b>` + esc(tl(lang, "w_news_1")) + `</b></p><p>` + esc(tl(lang, "w_news_2")) + `</p><p>` + esc(tl(lang, "n_body")) + `</p>`
+		if item, ok := pickedNews(r); ok {
+			content = newsHTML(item, lang)
+		}
 		back = "/oss/serv/W_01.html"
 	case "/controllers":
 		title = tl(lang, "w_ctrl_title")
@@ -545,11 +501,17 @@ func (s *storefront) featureInfo(w http.ResponseWriter, r *http.Request) {
 		music := func(on bool, key, status string) string {
 			return `<a class="opt" href="#"` + shellSnd + ` onclick="try{wiiSelectSound()}catch(e){}shroomSetMusic(` + strconv.FormatBool(on) + `);document.getElementById('settingStatus').innerHTML=` + esc(shellJS(tl(lang, status))) + `;return false">` + esc(tl(lang, key)) + `</a>`
 		}
-		content = uiMenu("/friends", "connect", tl(lang, "f_title")) + uiMenu("/link", "keys", tl(lang, "l_title")) +
+		content = uiMenu("/friends", "connect", tl(lang, "f_title")) + uiMenu("/oss/serv/G_01.html", "gift", tl(lang, "f_in")) + uiMenu("/link", "keys", tl(lang, "l_title")) +
+			// Nintendo's own Remove Wii Shop Channel Account (S_08 -> S_10,
+			// IAS Unregister), with the banner S_01 uses for it.
+			uiMenu("/oss/serv/S_08.html", "record", tl(lang, "w_remove_account")) +
 			`<h2>` + esc(tl(lang, "w_music")) + `</h2><p>` + music(true, "w_music_on", "w_music_enabled") + music(false, "w_music_off", "w_music_muted") + `</p>` +
 			`<p id="settingStatus" class="small">` + esc(tl(lang, "w_settings_note")) + `</p>` +
 			`<h2>Parental Controls</h2>` + parentalOptions(r) +
-			`<h2>` + esc(tl(lang, "w_lang_label")) + `</h2><p>` + uiButton("/language", wiiLangLabel(lang)) + `</p>`
+			`<h2>` + esc(tl(lang, "w_lang_label")) + `</h2><p>` + uiButton("/language", wiiLangLabel(lang)) + `</p>` +
+			// The Shopping Guide is now Nintendo's manual; the credits and
+			// the AGPL source offer that were on /help live here.
+			`<p class="small">` + esc(tl(lang, "ft_credit")) + ` <a href="/source/shroombrew-source.tar.gz">Server source</a>.</p>`
 	case "/activity", "/downloaded":
 		title = tl(lang, "w_activity_title")
 		if r.URL.Path == "/downloaded" {
@@ -567,6 +529,17 @@ func (s *storefront) featureInfo(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = points // shown under the page like on every shop screen
 		content = s.activityRows(r.Context(), lang, id, r.URL.Path == "/downloaded")
+		// Updates for owned software (formerly on Friends & Rewards).
+		if r.URL.Path == "/downloaded" {
+			if ups, _ := s.ownedUpdates(r.Context(), id); len(ups) > 0 {
+				var b strings.Builder
+				b.WriteString(`<h2>` + esc(tl(lang, "f_updates")) + `</h2>`)
+				for _, u := range ups {
+					b.WriteString(uiRow("/download/"+u.Slug, "/icons/"+u.Slug+".png", u.Name, tl(lang, "f_update_btn")+" (v"+fmt.Sprint(u.Latest)+")"))
+				}
+				content = b.String() + content
+			}
+		}
 	}
 	if r.URL.Path == "/help" {
 		content += `<p class="small">` + esc(tl(lang, "ft_credit")) + ` <a href="/source/shroombrew-source.tar.gz">Server source</a>.</p>`
@@ -616,10 +589,15 @@ func (s *storefront) parentalPage(w http.ResponseWriter, r *http.Request) {
 
 // activityRows lists purchases. Account Activity is the original H_01 table
 // (date, title, points); Titles You've Downloaded uses the software list rows
-// of B_04 and opens each title's details.
+// of B_04 and opens each title's details. Gifts sent are listed with their
+// state, as Nintendo's gift screens tell people to look for them here.
 func (s *storefront) activityRows(ctx context.Context, lang, id string, onlyDelivered bool) string {
 	esc := html.EscapeString
-	rows, err := pool.Query(ctx, `SELECT slug, price, delivered_at IS NOT NULL, created_at FROM shroombrew_purchases WHERE wallet=$1 ORDER BY created_at DESC LIMIT 30`, id)
+	rows, err := pool.Query(ctx, `
+	 SELECT slug, price, delivered_at IS NOT NULL, created_at, '' FROM shroombrew_purchases WHERE wallet=$1
+	 UNION ALL
+	 SELECT slug, price, false, created_at, state FROM shroombrew_gifts WHERE from_wallet=$1 AND NOT $2
+	 ORDER BY 4 DESC LIMIT 30`, id, onlyDelivered)
 	if err != nil {
 		return `<p class="err">` + esc(tl(lang, "er_generic")) + "</p>"
 	}
@@ -634,7 +612,8 @@ func (s *storefront) activityRows(ctx context.Context, lang, id string, onlyDeli
 		var price int
 		var delivered bool
 		var at time.Time
-		if rows.Scan(&slug, &price, &delivered, &at) != nil {
+		var gift string
+		if rows.Scan(&slug, &price, &delivered, &at, &gift) != nil {
 			continue
 		}
 		app, ok := s.bySlug[slug]
@@ -645,7 +624,7 @@ func (s *storefront) activityRows(ctx context.Context, lang, id string, onlyDeli
 		if onlyDelivered {
 			out.WriteString(uiRow("/oss/serv/B_05.html?titleId="+tid, "/icons/"+app.Slug+".png", app.Name, tl(lang, "w_again", "n", strconv.Itoa(price))))
 		} else {
-			fmt.Fprintf(&out, `<tr><td>%s</td><td><a href="/oss/serv/B_05.html?titleId=%s" onclick="shroomNavigate(this.href);return false">%s</a></td><td class="n">%d</td></tr>`, at.UTC().Format("2006/01/02"), tid, esc(app.Name), price)
+			fmt.Fprintf(&out, `<tr><td>%s</td><td><a href="/oss/serv/B_05.html?titleId=%s" onclick="shroomNavigate(this.href);return false">%s</a>%s</td><td class="n">%d</td></tr>`, at.UTC().Format("2006/01/02"), tid, esc(app.Name), giftState(gift), price)
 		}
 		count++
 	}
@@ -656,6 +635,19 @@ func (s *storefront) activityRows(ctx context.Context, lang, id string, onlyDeli
 		out.WriteString(`<p class="small" style="margin-top:12px">` + esc(tl(lang, "w_none")) + "</p>")
 	}
 	return out.String()
+}
+
+// giftState says what became of a gift, next to its title.
+func giftState(state string) string {
+	switch state {
+	case "pending":
+		return " (gift, not received yet)"
+	case "accepted":
+		return " (gift, received)"
+	case "declined", "cancelled":
+		return " (gift, returned)"
+	}
+	return ""
 }
 
 // wiiLangLabel names a language for the console's screen. The shop's font is

@@ -33,11 +33,11 @@ type catalogApp struct {
 	Category string `json:"category"`
 	Version  string `json:"version"`
 	Flash    bool   `json:"flash"`
-	// Licensed marks a real retail/Wii Shop WAD (Virtual Console, WiiWare,
-	// DLC, channels, IOS) that Shroombrew does not host: the console's native
-	// download imports the WAD directly from its external URL (mariocube) on
-	// first use, caching it locally in ./channels/. Price is the authentic
-	// Wii Points price (0 when the catalog falls back to derived pricing).
+	// Licensed marks a real retail/Wii Shop title (Virtual Console, WiiWare,
+	// DLC, channels, IOS). WiiWare and Virtual Console titles use pinned
+	// on-demand patch recipes; other licensed WADs may be imported from their
+	// external source. Price is authentic Wii Points (0 when the catalog falls
+	// back to derived pricing).
 	Licensed    bool `json:"licensed"`
 	Price       int  `json:"price"`
 	Description struct {
@@ -82,6 +82,13 @@ type catalogApp struct {
 	// native download imports, so one catalog row serves the right WAD for any
 	// region. Empty for homebrew and single-release titles.
 	Variants []catalogVariant `json:"variants,omitempty"`
+	// SDTitleID is the SD-safe title ID this homebrew app was given before
+	// (sd_title_ids.go). The daily homebrew update records it so an app keeps
+	// its ID when other apps join the catalogue.
+	SDTitleID string `json:"sd_title_id,omitempty"`
+	// recipeID is selected from the console's country at request time. It is
+	// deliberately not part of catalog.json: patch recipes are server policy.
+	recipeID string `json:"-"`
 }
 
 // catalogVariant is one region-locked release of a collapsed licensed title:
@@ -93,8 +100,15 @@ type catalogVariant struct {
 	TitleID     string `json:"title_id,omitempty"`
 	Zip         string `json:"zip,omitempty"`
 	Price       int    `json:"price,omitempty"`
+	// TitleVersion is this release's own version, read from its WAD. The
+	// European and Japanese releases often have another one than the
+	// American; nil means not known.
+	TitleVersion *int `json:"title_version,omitempty"`
+	// Size is this release's size in bytes, where it differs from the title's.
+	Size int64 `json:"size,omitempty"`
 }
 type storefront struct {
+	health            releaseHealth
 	apps              []catalogApp
 	bySlug            map[string]catalogApp
 	view              *template.Template
@@ -103,6 +117,12 @@ type storefront struct {
 	channelsRoot      string
 	iconsRoot         string
 	flashTemplatePath string
+	flashRoot         string // flash/: movies kept on the server
+	// movedTitleIDs maps a homebrew app's catalogue title ID to the SD-safe
+	// one it is offered under; old links still find the app.
+	movedTitleIDs map[string]string
+	// ownsTitle replaces the wallet's purchase lookup in tests.
+	ownsTitle func(r *http.Request, slug string) bool
 	// iconMu guards iconCache, the resolved thumbnail for every title seen
 	// so far (a zero path means the title has no archived artwork).
 	iconMu    sync.Mutex
@@ -189,6 +209,12 @@ func newStorefront(path string) (*storefront, error) {
 			}
 		}
 	}
+	// Homebrew downloads go to the SD card, whose folder names cannot hold
+	// every title ID byte (sd_title_ids.go).
+	s.movedTitleIDs = sdSafeHomebrewIDs(s.apps)
+	for _, a := range s.apps {
+		s.bySlug[a.Slug] = a
+	}
 	s.view, err = template.ParseFS(shopFiles, "shop/page.html")
 	if err != nil {
 		return nil, err
@@ -199,6 +225,7 @@ func newStorefront(path string) (*storefront, error) {
 	s.iconsRoot = "./icons"
 	// Operator-supplied official Flash runtime WAD used to build Flash game
 	// channels. Configured with an env var so it can point anywhere.
+	s.flashRoot = filepath.Join(filepath.Dir(path), "flash")
 	s.flashTemplatePath = os.Getenv("SHROOMBREW_FLASH_TEMPLATE")
 	if s.flashTemplatePath == "" {
 		s.flashTemplatePath = "./flash-template.wad"
@@ -231,6 +258,9 @@ func (s *storefront) handler(soap http.Handler) http.Handler {
 		case r.URL.Path == "/healthz":
 			w.Header().Set("Content-Type", "text/plain")
 			w.Write([]byte("ok\n"))
+			return
+		case r.URL.Path == "/healthz/db":
+			healthzDB(w, r)
 			return
 		case r.URL.Path == "/source/shroombrew-source.tar.gz":
 			http.ServeFile(w, r, "./shroombrew-source.tar.gz")
@@ -467,13 +497,64 @@ func (s *storefront) startWiiInstallByTitle(w http.ResponseWriter, r *http.Reque
 // addressed by its primary title ID from the catalog page, but once the
 // console's region has been applied the install/confirm pages carry that
 // region-specific variant ID, so both must resolve to the same entry.
+// primaryTitleID is the catalogue ID of the title one of whose other releases
+// has this ID; false for a catalogue ID itself or an unknown one.
+func (s *storefront) primaryTitleID(id string) (string, bool) {
+	if len(id) != 16 {
+		return "", false
+	}
+	app, ok := s.appByTitleID(id)
+	if !ok {
+		return "", false
+	}
+	primary := classicTitleIDForApp(app)
+	if strings.EqualFold(primary, id) {
+		return "", false
+	}
+	for _, other := range s.apps {
+		// another catalogue entry owns this ID as its own page
+		if strings.EqualFold(classicTitleIDForApp(other), id) {
+			return "", false
+		}
+	}
+	return primary, true
+}
+
+// appForRelease is the catalog entry for the release with this title ID, set
+// to that release (its title ID, WAD and price), like regionApp does for the
+// console's region.
+func (s *storefront) appForRelease(titleID string) (catalogApp, bool) {
+	app, ok := s.appByTitleID(titleID)
+	if !ok || strings.EqualFold(classicTitleIDForApp(app), titleID) {
+		return app, ok
+	}
+	for _, v := range app.Variants {
+		if strings.EqualFold(v.TitleID, titleID) {
+			app.Shop.TitleId = v.TitleID
+			app.URL.Zip = v.Zip
+			app.Price = v.Price
+			if v.TitleVersion != nil {
+				app.Shop.Version = *v.TitleVersion
+			}
+			if v.Size > 0 {
+				app.Size = v.Size
+			}
+			break
+		}
+	}
+	return app, true
+}
+
 func (s *storefront) appByTitleID(titleID string) (catalogApp, bool) {
+	if moved, ok := s.movedTitleIDs[strings.ToUpper(titleID)]; ok {
+		titleID = moved
+	}
 	for _, app := range s.apps {
-		if classicTitleIDForApp(app) == titleID {
+		if strings.EqualFold(classicTitleIDForApp(app), titleID) {
 			return app, true
 		}
 		for _, v := range app.Variants {
-			if v.TitleID == titleID {
+			if strings.EqualFold(v.TitleID, titleID) {
 				return app, true
 			}
 		}
@@ -525,7 +606,7 @@ func (s *storefront) renderWiiInstallPair(w http.ResponseWriter, r *http.Request
 			return
 		}
 	}
-	job, err := s.installs.start(app)
+	job, err := s.installs.start(app, installOwner(r))
 	if err != nil {
 		if id != "" {
 			walletRefund(id, price)
@@ -533,6 +614,7 @@ func (s *storefront) renderWiiInstallPair(w http.ResponseWriter, r *http.Request
 		http.Error(w, "This download is unavailable right now", http.StatusServiceUnavailable)
 		return
 	}
+	job.markPaid() // points were taken above
 	page := shopPage{Screen: "pair", Title: "Download to SD Card", App: &app, InstallCode: job.Code, Wii: strings.Contains(r.UserAgent(), "Wii Shop")}
 	var body bytes.Buffer
 	if err := s.view.Execute(&body, page); err != nil {

@@ -29,7 +29,7 @@ const adminUsage = `Shroombrew admin commands:
   wallet <friend code>           balance, consoles, sessions and the last 15 ledger lines
   adjust <friend code> <delta> <reason words...>   add or remove points (logged)
   sessions-revoke <friend code>  sign every website session out of a wallet
-`
+`+adminPrivacyUsage
 
 func adminMain(args []string) int {
 	if len(args) == 0 || args[0] == "help" || args[0] == "-h" {
@@ -232,6 +232,9 @@ func adminRun(ctx context.Context, a []string) error {
 		if err == nil {
 			fmt.Printf("signed out %d website session(s)\n", n)
 		}
+		return err
+	}
+	if handled, err := adminPrivacy(ctx, a); handled {
 		return err
 	}
 	fmt.Print(adminUsage)

@@ -2,12 +2,10 @@ package main
 
 import (
 	"bytes"
-	"crypto/sha1"
 	"crypto/sha256"
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"html"
 	"image"
 	_ "image/gif"
@@ -53,8 +51,166 @@ const (
 var wiiModernDeclaration = regexp.MustCompile(`\b(?:const|let)\b`)
 var shopInlineScripts = regexp.MustCompile(`(?is)<script\b[^>]*>.*?</script\s*>`)
 
+// wiiPower matches the "(1.15 ** owned)" form the Wii Point Clicker uses.
+var wiiPower = regexp.MustCompile(`\(\s*([0-9.]+)\s*\*\*\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*\)`)
+
+// legacyWiiFrontend rewrites newer JavaScript into the ES3 that the Wii Shop
+// Channel's Opera 9.30 parses. One unparsable line drops the whole file: the
+// reserved word in oss.js's parent.goto(...) took every oss.js function with
+// it, so the connecting page stopped at its first call.
+// normalizeDotRows rewrites the shop's dotted rules to the authentic layout
+// from the original oss-auth pages: 75 dots (600px at the Wii font's 8px
+// advance) for line02/upperLineLong/line03 and for line01 on pages without
+// Top/Help, while line01 on pages with Top/Help is the 59-dot + 19&nbsp; +
+// 2-dot gap row that leaves room for those controls. Duplicate rows are
+// dropped, keeping the first occurrence and its opening tag. Captured
+// archives have 61/62-dot + &nbsp; rows, 75-dot rows and duplicate hidden
+// copies, so a simple replacement would leave short or doubled rules behind.
+var dotTopHelpRe = regexp.MustCompile(`\bid=["'](?:top|help)["']`)
+
+func normalizeDotRows(text string) string {
+	topHelp := dotTopHelpRe.MatchString(text)
+	for _, id := range []string{"line01", "line02", "upperLineLong", "line03"} {
+		rowRe := regexp.MustCompile(`(?s)(<div\b[^>]*\bid="` + id + `"[^>]*>).*?</div>`)
+		matches := rowRe.FindAllStringIndex(text, -1)
+		if len(matches) == 0 {
+			continue
+		}
+		for i := len(matches) - 1; i >= 1; i-- {
+			text = text[:matches[i][0]] + text[matches[i][1]:]
+		}
+		content := shellDots
+		if id == "line01" && topHelp {
+			content = shellDotsGap
+		}
+		text = rowRe.ReplaceAllStringFunc(text, func(row string) string {
+			m := rowRe.FindStringSubmatch(row)
+			return m[1] + content + "</div>"
+		})
+	}
+	return text
+}
+
 func legacyWiiFrontend(text string) string {
-	return wiiModernDeclaration.ReplaceAllString(text, "var")
+	text = wiiModernDeclaration.ReplaceAllString(text, "var")
+	text = strings.ReplaceAll(text, ".goto(", "['goto'](")
+	text = wiiPower.ReplaceAllString(text, "Math.pow($1, $2)")
+	// The desktop copies comment out the console's own objects (shop.js,
+	// keyboard.js); on a console every page that touched "shop" stopped.
+	text = strings.Replace(text, "//var shop = new wiiShop() ;", "var shop = (typeof wiiShop != 'undefined') ? new wiiShop() : null;", 1)
+	text = strings.Replace(text, "var kbd = null; //new wiiKeyboard();", "var kbd = (typeof wiiKeyboard != 'undefined') ? new wiiKeyboard() : null;", 1)
+	// The archived desktop oss.js forces ecSupportsSession() true because its
+	// browser shim has no session store. The console's EC reports support
+	// honestly; keep the original guard so a console without session methods
+	// skips session calls instead of throwing.
+	text = strings.Replace(text, "return true; //idk what this is but it seems to work fine",
+		`return ("setSessionValue" in ec && "getSessionValue" in ec);`, 1)
+	// title_manager.js and shopsd.js comment out their device/title queries so
+	// the desktop mock can run. The console's native EC provides getDeviceInfo
+	// and getTitleInfo, and the original pages rely on them for free-space and
+	// installed-title checks.
+	if strings.Contains(text, "TitleManager = function") {
+		text = strings.Replace(text, "/*_deviceInfo = ec.getDeviceInfo();", "_deviceInfo = ec.getDeviceInfo();", 1)
+		text = strings.Replace(text, "/*_titleInfo = ec.getTitleInfo( titleId );", "_titleInfo = ec.getTitleInfo( titleId );", 1)
+		text = strings.ReplaceAll(text, "}*/", "}")
+	}
+	if strings.Contains(text, "function nonSDSupport") {
+		text = strings.Replace(text, "/*var r = ec.getDeviceInfo();", "var r = ec.getDeviceInfo();", 1)
+		text = strings.Replace(text, "}*/", "}", 1)
+	}
+	// buttons.js opened B_10 in a new browser tab; the console has no tabs.
+	text = strings.ReplaceAll(text, `document.getElementById("underlinkL").target = "_blank";`, "")
+	return text
+}
+
+// classicLegacyCheckoutFix repairs the WiiMart-era checkout pages in the
+// archived classic site. They were written around one demo title ID and an
+// undefined parent.download; the normal console flow now uses /wii-install,
+// but keeping these pages dynamic avoids a wrong-region or demo title if they
+// are reached directly. Pages that already take their title from the selected
+// catalogue row are left untouched.
+func classicLegacyCheckoutFix(text, filePath string) string {
+	switch filePath {
+	case "/oss/serv/B_05.html":
+		text = strings.ReplaceAll(text, "var titleId = '000100014A414A45';", "var titleId = '';")
+		text = strings.Replace(text, "var titleSize = '17006592';", "var titleSize = '';", 1)
+		text = strings.Replace(text, "var titleTmdSize = '2528';", "var titleTmdSize = '';", 1)
+		text = strings.Replace(text, "\nvar latestVersion = parseInt('1');", "\nvar latestVersion = parseInt('');", 1)
+		text = strings.ReplaceAll(text, "onBuyButtonPressed('000100014A414A45', '')", "onBuyButtonPressed(titleId, '')")
+		text = strings.ReplaceAll(text, "onControlButtonPressed('000100014A414A45')", "onControlButtonPressed(titleId)")
+		text = strings.ReplaceAll(text, "onSDButtonPressed('000100014A414A45', '', redownloadFlagExt)", "onSDButtonPressed(titleId, '', redownloadFlagExt)")
+		if !strings.Contains(text, "titleId = game.id") {
+			const anchor = `document.getElementById("ControlAnchor").href = "javascript:onControlButtonPressed('" + game.id + "')";`
+			text = strings.Replace(text, anchor, `titleId = game.id || '';
+    titleSize = String(game.size || 0);
+    latestVersion = parseInt(game.titleVersion || '0', 10) || 0;
+    if (game.points !== undefined && game.points !== '') {
+      titlePoints = parseInt(game.points, 10) || 0;
+    }
+    giftTitlePoints = titlePoints;
+    titleManager = new TitleManager(titleId, titleSize, titleTmdSize, latestVersion);
+    titleSizeKB = titleManager.getTitleKBSize();
+    `+anchor, 1)
+		}
+	case "/oss/serv/B_08.html":
+		text = strings.ReplaceAll(text, "0001000577585245", `" + game.id + "`)
+	case "/oss/serv/B_09.html":
+		text = strings.ReplaceAll(text, "var titleId = '0001000157414945';", "var titleId = '';")
+		text = strings.Replace(text, "var titleSize = '39763968';", "var titleSize = '';", 1)
+		text = strings.Replace(text, "var titleTmdSize = '2420';", "var titleTmdSize = '';", 1)
+		text = strings.Replace(text, "\nvar latestVersion = parseInt('1');", "\nvar latestVersion = parseInt('');", 1)
+		text = strings.ReplaceAll(text, "goGiftNext('0001000157414945')", "goGiftNext(titleId)")
+		text = strings.ReplaceAll(text, "showPage('B_10.html?SD=N&titleId=0001000157414945')", "showPage('B_10.html?SD=N&titleId=' + titleId)")
+		text = strings.ReplaceAll(text, "showPage('B_10.html?SD=Y&titleId=0001000157414945')", "showPage('B_10.html?SD=Y&titleId=' + titleId)")
+		text = strings.ReplaceAll(text, "onNANDButtonPressed('0001000157414945', '', redownloadFlagExt)", "onNANDButtonPressed(titleId, '', redownloadFlagExt)")
+		text = strings.ReplaceAll(text, "onSDButtonPressed('0001000157414945', '', redownloadFlagExt)", "onSDButtonPressed(titleId, '', redownloadFlagExt)")
+		// The handler strips the retired WiiMart host before this runs, so the
+		// captured fallback is now "/nogame?"; point every download branch at
+		// the archived checkout page for the selected title.
+		for _, old := range []string{
+			`downloadlink = "/nogame?" + game.id + "." + parent.region;`,
+			`downloadlink = "https://docs.google.com/uc?id=" + game.link + "&export=download";`,
+			`downloadlink = game.link;`,
+		} {
+			text = strings.Replace(text, old, `downloadlink = "/oss/serv/B_10.html?SD=N&titleId=" + game.id;`, 1)
+		}
+		if !strings.Contains(text, "titleId = game.id") {
+			const anchor = `document.getElementById("title1").innerHTML = game.title1;`
+			text = strings.Replace(text, anchor, `titleId = game.id || '';
+  titleSize = String(game.size || 0);
+  latestVersion = parseInt(game.titleVersion || '0', 10) || 0;
+  if (game.points !== undefined && game.points !== '') {
+    titlePoints = parseInt(game.points, 10) || 0;
+  }
+  titleManager = new TitleManager(titleId, titleSize, titleTmdSize, latestVersion);
+  titleSizeKB = titleManager.getTitleKBSize();
+  `+anchor, 1)
+		}
+	case "/oss/serv/B_10.html":
+		text = strings.ReplaceAll(text, "var titleId = '0001000157414945';", "var titleId = '';")
+		text = strings.Replace(text, "var titleSize = '39763968';", "var titleSize = '';", 1)
+		text = strings.Replace(text, "var titleTmdSize = '2420';", "var titleTmdSize = '';", 1)
+		text = strings.Replace(text, "\nvar latestVersion = parseInt('1');", "\nvar latestVersion = parseInt('');", 1)
+		// Shroombrew shows no black Health & Safety screen (B_13) after a
+		// download: OK goes on as it does for channels.
+		text = strings.ReplaceAll(text, "showPage('B_13.html?titleId=0001000157414945')", "goGiftNext(titleId)")
+		text = strings.ReplaceAll(text, "goGiftNext('0001000157414945')", "goGiftNext(titleId)")
+		text = strings.ReplaceAll(text, "downloadTitle('0001000157414945')", "downloadTitle(titleId)")
+		text = strings.ReplaceAll(text, "parent.download(parseInt(game.size / 33938));", "if (typeof parent.download === 'function') parent.download(parseInt(game.size / 33938));")
+		if !strings.Contains(text, "titleId = game.id") {
+			const anchor = `document.getElementById("title1").innerHTML = game.title1;`
+			text = strings.Replace(text, anchor, `titleId = game.id || '';
+    titleSize = String(game.size || 0);
+    latestVersion = parseInt(game.titleVersion || '0', 10) || 0;
+    if (game.points !== undefined && game.points !== '') {
+      titlePoints = parseInt(game.points, 10) || 0;
+    }
+    titleManager = new TitleManager(titleId, titleSize, titleTmdSize, latestVersion);
+    titleSizeKB = titleManager.getTitleKBSize();
+    `+anchor, 1)
+		}
+	}
+	return text
 }
 
 // Nintendo retired the commerce hosts used by the imported Shop pages. Every
@@ -328,9 +484,8 @@ func controllerExtra(app catalogApp) string {
 // console registered (see deviceRegister). Unknown or missing falls back to US.
 func regionFor(r *http.Request) string {
 	if c, err := r.Cookie("shroombrew_region"); err == nil {
-		switch strings.ToUpper(strings.TrimSpace(c.Value)) {
-		case "US", "EU", "JP", "KR":
-			return strings.ToUpper(strings.TrimSpace(c.Value))
+		if rg := normalizeRegionGroup(c.Value); rg != "" {
+			return rg
 		}
 	}
 	return "US"
@@ -362,34 +517,75 @@ var markerCountries = map[string][]string{
 	"japan": {"JP"}, "korea": {"KR"},
 }
 
-// regionApp returns the catalog entry with its Shop.TitleId, URL.Zip and Price
-// swapped to the release matching the console's region, so the native download
-// imports the correct region-locked WAD (keyed by that release's title ID).
-// Titles with no region variants (homebrew, single-release) come back unchanged.
-func (s *storefront) regionApp(app catalogApp, r *http.Request) catalogApp {
+func defaultCountryForRegion(region string) string {
+	switch region {
+	case "EU":
+		return "GB"
+	case "JP":
+		return "JP"
+	case "KR":
+		return "KR"
+	default:
+		return "US"
+	}
+}
+
+// selectAppForRegion applies a console region group and country to a catalog
+// entry. regionApp reads both from the console's cookies; the SOAP handlers
+// use the same selection with the region and country from the request body.
+func (s *storefront) selectAppForRegion(app catalogApp, region, country string) catalogApp {
+	region = normalizeRegionGroup(region)
+	if region == "" {
+		region = "US"
+	}
+	country = strings.ToUpper(strings.TrimSpace(country))
+	if country == "" {
+		country = defaultCountryForRegion(region)
+	}
+	app.recipeID = recipeForCountry(app, country)
+	if recipe, ok := wiiLinkRecipes[app.recipeID]; ok {
+		app.Shop.TitleId = recipe.TitleID
+	}
 	if len(app.Variants) == 0 {
 		return app
 	}
-	region := regionFor(r)
-	country := countryFor(r)
 	best := catalogVariant{}
 	bestScore := 99
 	for _, v := range app.Variants {
 		if v.Zip == "" || v.TitleID == "" {
 			continue
 		}
+		// Another region's game is a fine stand-in for one that is gone, but
+		// another region's DLC does not belong to the disc the player has.
+		if app.Category != "DLC" && s.releaseBroken(v.Zip) {
+			continue
+		}
 		score := 99
 		switch {
-		case region == "EU" && country != "" && v.RegionGroup == "EU" && containsStr(markerCountries[v.Region], country):
+		case country != "" && v.RegionGroup == region && containsStr(markerCountries[strings.ToLower(v.Region)], country):
 			score = 1
 		case v.RegionGroup == region:
 			score = 2
-		case v.RegionGroup == "US":
+		case v.RegionGroup == "OTHER":
+			// A World release (Photo Channel 1.1, Mii Channel) is a better
+			// fallback for non-US consoles than a USA release.
 			score = 3
+		case v.RegionGroup == "US":
+			score = 4
 		}
 		if score < bestScore {
 			bestScore = score
 			best = v
+		}
+	}
+	if best.TitleID == "" && s.releaseBroken(strings.TrimSpace(app.URL.Zip)) {
+		// No release for this region works, and neither does the title's own:
+		// any that works is better than none.
+		for _, v := range app.Variants {
+			if v.Zip != "" && v.TitleID != "" && !s.releaseBroken(v.Zip) {
+				best = v
+				break
+			}
 		}
 	}
 	if best.TitleID == "" {
@@ -398,8 +594,26 @@ func (s *storefront) regionApp(app catalogApp, r *http.Request) catalogApp {
 	out := app
 	out.Shop.TitleId = best.TitleID
 	out.URL.Zip = best.Zip
+	if best.TitleVersion != nil {
+		out.Shop.Version = *best.TitleVersion
+	}
+	if best.Size > 0 {
+		out.Size = best.Size
+	}
 	out.Price = best.Price
+	out.recipeID = recipeForCountry(out, country)
+	if recipe, ok := wiiLinkRecipes[out.recipeID]; ok {
+		out.Shop.TitleId = recipe.TitleID
+	}
 	return out
+}
+
+// regionApp returns the catalog entry with its Shop.TitleId, URL.Zip and Price
+// swapped to the release matching the console's region, so the native download
+// imports the correct region-locked WAD (keyed by that release's title ID).
+// Titles with no region variants (homebrew, single-release) come back unchanged.
+func (s *storefront) regionApp(app catalogApp, r *http.Request) catalogApp {
+	return s.selectAppForRegion(app, regionFor(r), countryFor(r))
 }
 
 // classicTitleFor is one catalog entry in the shape the shop pages' gameslist
@@ -408,6 +622,10 @@ func classicTitleFor(app catalogApp) classicTitle {
 	category := app.Category
 	if category == "" {
 		category = "Homebrew"
+	}
+	available := catalogDownloadURL(app) != ""
+	if isWiimmfiWADGame(app) {
+		_, available = recipeForApp(app)
 	}
 	releaseDate := ""
 	if app.ReleaseDate > 0 {
@@ -446,7 +664,7 @@ func classicTitleFor(app catalogApp) classicTitle {
 		Thumbnail: "/icons/" + app.Slug + ".png", Description: app.Description.Short,
 		IsNew:        app.Added > 0 && time.Since(time.Unix(app.Added, 0)) < 30*24*time.Hour,
 		Demo:         isDemoApp(app),
-		NotAvailable: app.Licensed && catalogDownloadURL(app) == "",
+		NotAvailable: app.Licensed && !available,
 		TitleVersion: app.Shop.Version,
 	}
 }
@@ -454,10 +672,14 @@ func classicTitleFor(app catalogApp) classicTitle {
 // shopChannels is the Wii Channels section: the channels the Wii Shop
 // actually offered (WiiMart's list). Other channel WADs in the catalog, such
 // as system menus and disc-game channels, stay out of the shop.
+// System channels the console can reinstall are listed too, unless a newer
+// release of the same channel is: Mii Channel is in, Photo Channel v1.0
+// stays out because Photo Channel 1.1 replaces it.
 var shopChannels = map[string]bool{
-	"netflix-for-wii": true, "bbc-iplayer": true, "kirby-tv-channel": true,
+	"mii-channel": true, "netflix-for-wii": true, "bbc-iplayer": true, "kirby-tv-channel": true,
 	"legend-of-zelda-the-skyward-sword-save-d": true, "wii-u-transfer-tool": true,
-	"youtube": true, "homebrew-channel-open-source-edition": true, "lovefilm": true,
+	// LOVEFiLM is left out: no copy of its WAD is known (MarioCube has none).
+	"youtube": true, "homebrew-channel-open-source-edition": true,
 	"photo-channel-v1-1": true, "zelda-save-data-update-channel-2": true,
 	"internet-channel": true, "everybody-votes-channel": true, "mii-contest-channel": true,
 	"nintendo-channel": true, "today-and-tomorrow-channel": true,
@@ -472,7 +694,12 @@ func (s *storefront) classicTitles() []classicTitle {
 		if app.Category == "Channels" && !shopChannels[app.Slug] {
 			continue
 		}
-		titles = append(titles, classicTitleFor(app))
+		title := classicTitleFor(app)
+		if !title.NotAvailable && !s.canPrepare(app) {
+			// Its own release is out; another region's may still work.
+			title.NotAvailable = !s.canPrepare(s.selectAppForRegion(app, "", ""))
+		}
+		titles = append(titles, title)
 	}
 	// The shop catalog is grouped by section (category) and alphabetical
 	// within each section, matching the real Wii Shop ordering.
@@ -489,6 +716,24 @@ func (s *storefront) classicTitles() []classicTitle {
 func (s *storefront) classicGamesJS() []byte {
 	b, _ := json.Marshal(s.classicTitles())
 	return append([]byte("// Generated from Shroombrew's homebrew catalog.\nvar gameslist = "), append(b, ';')...)
+}
+
+// classicWelcomePage adapts W_01, the welcome screen. It shows twenty titles,
+// but its relative games.js resolves to /oss/serv/games.js, the whole catalog.
+// Parsing that runs the console's browser out of memory, and the channel stops
+// with 209592 (WWW_EVT_OUT_OF_MEMORY). /games.js has only the titles it shows.
+//
+// The page's initRecommendedTitles also preloads the box art of all 85 titles
+// it lists; right after registration that alone ran the browser out of memory
+// (209592 on the first W_01 load, fine on Try Again). shroombrew-welcome.js
+// draws four titles at a time and caches the next four, so those preloads go.
+var welcomeBoxArtPreload = regexp.MustCompile(`(?m)^[ \t]*MM_preloadImages\('/oss/ccs/[^)]*\);[ \t]*\r?\n`)
+
+func classicWelcomePage(text string) string {
+	text = welcomeBoxArtPreload.ReplaceAllString(text, "")
+	// The welcome/recommended-titles screen has no dotted rules.
+	text = strings.Replace(text, "</body>", `<script type="text/javascript" src="/shroombrew-welcome.js"></script></body>`, 1)
+	return strings.Replace(text, `src="games.js"`, `src="/games.js"`, 1)
 }
 
 func classicWelcomeFallbackJS() []byte {
@@ -779,12 +1024,10 @@ func ccsScreenshots(titleID string) []string {
 	return out
 }
 
-// classicMoreDetailsPage fills B_06 with the selected title. The captured page
-// ships with a demo game's paragraph and screenshots (Urbanix); the real More
-// Details page shows the title the player came from, so the long description,
-// title lines and the title's own CCS screenshots replace the placeholder.
-func classicMoreDetailsPage(text string, app catalogApp, lang string) string {
-	titleID := classicTitleIDForApp(app)
+// moreDetailsDescription returns the archived shop paragraph for a title
+// (falling back to the catalog description) plus the manual link when the
+// title has an archived Operations Guide.
+func moreDetailsDescription(titleID string, app catalogApp, lang string) string {
 	desc := strings.TrimSpace(moreDetailsDesc[titleID])
 	if desc == "" {
 		desc = strings.TrimSpace(app.Description.Long)
@@ -798,6 +1041,27 @@ func classicMoreDetailsPage(text string, app catalogApp, lang string) string {
 	if _, ok := findManual(titleID, lang); ok {
 		desc += `<p><a href="/manual?titleId=` + titleID + `">Operations Guide</a></p>`
 	}
+	return desc
+}
+
+// moreDetailsScreenshotURLs returns the two CCS screenshots the archived shop
+// showed for this title and language, or the local folder's best pair when
+// that title was not archived.
+func moreDetailsScreenshotURLs(titleID, lang string) []string {
+	names := moreDetailsShotIDs(titleID, lang)
+	if len(names) >= 2 && ccsFilesExist(titleID, names) {
+		return []string{"/oss/ccs/" + titleID + "/" + names[0], "/oss/ccs/" + titleID + "/" + names[1]}
+	}
+	return ccsScreenshots(titleID)
+}
+
+// classicMoreDetailsPage fills B_06 with the selected title. The captured page
+// ships with a demo game's paragraph and screenshots (Urbanix); the real More
+// Details page shows the title the player came from, so the long description,
+// title lines and the title's own CCS screenshots replace the placeholder.
+func classicMoreDetailsPage(text string, app catalogApp, lang string) string {
+	titleID := classicTitleIDForApp(app)
+	desc := moreDetailsDescription(titleID, app, lang)
 	if start := strings.Index(text, `<div id="text" class="buttonTextBlackM">`); start >= 0 {
 		if end := strings.Index(text[start:], `<div id="image02">`); end > 0 {
 			text = text[:start] + `<div id="text" class="buttonTextBlackM">` + desc + "</div>\n  " + text[start+end:]
@@ -813,26 +1077,33 @@ func classicMoreDetailsPage(text string, app catalogApp, lang string) string {
 	// The page's two screenshot slots point at the demo title; swap in the
 	// exact contents the archived page used for this title and language, or the
 	// local folder's best pair when that title was not archived.
-	names := moreDetailsShotIDs(titleID, lang)
-	var shots []string
-	if len(names) >= 2 && ccsFilesExist(titleID, names) {
-		shots = []string{"/oss/ccs/" + titleID + "/" + names[0], "/oss/ccs/" + titleID + "/" + names[1]}
-	} else {
-		shots = ccsScreenshots(titleID)
-	}
+	shots := moreDetailsScreenshotURLs(titleID, lang)
 	if len(shots) > 0 {
 		text = strings.Replace(text, `src="/oss/ccs/0001000158494745/FFFD0005"`, `src="`+shots[0]+`"`, 1)
 	} else {
+		text = strings.Replace(text, `src="/oss/ccs/0001000158494745/FFFD0005"`, `src="/oss/oss/common/images/spacer.gif"`, 1)
 		text = strings.Replace(text, `<div id="image02">`, `<div id="image02" style="display:none">`, 1)
 	}
 	if len(shots) > 1 {
 		text = strings.Replace(text, `src="/oss/ccs/0001000158494745/FFFD0006"`, `src="`+shots[1]+`"`, 1)
 	} else {
+		text = strings.Replace(text, `src="/oss/ccs/0001000158494745/FFFD0006"`, `src="/oss/oss/common/images/spacer.gif"`, 1)
 		text = strings.Replace(text, `<div id="image01">`, `<div id="image01" style="display:none">`, 1)
 	}
-	// The captured initPage is ES6 and cannot parse on the console; this one
-	// only wires Back (the details are already in the markup).
-	text = strings.Replace(text, "</body>", `<script type="text/javascript">function initPage(){if(typeof setUnderButtonL=='function')setUnderButtonL(true,'Back','javascript:showBack()','wiiCancelSound()');if(typeof setCursor=='function'){try{setCursor(document);}catch(e){}}}function kdown(id){var e=window.event,n=document.getElementById(id);if(!e||!n)return;if(e.keyCode==38)n.scrollTop-=30;else if(e.keyCode==40)n.scrollTop+=30;}</script></body>`, 1)
+	// WiiMart's initPage was ES6 and cannot parse on the console; this one
+	// only wires Back (the details are already in the markup). It is assigned
+	// to window.initPage so it replaces the captured one whatever the order.
+	// Nintendo's (the ported page) runs as it is: replacing it left the page
+	// without its Back button on a console.
+	if !strings.Contains(text, "URLSearchParams") {
+		return text
+	}
+	// setCursor first, as the page's own initPage does: it rebuilds the body
+	// with innerHTML +=, which on the console brings Back back hidden. A load
+	// listener runs initPage once in case the body's onload doesn't; Back
+	// returns to the title's page (showBack has no history on a console and
+	// would go to W_03).
+	text = strings.Replace(text, "</body>", `<script type="text/javascript">window.initPage=function(){if(window.shroomB06Ready)return;window.shroomB06Ready=true;if(typeof setCursor=='function'){try{setCursor(document);}catch(e){}}var m=/[?&]titleId=([0-9A-Fa-f]{16})/.exec(location.search);if(typeof setUnderButtonL=='function')setUnderButtonL(true,'Back',m?"javascript:showPage('B_05.html?titleId="+m[1]+"')":'javascript:showBack()','wiiCancelSound()');};if(window.addEventListener)window.addEventListener('load',function(){window.initPage();},false);window.kdown=function(id){var e=window.event,n=document.getElementById(id);if(!e||!n)return;if(e.keyCode==38)n.scrollTop-=30;else if(e.keyCode==40)n.scrollTop+=30;};</script></body>`, 1)
 	return text
 }
 
@@ -870,7 +1141,10 @@ function makeDownloadButton(){
   return;
  }
  var isOnDevice=false;var isUpdate=false;
- try{ if(typeof titleManager!='undefined'){ isOnDevice=!!titleManager.getIsOnDevice(); isUpdate=!!titleManager.isUpdate(); } }catch(e){}
+ // The page's titleManager was built from its empty titleId (its own initPage,
+ // which rebuilt it for the title, is replaced above), so ask the Wii about
+ // this title with a TitleManager of its own.
+ try{ if(typeof TitleManager=='function'){ var tm=new TitleManager(selected,game.size||0,0,gver); isOnDevice=!!tm.getIsOnDevice(); isUpdate=!!tm.isUpdate(); titleManager=tm; } else if(typeof titleManager!='undefined'){ isOnDevice=!!titleManager.getIsOnDevice(); isUpdate=!!titleManager.isUpdate(); } }catch(e){}
  try{ if(!isOnDevice){ var st=sessionStorage.getItem('shroomInstalled_'+selected); if(st){ isOnDevice=true; if(parseInt(st,10)!==gver) isUpdate=true; } } }catch(e){}
  var button=document.getElementById('buyButton');
  var downloaded=document.getElementById('downloadedMsg');
@@ -902,14 +1176,30 @@ function makeDownloadButton(){
   for(var q=0;q<ratingIds.length;q++){var rating=document.getElementById(ratingIds[q]);if(rating)rating.style.display='none';}
  }
  var unavailable=document.getElementById('notAvailableMsg');if(unavailable)unavailable.style.display='none';
- // Gift this title to another Wii. The real shop keeps this as a separate
- // purchase path; our community layer owns the points and pending gift.
- var giftLink=document.getElementById('shroomGiftLink');
- if(!giftLink){giftLink=document.createElement('a');giftLink.id='shroomGiftLink';giftLink.style.cssText='position:absolute;left:438px;top:338px;width:110px;text-align:center;color:#34beed;font-size:15px;text-decoration:underline;z-index:40';document.body.appendChild(giftLink);}
- giftLink.href='/gift?titleId='+selected;
- giftLink.onclick=function(){try{wiiSelectSound();}catch(e){}shroomNavigate('/gift?titleId='+selected);return false;};
- giftLink.innerHTML='Gift';
- giftLink.style.display=game.notAvailable?'none':'';
+ // Gift: Nintendo's B_05 offers it for software with a price, as a second buy
+ // banner (B_05.css has its #giftButtonText and #giftPrice). Buy and Gift sit
+ // side by side, Buy at the CSS's 52px and Gift mirrored; either one alone is
+ // centred at 189px. Installed software keeps only Gift (statusOfPurchase()
+ // gives NULL), and "Downloaded" shows when there is no Gift button either.
+ var giftable=!game.demo&&(parseInt(game.points,10)||0)>0;
+ var gift=document.getElementById('giftButton');
+ if(giftable&&!gift&&button&&button.parentNode){
+  gift=document.createElement('div');gift.id='giftButton';gift.style.position='absolute';gift.style.top='293px';
+  gift.innerHTML='<div style="position:absolute;left:0px;top:0px;width:241px;height:76px;z-index:32"><img src="/oss/oss/common/images//banner/buy_a.gif" width="241" height="76" id="giftImage" /></div>'+
+   '<div id="giftButtonText" class="buttonTextWhiteL buttonText">Gift</div><div id="giftPrice" class="buttonTextWhiteL buttonText"></div>'+
+   '<div style="position:absolute;left:0px;top:0px;width:241px;height:76px;z-index:35"><a id="giftAnchor" href="B_18.html?titleId='+selected+'"><img src="/oss/oss/common/images//spacer.gif" width="241" height="76" border="0" onmouseover="MM_swapImage(\'giftImage\',\'\',\'/oss/oss/common/images//banner/buy_b.gif\',1);wiiFocusSound();" onmouseout="MM_swapImgRestore()" /></a></div>'+
+   '<div style="position:absolute;left:-17px;top:-7px;width:274px;height:90px;z-index:1"><img src="/oss/oss/common/images//banner/banner03_shadow.gif" width="274" height="90" /></div>';
+  button.parentNode.insertBefore(gift,button.nextSibling);
+ }
+ if(gift){
+  var giftPrice=document.getElementById('giftPrice');if(giftPrice)giftPrice.innerHTML=game.points+' Wii Points';
+  var giftAnchor=document.getElementById('giftAnchor');if(giftAnchor)giftAnchor.onclick=function(){try{wiiSelectSound();}catch(e){}giftTitlePoints=parseInt(game.points,10)||0;onGiftButtonPressed(selected,'');return false;};
+  gift.style.display=giftable?'':'none';
+ }
+ var buyShown=!(isOnDevice&&!isUpdate);var giftShown=!!(gift&&giftable);
+ if(button)button.style.left=(buyShown&&giftShown)?'52px':'189px';
+ if(gift)gift.style.left=buyShown?'326px':'189px';
+ if(downloaded)downloaded.style.display=(!buyShown&&!giftShown)?'':'none';
 }
 
 window.initPage=function(){shroomInstallBridge();if(typeof setUnderButtonL==='function')setUnderButtonL(true,'Back','javascript:showBack()','wiiCancelSound()');makeDownloadButton();};
@@ -941,6 +1231,14 @@ func classicCatalogFallbackJS() []byte {
 	return []byte(`(function(){
 var retries=0;
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+window.shroomCardHover=function(id,on){var img=document.getElementById(id);if(img)img.src=on?'/oss/oss/common/images/banner/B_04_softbanner_b.gif':'/oss/oss/common/images/banner/B_04_softbanner_a.gif';if(on){try{wiiFocusSound();}catch(e){}}};
+// The archived page's kdown (Wii Remote D-pad: 175/176 up/down scroll the
+// list 30px like 38/40, 178/177 press the page arrows). Its inline script
+// is ES6 and never runs on the console, so the body's onkeypress="kdown();"
+// had nothing to call and the list could only be scrolled with the pointer.
+window.kdown=function(){var e=window.event;if(!e)return;var c=e.keyCode,f=document.getElementById('catalogFrame');if(!f)return;
+ if(c==175||c==38)f.scrollTop-=30;else if(c==176||c==40)f.scrollTop+=30;
+ else if(c==178||c==177){var box=document.getElementById(c==178?'arrowL':'arrowR'),a=document.getElementById(c==178?'backArrow':'nextArrow');if(box&&box.style.display!='none'&&a&&a.href)shroomNavigate(a.href);}};
 function value(name){var q=location.search.substring(1).split('&');for(var i=0;i<q.length;i++){var p=q[i].split('=');if(decodeURIComponent(p[0])==name)return decodeURIComponent((p[1]||'').replace(/\+/g,' '));}return '';}
 // Parental Controls: the level is a cookie set in Settings and Features. The
 // same values drive ec.getDeviceInfo in the mock above, so the archived page
@@ -985,7 +1283,7 @@ function render(){
  // Console/WiiWare/DLC/Wii Channels. Homebrew shows only behind the
  // Homebrew tile of the VC (emulators) and WiiWare (games) choosers (hb=1).
  function inSection(g){
-  if(value('hb')=='1')return cat=='virtual console'?g=='emulators':(g=='games'||g=='utilities'||g=='media'||g=='demos');
+  if(value('hb')=='1'){if(cat=='homebrew')return g=='games'||g=='utilities'||g=='media'||g=='demos'||g=='emulators'||g=='flash';return cat=='virtual console'?g=='emulators':(g=='games'||g=='utilities'||g=='media'||g=='demos');}
   if(cat)return g==cat;
   return true;
  }
@@ -1021,11 +1319,11 @@ function render(){
  else if(value('order')=='new')list.sort(function(a,b){return (rank(a)-rank(b))||((b.releaseUnix||0)-(a.releaseUnix||0));});
  else if(genre||title)list.sort(byTitle);
  else list.sort(function(a,b){var r=rank(a)-rank(b);if(r)return r;var g=String(a.genre||'').toLowerCase()<String(b.genre||'').toLowerCase()?-1:1;return g?g:(String(a.title1||'').toLowerCase()<String(b.title1||'').toLowerCase()?-1:1);});
- var pages=Math.max(1,Math.ceil(list.length/3));if(page>pages)page=pages;
- var first=(page-1)*3;var html='';
- for(i=0;i<3&&first+i<list.length;i++){
-  var g=list[first+i];var top=i*92;var icon=g.thumbnail||('/oss/ccs/'+g.id+'/FFFD0001');
-  html+='<div style="position:absolute;left:0px;top:'+top+'px;width:488px;height:91px;z-index:1">';
+ var pages=Math.max(1,Math.ceil(list.length/10));if(page>pages)page=pages;
+ var first=(page-1)*10;var html='';
+ for(i=0;i<10&&first+i<list.length;i++){
+  var g=list[first+i];var top=i*112+24;var icon=g.thumbnail||('/oss/ccs/'+g.id+'/FFFD0001');var bid='shroomCard'+(i+1);
+  html+='<div id="panel0'+(i+1)+'" style="position:absolute;left:0px;top:'+top+'px;width:488px;height:91px;z-index:1">';
   html+='<div class="contentsBlack" id="Platform">'+esc(g.console||'Homebrew')+'</div><div class="contentsBlack" id="Publisher">'+esc(g.publisher||'')+'</div>';
   html+='<div style="overflow:hidden" nowrap id="TitleName1stline"><span class="catalogTitleBlack_01">'+esc(g.title1)+'</span></div>';
   html+='<div style="overflow:hidden" nowrap id="TitleName2stline"><span class="catalogTitleBlack_01">'+esc(g.title2)+'</span></div>';
@@ -1034,14 +1332,14 @@ function render(){
   // "Updated!" tab above the tile: the shop's own new_update.png outline with
   // the blue word on top. Shown when an older version is installed.
   if(g.titleVersion)html+='<div class="shroom-updated" data-id="'+esc(g.id)+'" data-ver="'+g.titleVersion+'" style="display:none;position:absolute;left:18px;top:-10px;width:150px;height:23px;z-index:14"><img src="/oss/oss/common/images/banner/new_update.png" width="150" height="23" style="position:absolute;left:0;top:0;border:0" /><span style="position:absolute;left:0;top:5px;width:150px;text-align:center;color:#34beed;font-size:11px;font-weight:bold">Updated!</span></div>';
-  html+='<div id="regularTitle"><div id="spacer"><a onclick="if(new Date().getTime()<shroomListReady)return false;shroomNavigate(this.href);return false" href="/oss/serv/B_05.html?titleId='+encodeURIComponent(g.id)+'"><img src="/oss/oss/common/images/spacer.gif" width="488" height="91" border="0" /></a></div><div id="points"><div align="right" class="catalogTitleBlackBold">'+(g.notAvailable?'Not Available':(g.demo?'Free':(parseInt(g.points,10)===0?'Downloadable':esc(g.points)+' Wii Points')))+'</div></div></div>';
-  html+='<img src="/oss/oss/common/images/banner/B_04_softbanner_a.gif" width="488" height="91" border="0" /></div>';
+  html+='<div id="regularTitle"><div id="spacer"><a onclick="if(new Date().getTime()<shroomListReady)return false;try{wiiSelectSound();}catch(e){}shroomNavigate(this.href);return false" href="/oss/serv/B_05.html?titleId='+encodeURIComponent(g.id)+'"><img src="/oss/oss/common/images/spacer.gif" width="488" height="91" border="0" onmouseover="shroomCardHover(\''+bid+'\',1)" onmouseout="shroomCardHover(\''+bid+'\',0)" /></a></div><div id="points"><div align="right" class="catalogTitleBlackBold">'+(g.notAvailable?'Not Available':(g.demo?'Free':(parseInt(g.points,10)===0?'Downloadable':esc(g.points)+' Wii Points')))+'</div></div></div>';
+  html+='<img id="'+bid+'" src="/oss/oss/common/images/banner/B_04_softbanner_a.gif" width="488" height="91" border="0" /></div>';
  }
  // A press that opened this list must not also open the row now under the pointer.
  window.shroomListReady=new Date().getTime()+700;
- frame.innerHTML=html;frame.style.display='';frame.style.overflow='visible';frame.style.left='60px';frame.style.width='488px';frame.style.background='white';frame.style.border='none';
+ frame.innerHTML=html;frame.style.display=list.length?'':'none';if(list.length){try{frame.scrollTop=0;}catch(e){}try{frame.focus();}catch(e){}}
   try{var all=frame.getElementsByTagName('*');for(var bi=0;bi<all.length;bi++){var b=all[bi];if(!b.className||String(b.className).indexOf('shroom-updated')<0)continue;var id=b.getAttribute('data-id');var ver=parseInt(b.getAttribute('data-ver'),10)||0;var st=sessionStorage.getItem('shroomInstalled_'+id);if(st!==null){var have=parseInt(st,10)||0;if(ver>have && ver>0){b.style.display='block';for(var ni=0;ni<all.length;ni++){var nu=all[ni];if(nu.className&&String(nu.className).indexOf('shroom-new')>=0&&nu.getAttribute('data-id')==id){nu.style.display='none';break;}}}}}}catch(e){}
- var count=document.getElementById('pageNum');if(count)count.innerHTML=page+'/'+pages;
+ var count=document.getElementById('pageNum');if(count)count.innerHTML=list.length?page+'/'+pages:'';
  var left=document.getElementById('backArrow');if(left){left.href=pageURL(page>1?page-1:1);left.onclick=function(){shroomNavigate(left.href);return false;};}
  var right=document.getElementById('nextArrow');if(right){right.href=pageURL(page<pages?page+1:pages);right.onclick=function(){shroomNavigate(right.href);return false;};}
  var lbox=document.getElementById('arrowL');var rbox=document.getElementById('arrowR');
@@ -1051,7 +1349,7 @@ function render(){
  var li=document.getElementById('arrowLImg');if(li)li.onclick=null;
  var ri=document.getElementById('arrowRImg');if(ri)ri.onclick=null;
  var news=document.getElementById('shroomWhatsNew');if(news)news.style.display='none';
- var empty=document.getElementById('notFound');if(empty)empty.style.display=list.length?'none':'';
+ var empty=document.getElementById('notFound');if(empty)empty.style.display=list.length?'none':'block';
 }
 if(window.setTimeout){setTimeout(render,250);if(window.addEventListener)window.addEventListener('load',function(){setTimeout(render,100);},false);}else render();
 })();`)
@@ -1085,8 +1383,8 @@ func (s *storefront) serveShopIcon(w http.ResponseWriter, r *http.Request, slug 
 }
 
 // downloadTarget returns the redirect URL for a title's WAD/package download.
-// Licensed games are fetched directly from their external host (mariocube);
-// homebrew uses the Open Shop Channel package mirror.
+// Licensed titles use an on-demand recipe where configured, otherwise their
+// external WAD source; homebrew uses the Open Shop Channel package mirror.
 // catalogDownloadURL returns the WAD URL for a licensed title. Some catalogue
 // rows keep the URL only on the variant matching the primary title ID.
 func catalogDownloadURL(app catalogApp) string {
@@ -1102,6 +1400,15 @@ func catalogDownloadURL(app catalogApp) string {
 }
 
 func (s *storefront) downloadTarget(app catalogApp) (string, bool) {
+	if app.Licensed && !s.canPrepare(app) {
+		return "", false
+	}
+	if _, ok := recipeForApp(app); ok {
+		return "/download-wad/" + app.Slug, true
+	}
+	if isWiimmfiWADGame(app) {
+		return "", false
+	}
 	if app.Licensed {
 		u := catalogDownloadURL(app)
 		if u == "" {
@@ -1137,6 +1444,7 @@ func (s *storefront) classicDownload(w http.ResponseWriter, r *http.Request) {
 
 func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 	shopAssets, _ := fs.Sub(shopFiles, "shop")
+	shopSrv := http.StripPrefix("/shop/", newEmbedFiles(shopAssets).handler())
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if isStaticShopAsset(r.URL.Path) {
 			// Let the console revalidate archived scripts and images instead of
@@ -1151,12 +1459,21 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/shop/") {
-			http.StripPrefix("/shop/", http.FileServer(http.FS(shopAssets))).ServeHTTP(w, r)
+			// These files are baked into the binary, so their tags are valid
+			// until the next deploy: revalidate with the tag instead of
+			// re-downloading.
+			w.Header().Set("Cache-Control", "no-cache, must-revalidate")
+			w.Header().Del("Pragma")
+			shopSrv.ServeHTTP(w, r)
 			return
 		}
 		if r.URL.Path == "/healthz" {
 			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 			w.Write([]byte("ok\n"))
+			return
+		}
+		if r.URL.Path == "/healthz/db" {
+			healthzDB(w, r)
 			return
 		}
 		if r.URL.Path == "/api/catalog" || r.URL.Path == "/api/v1/catalog" {
@@ -1178,7 +1495,7 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 			s.balanceJS(w, r)
 			return
 		}
-		if r.URL.Path == "/help" || r.URL.Path == "/activity" || r.URL.Path == "/downloaded" || r.URL.Path == "/settings" || r.URL.Path == "/controllers" || r.URL.Path == "/news" || r.URL.Path == "/oss/serv/W_02.html" {
+		if r.URL.Path == "/help" || r.URL.Path == "/activity" || r.URL.Path == "/downloaded" || r.URL.Path == "/settings" || r.URL.Path == "/controllers" || r.URL.Path == "/news" {
 			s.simpleInfo(w, r)
 			return
 		}
@@ -1213,8 +1530,11 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 		registrationPost := r.Method == http.MethodPost && func() bool {
 			p := strings.ToLower(path.Clean(r.URL.Path))
 			switch p {
+			// Nintendo's pages post these forms (oss.js createPostForm);
+			// S_10 is "Remove Wii Shop Channel Account" (doUnregister).
 			case "/oss/serv/register.jsp", "/oss/serv/register.html",
-				"/oss/serv/checkbalance.jsp", "/oss/serv/checkbalance.html":
+				"/oss/serv/checkbalance.jsp", "/oss/serv/checkbalance.html",
+				"/oss/serv/s_10.jsp", "/oss/serv/s_10.html":
 				return true
 			}
 			return false
@@ -1242,52 +1562,53 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 				return
 			}
 		}
+		// The captured pages load most scripts as /oss/oss/common/js//x.js
+		// (two slashes). Clean before matching the sound override so the
+		// console gets the numeric SE ids its native wiiSound expects instead
+		// of the desktop copy's string ids.
+		switch path.Clean(r.URL.Path) {
+		case "/oss/common/js/sound.js", "/oss/oss/common/js/sound.js":
+			jsReply(w, r, classicSoundJS())
+			return
+		}
 		switch r.URL.Path {
 		case "/download/":
 			http.NotFound(w, r)
 			return
 		case "/oss/serv/games.js":
-			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-			w.Write(s.classicGamesJS())
+			jsReply(w, r, s.classicPageGamesJS(r))
 			return
 		case "/games.js":
-			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-			w.Write(s.classicFeaturedGamesJS(r))
+			jsReply(w, r, s.classicFeaturedGamesJS(r))
 			return
 		case "/oss/serv/home.js", "/home.js":
-			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-			w.Write(s.classicHomeJS(r))
-			return
-		case "/oss/common/js/sound.js", "/oss/oss/common/js/sound.js":
-			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-			w.Write(classicSoundJS())
+			jsReply(w, r, s.classicHomeJS(r))
 			return
 		case "/shroombrew-welcome.js":
-			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-			w.Write(classicWelcomeFallbackJS())
+			jsReply(w, r, classicWelcomeFallbackJS())
 			return
 		case "/shroombrew-detail.js":
-			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-			w.Write(classicDetailFallbackJS())
+			jsReply(w, r, classicDetailFallbackJS())
 			return
 		case "/shroombrew-navigation.js":
-			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-			w.Write(classicNavigationJS())
+			jsReply(w, r, classicNavigationJS())
 			return
 		case "/shroombrew-popular.js":
 			popularScript(w, r)
 			return
 		case "/shroombrew-catalog.js":
-			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-			w.Write(classicCatalogFallbackJS())
+			jsReply(w, r, classicCatalogFallbackJS())
 			return
 		case "/shroombrew-browse.js":
-			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-			w.Write(classicBrowseJS())
+			jsReply(w, r, classicBrowseJS())
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/download/") {
 			s.classicDownload(w, r)
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, "/download-wad/") {
+			s.patchedWADDownload(w, r)
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/icons/") {
@@ -1370,6 +1691,11 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 		if strings.HasPrefix(filePath, "/oss/serv/") && strings.HasSuffix(filePath, ".jsp") {
 			filePath = strings.TrimSuffix(filePath, ".jsp") + ".html"
 		}
+		infoLine := 0
+		if m := importantInfoPage.FindStringSubmatch(filePath); m != nil {
+			infoLine, _ = strconv.Atoi(m[1])
+			filePath = "/oss/serv/W_02_1.html"
+		}
 		if strings.HasPrefix(filePath, "/oss/serv/") && filepath.Ext(filePath) == "" {
 			candidate := filepath.Join(nathanSiteRoot, filepath.FromSlash(strings.TrimPrefix(filePath+".html", "/")))
 			if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
@@ -1395,6 +1721,21 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 				w.Header().Del("Pragma")
 				w.Header().Set("X-Content-Type-Options", "nosniff")
 				http.ServeFile(w, r, aliasPath)
+				return
+			}
+		}
+		if filePath == "/oss/oss/common/css/oss.css" {
+			// The classic site's copy still carries the old WiiMart rule
+			// geometry (left:0, width:608px, white-space:nowrap), which pulls
+			// the authentic 75-dot rows out of alignment on a console. Serve
+			// the corrected shared stylesheet baked into the binary so a
+			// deploy does not depend on syncing the site directory by hand.
+			if data, err := shopFiles.ReadFile("shop/archive/assets/css/oss.css"); err == nil {
+				w.Header().Set("Content-Type", "text/css; charset=utf-8")
+				w.Header().Set("Cache-Control", "public, max-age=3600")
+				w.Header().Del("Pragma")
+				w.Header().Set("X-Content-Type-Options", "nosniff")
+				http.ServeContent(w, r, "oss.css", buildStamp, bytes.NewReader(data))
 				return
 			}
 		}
@@ -1429,8 +1770,18 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 			text = strings.ReplaceAll(text, "http://wiishopchannel.net", "")
 			text = strings.ReplaceAll(text, "http://wiishopchannel.neocities.org", "")
 			text = shopServiceHosts(text, shopBaseDomain(r.Host))
-			// Fill the full 608px page width: 76 dots at the font's 8px advance.
-			text = strings.ReplaceAll(text, strings.Repeat("･", 75), strings.Repeat("･", 76))
+			if strings.HasPrefix(filePath, "/oss/serv/") {
+				text = classicLegacyCheckoutFix(text, filePath)
+			}
+			// Normalize rule contents and drop duplicate rows, regardless of
+			// the captured source count (61/62 dots + &nbsp;, or 75 dots).
+			text = normalizeDotRows(text)
+			// The registration pages came from WiiMart's archive and carry its
+			// name; show Nintendo's wording instead.
+			if strings.HasPrefix(filePath, "/oss/serv/") {
+				text = strings.ReplaceAll(text, "Welcome to WiiMart!", "Welcome to the Wii Shop Channel!")
+				text = strings.ReplaceAll(text, "WiiMart", "Wii Shop Channel")
+			}
 			// The archived registration pages are JSP: the original server filled
 			// their hidden "next" field into the page. Preserve that behaviour so
 			// CheckBalance returns to W_01 instead of stalling. The original also
@@ -1450,6 +1801,31 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 					}
 				}
 			}
+			// The original CheckBalance also told the Shop how many gifts were
+			// waiting: oss.js showInitialPage() opens W_04 "You got a gift!"
+			// when the session's giftListSize is above 0.
+			if filePath == "/oss/serv/CheckBalance.html" {
+				text = strings.Replace(text, "var nextUrl = decodeURIComponent(",
+					`try{if(ecSupportsSession())ec.setSessionValue("giftListSize","`+strconv.Itoa(pendingGiftCount(r))+`");}catch(e){}var nextUrl = decodeURIComponent(`, 1)
+			}
+			// W_04's OK listed the gifts on B_04 and opened B_24 for each; here
+			// it opens Gifts (G_01), which lists them, each with Receive and
+			// Return. Clearing
+			// giftListSize keeps W_04 from coming back this session, and the
+			// initial page it set would loop back into showInitialPage.
+			if filePath == "/oss/serv/W_04.html" {
+				text = strings.Replace(text, `"javascript:showGiftTitles()"`, `"javascript:shroomGiftsOK()"`, 1)
+				text = strings.Replace(text, `setInitialPage("javascript:showInitialPage(false, false)");`, ``, 1)
+				text = strings.Replace(text, "</head>", `<script type="text/javascript">function shroomGiftsOK(){try{if(ecSupportsSession())ec.setSessionValue("giftListSize",null);}catch(e){}shroomNavigate('/oss/serv/G_01.html');}</script></head>`, 1)
+			}
+			// CheckRegistered.jsp's shop-app check was filled in the same way.
+			// Left empty, the title ID never matches the running channel, so the
+			// page reports "invalid shop app" instead of registering, and the
+			// manual button disappears from every later page.
+			if filePath == "/oss/serv/CheckRegistered.html" {
+				text = strings.Replace(text, "var titleId = '';", "var titleId = getShopAppTitleId() || '';", 1)
+				text = strings.Replace(text, "var isManualEnabled = '';", "var isManualEnabled = 'true';", 1)
+			}
 			text = strings.ReplaceAll(text, "top_L_arrow_S.png", "top_L_arrow_00.png")
 			text = strings.ReplaceAll(text, "top_R_arrow_S.png", "top_R_arrow_00.png")
 			if strings.HasSuffix(filePath, ".html") {
@@ -1465,6 +1841,15 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 				if !isWiiClient(r) {
 					mockScript := `<script>try{var ec={SupportsSession:function(){return false},getSessionValue:function(){return ''},getDeviceInfo:function(){var m=/(?:^|;\s*)shroomPC=([a-z0-9]+)/.exec(document.cookie);var lvl=m?m[1]:'';var age=lvl=='e'?6:lvl=='e10'?10:lvl=='t'?13:lvl=='m'?18:null;return {blockSize:16384,totalBlocks:2000,usedBlocks:0,freeBlocks:2000,region:'USA',language:'en',country:'US',isParentalControlEnabled:age!==null,userAge:age===null?20:age,netContentRestrictions:0};}};var wiiShop=function(){this.connecting='Connecting. Please wait...';this.endWaiting=function(){};this.setWallpaper=function(){};this.disableHRP=function(){};this.enableHRP=function(){};this.jumpToEULAViewer=function(){};this.jumpToManualChannel=function(){};this.returnToUpdate=function(){};this.returnToMenu=function(){};this.jumpDataMng=function(){};this.retry=function(){};this.beginWaiting=function(){};this.endWaiting=function(){};this.error=function(){};this.closeManual=function(){};};var ECPrice=function(){};var ECAccountPayment=function(){};var ECTitleLimits=function(){};var ecCheck=true;var buttonsCheck=true;var imagesCheck=true;var soundCheck=true;var errorCheck=true;var homedata=[[],[],[],[],[],[],[]];window.region='US';try{window.parent.region='US';window.parent.showallgames=false;window.parent.hidelinkedgames=false;}catch(e){}if(window.parent===window&&typeof window.keyboard!='function'){window.keyboard=function(input,message){var v=window.prompt(message||'','');if(v===null)return;input.value=v;if(typeof input.onchange=='function')input.onchange();};}}catch(e){}</script>`
 					text = strings.Replace(text, "<head>", "<head>"+mockScript, 1)
+					if publicPreview(r) {
+						text = strings.Replace(text, "</title>", "</title>"+previewLook, 1)
+						// Stay on the address the visitor uses; the consoles' one
+						// has a certificate browsers refuse.
+						text = strings.ReplaceAll(text, "https://oss-auth."+shopBaseDomain(r.Host), "")
+						if filePath == "/oss/serv/S_02.html" {
+							text = strings.Replace(text, "</body>", previewNoSecrets+"</body>", 1)
+						}
+					}
 				}
 				text = strings.Replace(text, "</body>", "<script type=\"text/javascript\" src=\"/shroombrew-navigation.js\"></script><script type=\"text/javascript\" src=\"/shroombrew-balance.js\"></script></body>", 1)
 			}
@@ -1497,22 +1882,62 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 				text = strings.Replace(text, "</body>", "<script type=\"text/javascript\" src=\"/shroombrew-browse.js\"></script></body>", 1)
 			}
 			if filePath == "/oss/serv/W_01.html" {
-				// The welcome/recommended-titles screen has no dotted rules.
-				text = strings.Replace(text, "</body>", `<script type="text/javascript" src="/shroombrew-welcome.js"></script></body>`, 1)
+				text = classicWelcomePage(text)
+			}
+			if page := classicCatalogPageForPath(filePath); page != "" {
+				// games.js answers this page with only the rows/fields it reads
+				// (the full catalogue with the special-day effects exhausts
+				// the console browser's memory: 209592).
+				src := classicCatalogScriptURL(page, r.URL.Query())
+				text = strings.Replace(text, `src="games.js"`, `src="`+html.EscapeString(src)+`"`, 1)
 			}
 			if strings.HasPrefix(filePath, "/oss/serv/") && strings.HasSuffix(filePath, ".html") {
-				// Keep the two rules on every normal shop page, including pages
+				// Keep the rules on every normal shop page, including pages
 				// that are not wired into the current navigation. B_13 is a
-				// full-screen health warning, M_01 is the manual viewer and W_01
-				// is the welcome screen; all three deliberately have no rules.
-				if filePath != "/oss/serv/B_13.html" && filePath != "/oss/serv/M_01.html" && filePath != "/oss/serv/W_01.html" &&
-					!strings.Contains(text, `id="line01"`) && !strings.Contains(text, `id="line02"`) {
-					dots := `<div class="dot" id="line01">` + shellDots + `</div><div class="dot" id="line02">` + shellDots + `</div>`
-					text = strings.Replace(text, "</body>", dots+"</body>", 1)
+				// full-screen health warning, W_01 is the welcome screen, and
+				// S_16_1..5 and W_02_1 (W_02's text, also served as W_02_2..4)
+				// are iframe pages; they deliberately have
+				// no rules. M_01, like the original, has line01 and line02.
+				noRules := filePath == "/oss/serv/B_13.html" || filePath == "/oss/serv/W_01.html" ||
+					strings.HasPrefix(filePath, "/oss/serv/S_16_") || filePath == "/oss/serv/W_02_1.html"
+				if !noRules {
+					// Rows already normalized and deduplicated above; only
+					// missing rules need injecting, using the authentic layout.
+					topHelp := dotTopHelpRe.MatchString(text)
+					ids := []string{"line01", "line02"}
+					if topHelp {
+						ids = append(ids, "upperLineLong")
+					}
+					for _, id := range ids {
+						if strings.Contains(text, `id="`+id+`"`) {
+							continue
+						}
+						content := shellDots
+						if id == "line01" && topHelp {
+							content = shellDotsGap
+						}
+						row := `<div class="dot" id="` + id + `">` + content + `</div>`
+						if id == "upperLineLong" {
+							row = `<div class="dot" id="upperLineLong" style="display:none">` + content + `</div>`
+						}
+						text = strings.Replace(text, "</body>", row+"</body>", 1)
+					}
 				}
 			}
 			if filePath == "/oss/serv/B_05.html" {
 				text = strings.Replace(text, "</body>", "<script type=\"text/javascript\" src=\"/shroombrew-detail.js\"></script></body>", 1)
+			}
+			if friendPages[filePath] {
+				var ok bool
+				if text, ok = s.friendPageFill(w, r, filePath, text); !ok {
+					return
+				}
+			}
+			if giftPages[filePath] {
+				var ok bool
+				if text, ok = s.giftPageFill(w, r, filePath, text); !ok {
+					return
+				}
 			}
 			if filePath == "/oss/serv/B_06.html" {
 				if id := strings.ToUpper(r.URL.Query().Get("titleId")); id != "" {
@@ -1526,11 +1951,15 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 					text = strings.Replace(text, `<iframe src=""`, `<iframe src="/rating?titleId=`+url.QueryEscape(id)+`"`, 1)
 				}
 			}
+			if infoLine > 0 {
+				text = importantInfoFrame(text, langFor(r), infoLine)
+			}
 			if filePath == "/oss/serv/M_01.html" {
 				// M_01 is the orphaned captured manual viewer. It hardcodes a
 				// demo title; point it at the real manual archive for whatever
 				// titleId was requested.
 				text = strings.Replace(text, "<title>M_01.title</title>", "<title>Operations Guide</title>", 1)
+				text = strings.Replace(text, `src="/oss/oss/ext/manual/0001000157414945/FFFD0000/html/index.html?language=en&country=US&countryRegion=USA&region=USA&titleId=0001000157414945"`, `src="about:blank"`, 1)
 				text = strings.Replace(text, "</body>", `<script type="text/javascript">function initPage(){var f=document.getElementById('manframe');if(f){f.src=location.search&&location.search.length>1?'/manual'+location.search:'/oss/serv/W_03.html';}if(typeof setUnderButtonL=='function')setUnderButtonL(true,'Back','javascript:showBack()','wiiCancelSound()');}</script></body>`, 1)
 			}
 			if strings.Contains(r.UserAgent(), "Wii Shop Channel/") || strings.Contains(r.UserAgent(), "Nintendo Wii") {
@@ -1541,17 +1970,22 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 				w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
 			} else {
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
-				// Pages are rewritten per request; never let a browser keep an old copy.
-				w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 			}
-			if strings.HasSuffix(filePath, ".js") && isStaticShopAsset(filePath) {
-				// The body is rewritten per request, so tag the bytes actually sent.
-				sum := sha1.Sum(body)
-				w.Header().Set("ETag", fmt.Sprintf("\"%x\"", sum[:8]))
-				http.ServeContent(w, r, filePath, info.ModTime(), bytes.NewReader(body))
+			if sensitiveShopPages[filePath] || friendPages[filePath] || giftPages[filePath] {
+				// Registration and balance-check pages carry per-console data;
+				// a shared profile must not keep a copy it could revalidate.
+				w.Header().Set("Cache-Control", "no-store")
+				w.Header().Set("Pragma", "no-cache")
+				w.Write(body)
 				return
 			}
-			w.Write(body)
+			// Pages are rewritten per request, but one build produces the same
+			// bytes for every client: tag the bytes actually sent so an
+			// unchanged reload answers 304 instead of the full page.
+			w.Header().Set("Cache-Control", "no-cache, must-revalidate")
+			w.Header().Del("Pragma")
+			w.Header().Set("ETag", contentTag(body))
+			http.ServeContent(w, r, filePath, buildStamp, bytes.NewReader(body))
 			return
 		}
 		ext := strings.ToLower(filepath.Ext(filePath))
@@ -1576,4 +2010,12 @@ func isStaticShopAsset(p string) bool {
 		return true
 	}
 	return false
+}
+
+// sensitiveShopPages carry per-console data (the archived registration and
+// balance-check flows) and must not sit in a shared browser cache.
+var sensitiveShopPages = map[string]bool{
+	"/oss/serv/CheckBalance.html":    true,
+	"/oss/serv/CheckRegistered.html": true,
+	"/oss/serv/Register.html":        true,
 }

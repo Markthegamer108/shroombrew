@@ -210,7 +210,27 @@ func (e *Envelope) Error(errorCode int, reason string, err error) {
 	// Ensure all additional fields are empty to avoid conflict.
 	e.Body.Response.CustomFields = nil
 
-	e.AddKVNode("ErrorMessage", fmt.Sprintf("%s: %v", reason, err))
+	// Internal errors (database, parser) stay in the log unless debugging.
+	msg := reason
+	if isDebug && err != nil {
+		msg = fmt.Sprintf("%s: %v", reason, err)
+	}
+	e.AddKVNode("ErrorMessage", msg)
+	if err != nil && !isDebug {
+		log.Printf("[!] %s refused with %d: %s: %v", strings.TrimSuffix(e.Body.Response.XMLName.Local, "Response"), errorCode, reason, err)
+	}
+
+	// The console only shows a number (2050xx). In debug mode, log why, with the
+	// request's field names (never their values: they include device tokens).
+	if isDebug {
+		var fields []string
+		if e.doc != nil {
+			for _, n := range xmlquery.Find(e.doc, "//*[not(*)]") {
+				fields = append(fields, n.Data)
+			}
+		}
+		debugPrint("[!] ", strings.TrimSuffix(e.Body.Response.XMLName.Local, "Response"), " refused with ", errorCode, ": ", reason, "; request fields: ", strings.Join(fields, " "))
+	}
 }
 
 // parseNameValue parses the output of *xmlquery.Node.InnerText when it is a nested Name and Value node.

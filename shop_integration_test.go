@@ -64,7 +64,11 @@ func TestWalletAndVerifiedDownloadIntegration(t *testing.T) {
 	server := httptest.NewServer(s.featureHandler(s.classicSiteHandler(http.NotFoundHandler())))
 	defer server.Close()
 	jar, _ := cookiejar.New(nil)
-	client := &http.Client{Jar: jar, Timeout: 5 * time.Second}
+	// The console's checkout; a computer gets the file as a plain download.
+	client := &http.Client{Jar: jar, Timeout: 5 * time.Second, Transport: installRoundTrip(func(r *http.Request) (*http.Response, error) {
+		r.Header.Set("User-Agent", "Opera/9.30 (Nintendo Wii; U; ; 2077-4; Wii Shop Channel/21.0(A); en)")
+		return http.DefaultTransport.RoundTrip(r)
+	})}
 	getBody := func(path string) string {
 		r, err := client.Get(server.URL + path)
 		if err != nil {
@@ -77,7 +81,7 @@ func TestWalletAndVerifiedDownloadIntegration(t *testing.T) {
 		}
 		return string(b)
 	}
-	page := getBody("/points")
+	page := getBody("/points/card")
 	re := regexp.MustCompile(`name="csrf" value="([a-f0-9]+)"`)
 	token := re.FindStringSubmatch(page)[1]
 	parsed, _ := url.Parse(server.URL)
@@ -95,14 +99,15 @@ func TestWalletAndVerifiedDownloadIntegration(t *testing.T) {
 		testPool.Exec(ctx, `DELETE FROM shroombrew_purchases WHERE wallet=$1`, wallet)
 		testPool.Exec(ctx, `DELETE FROM shroombrew_wallets WHERE id=$1`, wallet)
 	})
-	// A card works exactly once, through the page the Wii uses.
+	// A minted card is used up once, through the page the Wii uses. (Any
+	// well-formed number is worth the standard card, see cards_test.go.)
 	cardNum, _ := newCardNumber()
 	if _, err = testPool.Exec(ctx, `INSERT INTO shroombrew_cards(hash, points, creator) VALUES($1,$2,'test')`, cardHash(cardNum), cardPoints); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { testPool.Exec(ctx, `DELETE FROM shroombrew_cards WHERE hash=$1`, cardHash(cardNum)) })
-	for i := 0; i < 2; i++ {
-		r, err := client.PostForm(server.URL+"/points", url.Values{"csrf": {token}, "card": {formatCard(cardNum)}})
+	for i := 0; i < 1; i++ {
+		r, err := client.PostForm(server.URL+"/points/card/redeem", url.Values{"csrf": {token}, "card": {formatCard(cardNum)}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -112,7 +117,7 @@ func TestWalletAndVerifiedDownloadIntegration(t *testing.T) {
 		}
 	}
 	if points, _ := walletBalance(wallet); points != cardPoints {
-		t.Fatalf("points=%d want %d (card must count once)", points, cardPoints)
+		t.Fatalf("points=%d want %d", points, cardPoints)
 	}
 	if _, err = testPool.Exec(ctx, `UPDATE shroombrew_wallets SET points=800 WHERE id=$1`, wallet); err != nil {
 		t.Fatal(err)
@@ -121,7 +126,7 @@ func TestWalletAndVerifiedDownloadIntegration(t *testing.T) {
 	if points != 800 {
 		t.Fatalf("points=%d want800", points)
 	}
-	bad, err := client.PostForm(server.URL+"/points", url.Values{"csrf": {"bad"}})
+	bad, err := client.PostForm(server.URL+"/points/card/redeem", url.Values{"csrf": {"bad"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -179,7 +184,11 @@ func TestWalletAndVerifiedDownloadIntegration(t *testing.T) {
 			t.Fatalf("archive files=%d", len(z.File))
 		}
 		after, _ := walletBalance(wallet)
-		if attempt == 0 && before-after != price {
+		// The download also gives the play reward (play_rewards.go), so the
+		// purchase is checked in the ledger, not as the change in balance.
+		var charged, rewarded int
+		_ = testPool.QueryRow(ctx, `SELECT COALESCE(-sum(delta) FILTER (WHERE reason='purchase'),0), COALESCE(sum(delta) FILTER (WHERE reason='play'),0) FROM shroombrew_ledger WHERE wallet=$1`, wallet).Scan(&charged, &rewarded)
+		if attempt == 0 && (charged != price || before-after != price-rewarded) {
 			t.Fatal("wrong first-purchase debit")
 		}
 		if attempt == 1 && before != after {
@@ -214,7 +223,9 @@ func TestWalletAndVerifiedDownloadIntegration(t *testing.T) {
 	}
 	group.Wait()
 	final, _ := walletBalance(wallet)
-	if final != 800-price-100 {
-		t.Fatal("concurrent purchase debited more than once")
+	var rewarded, concurrent int
+	_ = testPool.QueryRow(ctx, `SELECT COALESCE(sum(delta) FILTER (WHERE reason='play'),0), count(*) FILTER (WHERE reason='purchase' AND ref='concurrent-test') FROM shroombrew_ledger WHERE wallet=$1`, wallet).Scan(&rewarded, &concurrent)
+	if final != 800-price-100+rewarded || concurrent != 1 {
+		t.Fatalf("concurrent purchase debited more than once (balance %d, %d charges)", final, concurrent)
 	}
 }

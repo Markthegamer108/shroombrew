@@ -3,20 +3,24 @@ package main
 // Building an app's Wii Menu channel the first time somebody downloads it.
 
 import (
+	"io"
+	"archive/zip"
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/Markthegamer108/wii-shroombrew-channel/internal/channelpkg"
 	"github.com/Markthegamer108/wii-shroombrew-channel/internal/flashpkg"
+	"github.com/Markthegamer108/wii-shroombrew-channel/internal/wadpatch"
 )
 
 // flashFetchLimit bounds a Flash movie download. Flash games are often bigger
@@ -26,6 +30,10 @@ const flashFetchLimit = 512 << 20
 // Synthesized channels use a title version above the catalog's, so a console
 // that already has the old Open Shop Channel release downloads the new one.
 const channelVersionBase = 20000
+
+// maxInstallBytes is all the room a Wii has: 2163 blocks of 128 KiB. The song
+// packs of the Just Dance games are up to four times that and fit no console.
+const maxInstallBytes = 2163 << 17
 
 type channelBuild struct {
 	done chan struct{}
@@ -79,6 +87,25 @@ func channelPackageMatchesVersion(slug string, manifest channelpkg.Manifest, cat
 }
 
 func channelPackageMatches(app catalogApp, m channelpkg.Manifest) bool {
+	if recipe, ok := recipeForApp(app); ok {
+		if m.Kind != "channel" || m.SDApp != "" || m.Recipe == "" || !recipeVersionMatches(m, recipe) || !strings.EqualFold(m.TitleID, recipe.TitleID) {
+			return false
+		}
+		if app.recipeID == "" {
+			return m.Recipe == recipe.ID && recipeManifestMatchesTitle(m, classicTitleIDForApp(app))
+		}
+		return m.Recipe == recipe.ID
+	}
+	// Never fall back to a stock game WAD if its pinned Wiimmfi recipe cannot
+	// be formed (for example, because its version is missing).
+	if isWiimmfiWADGame(app) {
+		return false
+	}
+	// A retail WAD is imported as it is; the catalogue keeps one version per
+	// title, but region releases differ (YouTube v1536 USA, v1537 Europe).
+	if app.Licensed && m.SDApp == "" && m.Kind == "channel" {
+		return true
+	}
 	return channelPackageMatchesVersion(app.Slug, m, app.Shop.Version)
 }
 
@@ -87,11 +114,13 @@ func channelPackageMatches(app catalogApp, m channelpkg.Manifest) bool {
 // it in 128 KiB Wii blocks, like the original shop.
 func (s *storefront) channelFSBlocks(app catalogApp) int {
 	var total int64
-	if m, err := channelpkg.Load(s.channelsRoot, strings.ToLower(classicTitleIDForApp(app))); err == nil {
-		names := append([]string{"tmd", "ticket.bin"}, m.Contents...)
-		for _, name := range names {
-			if st, err := os.Stat(filepath.Join(s.channelsRoot, m.TitleID, name)); err == nil {
-				total += st.Size()
+	if m, err := s.loadAppPackage(app); err == nil {
+		if dir, dirErr := channelpkg.PackageDir(s.channelsRoot, m); dirErr == nil {
+			names := append([]string{"tmd", "ticket.bin"}, m.Contents...)
+			for _, name := range names {
+				if st, err := os.Stat(filepath.Join(dir, name)); err == nil {
+					total += st.Size()
+				}
 			}
 		}
 	}
@@ -108,8 +137,14 @@ func (s *storefront) channelFSBlocks(app catalogApp) int {
 }
 
 func canSynthesize(app catalogApp) bool {
-	// Real licensed WADs (Virtual Console, WiiWare, ...) are imported as-is
-	// from their external host and never need the SD installer / env gating.
+	if _, ok := recipeForApp(app); ok {
+		return true
+	}
+	if isWiimmfiWADGame(app) {
+		return false
+	}
+	// Licensed titles without a patch recipe are imported from their external
+	// host and never need the SD installer / env gating.
 	if app.Licensed {
 		return true
 	}
@@ -123,6 +158,9 @@ func canSynthesize(app catalogApp) bool {
 	// homebrew package-size limit does not apply to them.
 	if !app.Flash && app.FileSize.ZipCompressed > channelpkg.MaxPayload {
 		return false
+	}
+	if app.Flash && flashLocalSWF.MatchString(app.URL.Zip) {
+		return true
 	}
 	_, err := approvedPackageURL(app.URL.Zip)
 	return err == nil
@@ -138,18 +176,28 @@ func (s *storefront) ensureChannel(ctx context.Context, app catalogApp) error {
 		return errors.New("this app cannot be packaged as a channel")
 	}
 	id := strings.ToLower(classicTitleIDForApp(app))
+	buildKey := id
+	if recipe, ok := recipeForApp(app); ok {
+		buildKey += "|" + recipe.ID
+	}
 	s.channels.mu.Lock()
-	if existing := s.channels.builds[id]; existing != nil {
+	if existing := s.channels.builds[buildKey]; existing != nil {
 		s.channels.mu.Unlock()
 		select {
 		case <-existing.done:
-			return existing.err
+			if existing.err != nil || s.hasNativeSDPackage(app) {
+				return existing.err
+			}
+			// Another build for this exact title/recipe may have completed
+			// while this request was waiting; verify the stored package rather
+			// than assuming it matches.
+			return s.ensureChannel(ctx, app)
 		case <-ctx.Done():
 			return ctx.Err()
 		}
 	}
 	build := &channelBuild{done: make(chan struct{})}
-	s.channels.builds[id] = build
+	s.channels.builds[buildKey] = build
 	s.channels.mu.Unlock()
 
 	buildCtx, cancel := context.WithTimeout(context.Background(), 6*time.Minute)
@@ -158,7 +206,7 @@ func (s *storefront) ensureChannel(ctx context.Context, app catalogApp) error {
 
 	s.channels.mu.Lock()
 	build.err = err
-	delete(s.channels.builds, id)
+	delete(s.channels.builds, buildKey)
 	close(build.done)
 	s.channels.mu.Unlock()
 	return err
@@ -180,6 +228,9 @@ func (s *storefront) buildChannel(ctx context.Context, app catalogApp) error {
 		return s.buildFlashChannel(ctx, app, id, started)
 	}
 	if app.Licensed {
+		if recipe, ok := recipeForApp(app); ok {
+			return s.buildRecipeChannel(ctx, app, id, recipe, started)
+		}
 		return s.buildLicensedChannel(ctx, app, id, started)
 	}
 
@@ -193,19 +244,14 @@ func (s *storefront) buildChannel(ctx context.Context, app catalogApp) error {
 	}
 	version := synthVersion(app)
 
-	work, err := os.MkdirTemp("", "shroombrew-channel-")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(work)
-
-	zipPath := filepath.Join(work, "app.zip")
-	if err := os.WriteFile(zipPath, payload, 0600); err != nil {
-		return err
-	}
 	// The same validation the ZIP installer uses: safe names, no duplicates,
-	// every file regular, and apps/<slug>/boot.dol present.
-	if _, err := extractInstallArchive(zipPath, filepath.Join(work, "extracted"), app.Slug); err != nil {
+	// every file regular, and apps/<slug>/boot.dol present. Nothing is written
+	// to disk: big packages (MAME, Neverball) filled the temporary folder.
+	archive, err := zip.NewReader(bytes.NewReader(payload), int64(len(payload)))
+	if err != nil {
+		return fmt.Errorf("validate app package: %w", err)
+	}
+	if _, err := readInstallArchive(archive, "", app.Slug); err != nil {
 		return fmt.Errorf("validate app package: %w", err)
 	}
 
@@ -237,15 +283,11 @@ func (s *storefront) buildChannel(ctx context.Context, app catalogApp) error {
 // buildFlashChannel injects a catalog Flash movie into the operator-supplied
 // official Flash runtime WAD and publishes it as a fakesigned Wii channel.
 func (s *storefront) buildFlashChannel(ctx context.Context, app catalogApp, id string, started time.Time) error {
-	swfURL, err := approvedPackageURL(app.URL.Zip)
+	swf, err := s.flashMovie(ctx, app)
 	if err != nil {
 		return err
 	}
-	swf, err := fetchBytes(ctx, s.installs.client, swfURL.String(), flashFetchLimit)
-	if err != nil {
-		return fmt.Errorf("download Flash movie: %w", err)
-	}
-	template, err := s.flashTemplate()
+	template, err := s.flashTemplate(ctx)
 	if err != nil {
 		return err
 	}
@@ -253,21 +295,21 @@ func (s *storefront) buildFlashChannel(ctx context.Context, app catalogApp, id s
 	version := synthVersion(app)
 
 	wad, err := flashpkg.Inject(flashpkg.Options{
-		Template:        template,
-		SWF:             swf,
-		TitleID:         mustTitleID(id),
-		TitleVersion:    version,
-		Region:          0xffff, // region-free
-		Name:            app.Name,
-		Author:          app.Author,
-		Description:     app.Description.Short,
-		Category:        app.Category,
-		ReleaseDate:     time.Unix(app.ReleaseDate, 0),
-		IconPNG:         icon,
-		DisplayVersion:  app.Version,
-		Zoom:            "auto",
-		Mouse:           true,
-		Quality:         "high",
+		Template:       template,
+		SWF:            swf,
+		TitleID:        mustTitleID(id),
+		TitleVersion:   version,
+		Region:         0xffff, // the base's (channels are not region-checked)
+		Name:           app.Name,
+		Author:         app.Author,
+		Description:    app.Description.Short,
+		Category:       app.Category,
+		ReleaseDate:    time.Unix(app.ReleaseDate, 0),
+		IconPNG:        icon,
+		DisplayVersion: app.Version,
+		Zoom:           "auto",
+		Mouse:          true,
+		Quality:        "high",
 	})
 	if err != nil {
 		return fmt.Errorf("inject Flash channel: %w", err)
@@ -280,6 +322,22 @@ func (s *storefront) buildFlashChannel(ctx context.Context, app catalogApp, id s
 	return nil
 }
 
+// buildRecipeChannel fetches the pinned NUS base title and applies its
+// WiiLink or Wiimmfi recipe without storing a prebuilt patched WAD.
+func (s *storefront) buildRecipeChannel(ctx context.Context, app catalogApp, id string, recipe wadpatch.Recipe, started time.Time) error {
+	title, err := wadpatch.Build(ctx, s.installs.client, recipe)
+	if err != nil {
+		return fmt.Errorf("build patched title (%s): %w", recipe.ID, err)
+	}
+	manifest, err := channelpkg.PublishRecipe(title, s.channelsRoot, strings.ToLower(id), recipe.ID)
+	if err != nil {
+		return fmt.Errorf("publish patched title (%s): %w", recipe.ID, err)
+	}
+	log.Printf("channel %s: ready (recipe %s), %d contents, version %d, took %s",
+		id, recipe.ID, len(manifest.Contents), manifest.Version, time.Since(started).Round(time.Second))
+	return nil
+}
+
 // buildLicensedChannel imports a real retail Wii Shop WAD from its external
 // host (mariocube) the first time it is downloaded. Shroombrew does not host
 // these files; it fetches them on demand and caches the split package under
@@ -289,24 +347,95 @@ func (s *storefront) buildLicensedChannel(ctx context.Context, app catalogApp, i
 	if err != nil {
 		return err
 	}
-	wad, err := fetchBytes(ctx, s.installs.client, u.String(), 512<<20)
+	if err := os.MkdirAll(s.channelsRoot, 0755); err != nil {
+		return err
+	}
+	// Song packs are over 100 MB: straight to disk, not into memory.
+	wad, err := os.CreateTemp(s.channelsRoot, ".download-*.wad")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(wad.Name())
+	defer wad.Close()
+	size, err := fetchFile(ctx, s.installs.client, u.String(), wad, maxInstallBytes+1<<20)
 	if err != nil {
 		return fmt.Errorf("download licensed WAD: %w", err)
 	}
-	manifest, err := channelpkg.ImportChannel(wad, s.channelsRoot, strings.ToLower(id))
+	manifest, err := channelpkg.ImportChannelFile(wad.Name(), s.channelsRoot, strings.ToLower(id))
 	if err != nil {
 		return fmt.Errorf("import licensed WAD: %w", err)
 	}
-	log.Printf("channel %s: ready (licensed WAD), %d bytes, version %d, took %s", id, len(wad), manifest.Version, time.Since(started).Round(time.Second))
+	log.Printf("channel %s: ready (licensed WAD), %d bytes, version %d, took %s", id, size, manifest.Version, time.Since(started).Round(time.Second))
 	return nil
 }
 
 // flashTemplate returns the operator-supplied official Flash runtime WAD. Its
 // path is configured with SHROOMBREW_FLASH_TEMPLATE (default ./flash-template.wad).
-func (s *storefront) flashTemplate() ([]byte, error) {
+//
+// Without one, the shop uses Back to Nature, the catalogue's own Flash
+// WiiWare title: its WAD is fetched once from the catalogue's (approved)
+// source, the same as a console's download of it, and kept at that path.
+func (s *storefront) flashTemplate(ctx context.Context) ([]byte, error) {
+	flashBaseMu.Lock()
+	defer flashBaseMu.Unlock()
 	data, err := os.ReadFile(s.flashTemplatePath)
-	if err != nil {
+	if err == nil {
+		return data, nil
+	}
+	if !os.IsNotExist(err) {
 		return nil, fmt.Errorf("Flash base WAD (%s) could not be read: %w", s.flashTemplatePath, err)
+	}
+	base, ok := s.bySlug[flashBaseSlug]
+	if !ok {
+		return nil, fmt.Errorf("Flash base WAD (%s) is missing and %s is not in the catalogue", s.flashTemplatePath, flashBaseSlug)
+	}
+	u, err := approvedPackageURL(base.URL.Zip)
+	if err != nil {
+		return nil, fmt.Errorf("Flash base %s: %w", flashBaseSlug, err)
+	}
+	data, err = fetchBytes(ctx, s.installs.client, u.String(), 64<<20)
+	if err != nil {
+		return nil, fmt.Errorf("download the Flash base (%s): %w", flashBaseSlug, err)
+	}
+	tmp := s.flashTemplatePath + ".part"
+	if err = os.WriteFile(tmp, data, 0o644); err == nil {
+		err = os.Rename(tmp, s.flashTemplatePath)
+	}
+	if err != nil {
+		os.Remove(tmp)
+		log.Printf("flash base: could not keep %s: %v", s.flashTemplatePath, err)
+	} else {
+		log.Printf("flash base: %s fetched (%d bytes)", flashBaseSlug, len(data))
+	}
+	return data, nil
+}
+
+// flashBaseSlug is the catalogue's Flash WiiWare title used as the base.
+const flashBaseSlug = "back-to-nature"
+
+var flashBaseMu sync.Mutex
+
+// flashLocalSWF is a movie kept on the server (flash/<name>.swf beside the
+// catalogue), written in flash.json as "zip": "flash/<name>.swf".
+var flashLocalSWF = regexp.MustCompile(`^flash/[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.swf$`)
+
+// flashMovie reads a Flash title's movie: from the server's flash/ folder,
+// or from an approved download source.
+func (s *storefront) flashMovie(ctx context.Context, app catalogApp) ([]byte, error) {
+	if flashLocalSWF.MatchString(app.URL.Zip) {
+		data, err := os.ReadFile(filepath.Join(s.flashRoot, strings.TrimPrefix(app.URL.Zip, "flash/")))
+		if err != nil {
+			return nil, fmt.Errorf("Flash movie: %w", err)
+		}
+		return data, nil
+	}
+	u, err := approvedPackageURL(app.URL.Zip)
+	if err != nil {
+		return nil, err
+	}
+	data, err := fetchBytes(ctx, s.installs.client, u.String(), flashFetchLimit)
+	if err != nil {
+		return nil, fmt.Errorf("download Flash movie: %w", err)
 	}
 	return data, nil
 }
@@ -331,25 +460,70 @@ func (s *storefront) iconFor(ctx context.Context, app catalogApp) []byte {
 	return data
 }
 
+// fetchFile downloads address into file and returns its size.
+func fetchFile(ctx context.Context, client *http.Client, address string, file *os.File, limit int64) (int64, error) {
+	var size int64
+	_, err := wadpatch.Retry(ctx, func() ([]byte, error) {
+		if _, err := file.Seek(0, io.SeekStart); err != nil {
+			return nil, err
+		}
+		if err := file.Truncate(0); err != nil {
+			return nil, err
+		}
+		request, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
+		if err != nil {
+			return nil, err
+		}
+		response, err := client.Do(request)
+		if err != nil {
+			return nil, &wadpatch.SourceError{Err: err}
+		}
+		defer response.Body.Close()
+		if response.StatusCode != http.StatusOK {
+			return nil, &wadpatch.SourceError{Status: response.StatusCode, Err: fmt.Errorf("source returned %s", response.Status)}
+		}
+		if response.ContentLength > limit {
+			return nil, errors.New("package exceeds size limit")
+		}
+		size, err = io.Copy(file, io.LimitReader(response.Body, limit+1))
+		var disk *os.PathError
+		if errors.As(err, &disk) {
+			return nil, err
+		}
+		if err != nil {
+			return nil, &wadpatch.SourceError{Err: err}
+		}
+		if size > limit {
+			return nil, errors.New("package exceeds size limit")
+		}
+		return nil, nil
+	})
+	return size, err
+}
+
 func fetchBytes(ctx context.Context, client *http.Client, address string, limit int64) ([]byte, error) {
+	return wadpatch.Retry(ctx, func() ([]byte, error) { return fetchOnce(ctx, client, address, limit) })
+}
+
+func fetchOnce(ctx context.Context, client *http.Client, address string, limit int64) ([]byte, error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 	if err != nil {
 		return nil, err
 	}
 	response, err := client.Do(request)
 	if err != nil {
-		return nil, err
+		return nil, &wadpatch.SourceError{Err: err}
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("source returned %s", response.Status)
+		return nil, &wadpatch.SourceError{Status: response.StatusCode, Err: fmt.Errorf("source returned %s", response.Status)}
 	}
 	if response.ContentLength > limit {
 		return nil, errors.New("package exceeds size limit")
 	}
-	data, err := io.ReadAll(io.LimitReader(response.Body, limit+1))
+	data, err := wadpatch.ReadSized(response.Body, response.ContentLength, limit)
 	if err != nil {
-		return nil, err
+		return nil, &wadpatch.SourceError{Err: err}
 	}
 	if int64(len(data)) > limit {
 		return nil, errors.New("package exceeds size limit")

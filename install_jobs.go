@@ -23,12 +23,36 @@ import (
 )
 
 const (
-	installJobTTL      = 15 * time.Minute
-	maxPackageBytes    = int64(128 << 20)
-	maxExtractedBytes  = int64(256 << 20)
-	maxManifestEntries = 4096
-	maxActiveJobs      = 4
+	installJobTTL     = 15 * time.Minute
+	maxPackageBytes   = int64(128 << 20)
+	maxExtractedBytes = int64(256 << 20)
+	// Cave Story's package bundles several mods: 4731 files.
+	maxManifestEntries = 8192
+	maxActiveJobs      = 8
+	// One address may run this many jobs at once and start this many per
+	// window, so a single client cannot hold every slot.
+	maxJobsPerOwner   = 2
+	maxStartsPerOwner = 10
+	ownerStartWindow  = 10 * time.Minute
+	// Install codes are 8 digits; an address that misses this many lookups
+	// in the window is refused until it cools down.
+	maxCodeMisses  = 20
+	codeMissWindow = 10 * time.Minute
 )
+
+var errTooManyJobs = errors.New("too many active downloads")
+
+// installCodeBlocked and installCodeMiss limit guessing of install codes.
+func installCodeBlocked(r *http.Request) bool {
+	return apiLimiter.blocked("installcode:"+ipBucket(clientIP(r)), maxCodeMisses, codeMissWindow)
+}
+
+func installCodeMiss(r *http.Request) {
+	apiLimiter.allow("installcode:"+ipBucket(clientIP(r)), maxCodeMisses, codeMissWindow)
+}
+
+// installOwner identifies who started a job, for the per-address limits.
+func installOwner(r *http.Request) string { return ipBucket(clientIP(r)) }
 
 type installFile struct {
 	Path   string `json:"path"`
@@ -59,6 +83,17 @@ type installJob struct {
 	preparing bool
 	retired   bool
 	readers   int
+	owner     string
+	// paid is set once the title is paid for (or free/owned). Until then the
+	// job's manifest, plan and files are not served.
+	paid bool
+}
+
+// markPaid lets the job's files be served.
+func (job *installJob) markPaid() {
+	job.mu.Lock()
+	job.paid = true
+	job.mu.Unlock()
 }
 
 type installManager struct {
@@ -125,6 +160,12 @@ func approvedPackageURL(raw string) (*url.URL, error) {
 		if !strings.HasPrefix(u.Path, "/WADs/") {
 			return nil, errors.New("package URL is not an approved MarioCube WAD source")
 		}
+	case "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com":
+		// The open-source Homebrew Channel's releases (FIX94/hbc, GitHub
+		// repository 106138111), and nothing else on GitHub.
+		if !strings.HasPrefix(u.Path, "/FIX94/hbc/releases/download/") && !strings.HasPrefix(u.Path, "/github-production-release-asset/106138111/") {
+			return nil, errors.New("package URL is not an approved GitHub release")
+		}
 	default:
 		return nil, errors.New("package URL is not an approved source")
 	}
@@ -171,16 +212,30 @@ func (job *installJob) release() {
 	job.mu.Unlock()
 }
 
-func (m *installManager) start(app catalogApp) (*installJob, error) {
+// ownerJobsLocked counts the live jobs an address started (m.mu held).
+func (m *installManager) ownerJobsLocked(owner string) int {
+	n := 0
+	for _, j := range m.jobs {
+		if j.owner == owner {
+			n++
+		}
+	}
+	return n
+}
+
+func (m *installManager) start(app catalogApp, owner string) (*installJob, error) {
 	if _, err := approvedPackageURL(app.URL.Zip); err != nil {
 		return nil, err
 	}
 	m.removeExpired()
 	m.mu.RLock()
-	busy := len(m.jobs) >= maxActiveJobs
+	busy := len(m.jobs) >= maxActiveJobs || (owner != "" && m.ownerJobsLocked(owner) >= maxJobsPerOwner)
 	m.mu.RUnlock()
 	if busy {
-		return nil, errors.New("too many active downloads")
+		return nil, errTooManyJobs
+	}
+	if owner != "" && !apiLimiter.allow("installstart:"+owner, maxStartsPerOwner, ownerStartWindow) {
+		return nil, errTooManyJobs
 	}
 	id, err := newInstallID()
 	if err != nil {
@@ -192,13 +247,13 @@ func (m *installManager) start(app catalogApp) (*installJob, error) {
 	}
 	now := time.Now().UTC()
 	jobCtx, cancel := context.WithCancel(context.Background())
-	job := &installJob{ID: id, Slug: app.Slug, State: "preparing", Created: now, Updated: now, Workspace: workspace, context: jobCtx, cancel: cancel, preparing: true}
+	job := &installJob{ID: id, Slug: app.Slug, State: "preparing", Created: now, Updated: now, Workspace: workspace, context: jobCtx, cancel: cancel, preparing: true, owner: owner}
 	m.mu.Lock()
-	if len(m.jobs) >= maxActiveJobs {
+	if len(m.jobs) >= maxActiveJobs || (owner != "" && m.ownerJobsLocked(owner) >= maxJobsPerOwner) {
 		m.mu.Unlock()
 		cancel()
 		_ = os.RemoveAll(workspace)
-		return nil, errors.New("too many active downloads")
+		return nil, errTooManyJobs
 	}
 	for {
 		code, codeErr := newInstallCode()
@@ -324,6 +379,11 @@ func (m *installManager) downloadAndExtract(job *installJob, app catalogApp) err
 	return nil
 }
 
+// fatNameChars swaps characters FAT cannot store for "_". Some packages
+// carry them where the zip tool lost a non-ASCII letter (WiiRadio's
+// "Fran?ais.txt"); refusing those would refuse the whole app.
+var fatNameChars = strings.NewReplacer("?", "_", "*", "_", "<", "_", ">", "_", `"`, "_", "|", "_")
+
 func safeInstallPath(name string) (string, error) {
 	if name == "" || len(name) > 240 || strings.ContainsAny(name, "\\:\x00") || strings.HasPrefix(name, "./") || strings.Contains(name, "//") {
 		return "", errors.New("unsafe archive path")
@@ -349,17 +409,29 @@ func safeInstallPath(name string) (string, error) {
 	return clean, nil
 }
 
+type discardCloser struct{ io.Writer }
+
+func (discardCloser) Close() error { return nil }
+
 func extractInstallArchive(archivePath, destination, slug string) (installManifest, error) {
 	archive, err := zip.OpenReader(archivePath)
 	if err != nil {
 		return installManifest{}, err
 	}
 	defer archive.Close()
+	return readInstallArchive(&archive.Reader, destination, slug)
+}
+
+// readInstallArchive validates a package and lists its files. With a
+// destination it also extracts them there; without one nothing is written.
+func readInstallArchive(archive *zip.Reader, destination, slug string) (installManifest, error) {
 	if len(archive.File) == 0 || len(archive.File) > maxManifestEntries {
 		return installManifest{}, errors.New("invalid archive entry count")
 	}
-	if err := os.MkdirAll(destination, 0700); err != nil {
-		return installManifest{}, err
+	if destination != "" {
+		if err := os.MkdirAll(destination, 0700); err != nil {
+			return installManifest{}, err
+		}
 	}
 	manifest := installManifest{Slug: slug}
 	var extracted int64
@@ -371,7 +443,7 @@ func extractInstallArchive(archivePath, destination, slug string) (installManife
 		if !entry.FileInfo().Mode().IsRegular() {
 			return installManifest{}, errors.New("archive contains a non-regular file")
 		}
-		relative, err := safeInstallPath(entry.Name)
+		relative, err := safeInstallPath(fatNameChars.Replace(entry.Name))
 		if err != nil {
 			return installManifest{}, err
 		}
@@ -383,25 +455,30 @@ func extractInstallArchive(archivePath, destination, slug string) (installManife
 		if entry.UncompressedSize64 > uint64(maxExtractedBytes-extracted) {
 			return installManifest{}, errors.New("extracted package exceeds size limit")
 		}
-		target := filepath.Join(destination, filepath.FromSlash(relative))
-		if err := os.MkdirAll(filepath.Dir(target), 0700); err != nil {
-			return installManifest{}, err
-		}
 		input, err := entry.Open()
 		if err != nil {
 			return installManifest{}, err
 		}
-		output, err := os.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
-		if err != nil {
-			input.Close()
-			return installManifest{}, err
+		target := ""
+		var output io.WriteCloser = discardCloser{io.Discard}
+		if destination != "" {
+			target = filepath.Join(destination, filepath.FromSlash(relative))
+			if err = os.MkdirAll(filepath.Dir(target), 0700); err == nil {
+				output, err = os.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+			}
+			if err != nil {
+				input.Close()
+				return installManifest{}, err
+			}
 		}
 		hash := sha256.New()
 		written, copyErr := io.Copy(io.MultiWriter(output, hash), io.LimitReader(input, int64(entry.UncompressedSize64)+1))
 		closeErr := output.Close()
 		input.Close()
 		if copyErr != nil || closeErr != nil || written != int64(entry.UncompressedSize64) {
-			_ = os.Remove(target)
+			if target != "" {
+				_ = os.Remove(target)
+			}
 			if copyErr != nil {
 				return installManifest{}, copyErr
 			}
@@ -451,11 +528,12 @@ func (m *installManager) serveHTTP(w http.ResponseWriter, r *http.Request, apps 
 			http.NotFound(w, r)
 			return
 		}
-		job, err := m.start(app)
+		job, err := m.start(app, installOwner(r))
 		if err != nil {
 			http.Error(w, "Package unavailable", http.StatusServiceUnavailable)
 			return
 		}
+		job.markPaid()
 		w.Header().Set("Content-Type", "text/plain; charset=ascii")
 		w.Header().Set("Cache-Control", "no-store")
 		_, _ = fmt.Fprintf(w, "SHROOMDIRECT1\nJOB %s\n", job.ID)
@@ -469,6 +547,10 @@ func (m *installManager) serveHTTP(w http.ResponseWriter, r *http.Request, apps 
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		if installCodeBlocked(r) {
+			http.Error(w, "Too many attempts. Try again in a few minutes.", http.StatusTooManyRequests)
 			return
 		}
 		code := strings.TrimPrefix(r.URL.Path, "/api/install/claim/")
@@ -487,6 +569,7 @@ func (m *installManager) serveHTTP(w http.ResponseWriter, r *http.Request, apps 
 		job := m.jobs[id]
 		m.mu.RUnlock()
 		if !ok || job == nil {
+			installCodeMiss(r)
 			http.NotFound(w, r)
 			return
 		}
@@ -514,11 +597,12 @@ func (m *installManager) serveHTTP(w http.ResponseWriter, r *http.Request, apps 
 			http.NotFound(w, r)
 			return
 		}
-		job, err := m.start(app)
+		job, err := m.start(app, installOwner(r))
 		if err != nil {
 			http.Error(w, "Package unavailable", http.StatusServiceUnavailable)
 			return
 		}
+		job.markPaid()
 		writeInstallJSON(w, map[string]string{"job_id": job.ID, "code": job.Code, "status": "/api/install/" + job.ID + "/status"})
 		return
 	}
@@ -561,7 +645,7 @@ func (m *installManager) serveHTTP(w http.ResponseWriter, r *http.Request, apps 
 			return
 		}
 		job.mu.RLock()
-		ready := job.State == "ready"
+		ready := job.State == "ready" && job.paid
 		manifest := job.Manifest
 		job.mu.RUnlock()
 		if !ready {
@@ -585,7 +669,7 @@ func (m *installManager) serveHTTP(w http.ResponseWriter, r *http.Request, apps 
 			return
 		}
 		job.mu.Lock()
-		ready := job.State == "ready" && !job.retired
+		ready := job.State == "ready" && !job.retired && job.paid
 		workspace := job.Workspace
 		listed := false
 		for _, file := range job.Manifest.Files {
@@ -642,6 +726,10 @@ func (m *installManager) serveWiiPlan(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+	if installCodeBlocked(r) {
+		http.Error(w, "Too many attempts. Try again in a few minutes.", http.StatusTooManyRequests)
+		return
+	}
 	code := strings.TrimPrefix(r.URL.Path, "/api/install/wii/")
 	if len(code) != 8 {
 		http.NotFound(w, r)
@@ -658,6 +746,7 @@ func (m *installManager) serveWiiPlan(w http.ResponseWriter, r *http.Request) {
 	job := m.jobs[id]
 	m.mu.RUnlock()
 	if !ok || job == nil {
+		installCodeMiss(r)
 		http.NotFound(w, r)
 		return
 	}
@@ -667,8 +756,16 @@ func (m *installManager) serveWiiPlan(w http.ResponseWriter, r *http.Request) {
 func writeWiiInstallPlan(w http.ResponseWriter, job *installJob) {
 	job.mu.Lock()
 	var body bytes.Buffer
-	fmt.Fprintf(&body, "SHROOM1\nSTATE %s\nJOB %s\nSLUG %s\nCOUNT %d\n", job.State, job.ID, job.Slug, len(job.Manifest.Files))
-	if job.State == "ready" {
+	state := job.State
+	if state == "ready" && !job.paid {
+		state = "preparing" // not paid yet: the installer keeps waiting
+	}
+	files := len(job.Manifest.Files)
+	if state != "ready" {
+		files = 0
+	}
+	fmt.Fprintf(&body, "SHROOM1\nSTATE %s\nJOB %s\nSLUG %s\nCOUNT %d\n", state, job.ID, job.Slug, files)
+	if state == "ready" {
 		for _, file := range job.Manifest.Files {
 			fmt.Fprintf(&body, "%d\t%s\t%s\n", file.Size, file.SHA256, file.Path)
 		}

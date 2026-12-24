@@ -30,7 +30,6 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
-	"strings"
 	"time"
 )
 
@@ -79,7 +78,7 @@ func notifyETicketsSynced(e *Envelope) {
 	// TODO: Implement handling of synchronization timing
 }
 
-func listETickets(e *Envelope) {
+func (s *storefront) listETickets(e *Envelope) {
 	accountId, err := e.AccountId()
 	if err != nil {
 		e.Error(2, "missing account ID", err)
@@ -104,11 +103,12 @@ func listETickets(e *Envelope) {
 			return
 		}
 
-		// Report the version of the package actually installed. Synthesized
-		// channels carry a raised TMD version so consoles replace an older
-		// Open Shop Channel release. Titles without a stored package cannot be
-		// reissued, so they are left out rather than failing the whole list.
-		manifest, manifestErr := channelpkg.Load("./channels", strings.ToLower(titleId))
+		// Report the version of the package actually installed for this
+		// console's region/country. Synthesized channels carry a raised TMD
+		// version so consoles replace an older Open Shop Channel release.
+		// Titles without a stored package cannot be reissued, so they are
+		// left out rather than failing the whole list.
+		manifest, manifestErr := s.nativePackageForTitle(titleId, e.Region(), e.Country())
 		if manifestErr != nil {
 			continue
 		}
@@ -137,7 +137,7 @@ func getETickets(e *Envelope) {
 	e.AddKVNode("SyncTime", e.Timestamp())
 }
 
-func purchaseTitle(e *Envelope) {
+func (s *storefront) purchaseTitle(e *Envelope) {
 	accountId, err := e.AccountId()
 	if err != nil {
 		e.Error(2, "missing account ID", err)
@@ -272,20 +272,29 @@ func purchaseTitle(e *Envelope) {
 		// Validation is local on purpose: the storefront already decided that
 		// this title is for sale, and hash-derived title IDs never exist in the
 		// live Open Shop Channel API.
-		packageID := strings.ToLower(titleId)
-		manifest, packageErr := channelpkg.Load("./channels", packageID)
+		if !s.purchaseAllowed(e.client, titleId, e.Region(), e.Country()) {
+			log.Printf("ecs PurchaseTitle: %s refused, no purchase on this console's download page", titleId)
+			e.Error(2, "this title has not been bought on this console", nil)
+			return
+		}
+		manifest, packageErr := s.nativePackageForTitle(titleId, e.Region(), e.Country())
 		if packageErr != nil {
 			e.Error(2, "native channel package is not available", nil)
 			return
 		}
 
 		version = int(manifest.Version)
-		packageTicket, readErr := os.ReadFile(filepath.Join("./channels", packageID, "ticket.bin"))
+		packageDir, dirErr := channelpkg.PackageDir(s.channelsRoot, manifest)
+		if dirErr != nil {
+			e.Error(2, "channel ticket is unavailable", nil)
+			return
+		}
+		packageTicket, readErr := os.ReadFile(filepath.Join(packageDir, "ticket.bin"))
 		if readErr != nil {
 			e.Error(2, "channel ticket is unavailable", nil)
 			return
 		}
-		certificateChain, readErr = os.ReadFile(filepath.Join("./channels", packageID, "certs.bin"))
+		certificateChain, readErr = os.ReadFile(filepath.Join(packageDir, "certs.bin"))
 		if readErr != nil || len(certificateChain) == 0 {
 			e.Error(2, "channel certificates are unavailable", nil)
 			return

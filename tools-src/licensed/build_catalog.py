@@ -265,9 +265,8 @@ REGION_NAMES = {
 
 
 def describe(cat, system, game, region):
-    """Build an authentic, accurate description from the available metadata.
-    The licensed catalog carries no verbatim Nintendo copy, so descriptions
-    are written in the style of the real Wii Shop from the real title data."""
+    """Short and long description from the title data. The licensed catalog
+    has no Nintendo text to copy, so these follow the Wii Shop's style."""
     reg = REGION_NAMES.get(region)
     regnote = (" in the %s region" % reg) if reg else ""
     if cat == "Virtual Console":
@@ -413,6 +412,8 @@ def apply_channel_extras(apps):
             "platform": "Wii Channel",
             "genre": "Channel update",
             "players": "For 1-4 players",
+            "controllers": ["RvlCtrl"],
+            "controller_note": "You can use this software only with the Wii Remote.",
             "release_date": 1197331200,
             "size": 8197952,
             "shop": {"title_id": "0001000048415A41", "title_version": 3, "contents_size": 0},
@@ -421,9 +422,28 @@ def apply_channel_extras(apps):
             "description": channel_desc("Photo Channel 1.1",
                                         "The updated Photo Channel, with support for MP3 music in slideshows."),
             "variants": [
-                channel_variant("world", "OTHER", "0001000048415A41", world),
+                # the shop page is the dummy title HAZA (as on Nintendo's
+                # shop); the WAD itself is the system title HAYA
+                channel_variant("world", "OTHER", "0001000248415941", world),
                 channel_variant("korea", "KR", "000100024841594b", korea),
             ],
+        })
+
+    # Mii Channel has no newer release in the shop, so it is listed (Photo
+    # Channel v1.0 is not: 1.1 replaces it). Every region but Korea gets the
+    # World v6 build (regionApp), the same version the console already has.
+    mii = find("mii-channel", "000100024841434b")
+    if mii is not None:
+        note = "Create Mii characters, gather them in the Mii Plaza and share them with friends."
+        mii.update({
+            "platform": "Wii Channel",
+            "genre": "Channel update",
+            "controllers": ["RvlCtrl"],
+            "controller_note": "You can use this software only with the Wii Remote.",
+            "release_date": 1163894400,
+            "size": 8188736,
+            "description": {"short": note,
+                            "long": note + " This reinstalls the Mii Channel on your Wii Menu. Your Miis are kept."},
         })
 
     extras = [
@@ -530,8 +550,8 @@ def main():
             tver = int(ver)
         except (TypeError, ValueError):
             tver = 0
-        # description.short is an authentic blurb (it never equals the name, so
-        # Go's displayName() keeps the real clean title as the display name).
+        # description.short never equals the name, so Go's displayName() keeps
+        # the clean title as the display name.
         short, long = describe(cat, system, game, region)
         entry = {
             "slug": slug,

@@ -28,6 +28,7 @@ import (
 	"github.com/jackc/pgconn"
 	"github.com/jackc/pgx/v4"
 	"log"
+	"math"
 	"math/big"
 	"os"
 	"slices"
@@ -63,21 +64,82 @@ func registrationCountry(e *Envelope) string {
 }
 
 const (
+	// serial_number gets the fingerprint, serial_sealed the sealed serial
+	// (serial_privacy.go).
 	PrepareUserStatement = `INSERT INTO userbase
-		(device_id, device_token, device_token_hashed, account_id, region, serial_number) 
-	VALUES ($1, $2, $3, $4, $5, $6)`
+		(device_id, device_token, device_token_hashed, account_id, region, serial_number, serial_sealed)
+	VALUES ($1, $2, $3, $4, $5, $6, $7)`
+	// A Wii number can have several accounts, one per serial number (see
+	// initUserbaseKey), so this returns every row for it.
 	SyncUserStatement = `SELECT 
 		account_id, device_token, serial_number
 	FROM userbase WHERE 
 		region = $1 AND
 		device_id = $2`
+	// $2 is the plain serial (rows from before fingerprints), $4 its fingerprint.
 	CheckUserStatement = `SELECT
 		1
 	FROM userbase WHERE
 		device_id = $1 AND
-		serial_number = $2 AND
+		serial_number IN ($2, $4) AND
 		region = $3`
 )
+
+// initUserbaseKey makes an account belong to a Wii number *and* serial number.
+// One account per Wii number made a second console with the same number (a
+// Dolphin NAND built from a real Wii's keys, or every Dolphin install using
+// Dolphin's built-in keys) collide with the first. A different serial now gets
+// its own account; the same serial still gets the account it already owns.
+// The new index is created before the old one is dropped, so the table is
+// never without a uniqueness rule. Existing rows are not changed.
+func initUserbaseKey() error {
+	if err := initSerialColumns(); err != nil {
+		return err
+	}
+	_, err := pool.Exec(ctx, `
+	 CREATE UNIQUE INDEX IF NOT EXISTS userbase_device_serial_uindex ON userbase(device_id, serial_number);
+	 DROP INDEX IF EXISTS userbase_device_id_uindex;`)
+	return err
+}
+
+// registrationFor picks this console's row among a Wii number's accounts:
+// the one whose device token the request carries, or else the one with the
+// request's serial number. A Wii number alone never selects an account.
+func registrationFor(e *Envelope) (accountId int64, deviceToken, serialNumber string, err error) {
+	rows, err := pool.Query(ctx, SyncUserStatement, e.Region(), e.DeviceId())
+	if err != nil {
+		return 0, "", "", err
+	}
+	defer rows.Close()
+	reqToken, _ := e.getKey("DeviceToken")
+	reqSerial, _ := e.getKey("SerialNumber")
+	found := false
+	for rows.Next() {
+		var id int64
+		var token, serial string
+		if err = rows.Scan(&id, &token, &serial); err != nil {
+			return 0, "", "", err
+		}
+		if reqToken != "" {
+			if syncTokenMatches(reqToken, token) {
+				return id, token, serial, nil
+			}
+		} else if serialMatches(serial, reqSerial) {
+			return id, token, serial, nil
+		}
+		found = true
+	}
+	if err = rows.Err(); err != nil {
+		return 0, "", "", err
+	}
+	if !found {
+		return 0, "", "", pgx.ErrNoRows
+	}
+	if reqToken != "" {
+		return 0, "", "", errors.New("device token does not match")
+	}
+	return 0, "", "", errors.New("missing or mismatched serial number")
+}
 
 func checkRegistration(e *Envelope) {
 	serialNo, err := e.getKey("SerialNumber")
@@ -87,7 +149,7 @@ func checkRegistration(e *Envelope) {
 	}
 
 	// We'll utilize our sync user statement.
-	query := pool.QueryRow(ctx, CheckUserStatement, e.DeviceId(), serialNo, e.Region())
+	query := pool.QueryRow(ctx, CheckUserStatement, e.DeviceId(), serialNo, e.Region(), serialRef(serialNo))
 	err = query.Scan(nil)
 
 	// Formulate our response
@@ -107,8 +169,13 @@ func checkRegistration(e *Envelope) {
 			e.Error(5, "server-side error", err)
 		}
 	} else {
-		// No errors! We're safe.
-		e.AddKVNode("DeviceStatus", DeviceStatusRegistered)
+		// Already registered. The shop only asks when it has lost its account
+		// ID or device token (ec.cfg), and "registered" sends it on to
+		// GetRegistrationInfo, which carries no serial number to check (only a
+		// device certificate). "Unregistered" sends it through the terms page
+		// to Register instead, which checks the serial number and hands back
+		// the account the console already owns.
+		e.AddKVNode("DeviceStatus", DeviceStatusUnregistered)
 	}
 }
 
@@ -162,45 +229,42 @@ func serialWhitelisted(serialNumber string) error {
 	if err != nil {
 		return err
 	}
-	if !slices.Contains(sns, serialNumber) {
+	// serialNumber is what a console sent, or a stored fingerprint.
+	if !slices.ContainsFunc(sns, func(s string) bool { return s != "" && (s == serialNumber || serialRef(s) == serialNumber) }) {
 		return errors.New("console is not whitelisted")
 	}
 	return nil
 }
 
 func syncRegistration(e *Envelope) {
-	var accountId int64
-	var deviceToken string
-	var serialNumber string
-
-	user := pool.QueryRow(ctx, SyncUserStatement, e.Region(), e.DeviceId())
-	err := user.Scan(&accountId, &deviceToken, &serialNumber)
-	if err != nil {
+	// Token recovery is unauthenticated by necessity (a console that lost
+	// ec.cfg has no token yet). Require either the existing token or the
+	// console's serial number so a device ID alone cannot disclose a reusable
+	// ECS credential. A serial number is printed on the console, so recovery
+	// by serial also needs the device certificate check that Register does;
+	// the shop sends no certificate here and falls back to Register, which
+	// checks it. Dolphin's shared built-in identity never recovers by serial.
+	if tok, _ := e.getKey("DeviceToken"); tok == "" {
+		if sharedDeviceID(int64(e.DeviceId())) {
+			e.Error(7, "registration recovery is not available for this console", errors.New("shared Dolphin device ID"))
+			return
+		}
+		if !checkRegisterCert(e) {
+			return
+		}
+	}
+	accountId, deviceToken, serialNumber, err := registrationFor(e)
+	if err == pgx.ErrNoRows {
 		e.Error(7, "An error occurred querying the database.", err)
+		return
+	} else if err != nil {
+		e.Error(7, "invalid device token or serial number", err)
 		return
 	}
 
 	if err = serialWhitelisted(serialNumber); err != nil {
 		e.Error(7, "this console is not allowed to use the shop", err)
 		return
-	}
-
-	// Token recovery is unauthenticated by necessity (a console that lost
-	// ec.cfg has no token yet). Require either the existing token or the
-	// console's serial number so a device ID alone cannot disclose a reusable
-	// ECS credential.
-	reqToken, _ := e.getKey("DeviceToken")
-	if reqToken != "" {
-		if !syncTokenMatches(reqToken, deviceToken) {
-			e.Error(7, "invalid device token", errors.New("device token does not match"))
-			return
-		}
-	} else {
-		reqSerial, _ := e.getKey("SerialNumber")
-		if reqSerial == "" || reqSerial != serialNumber {
-			e.Error(7, "serial number required", errors.New("missing or mismatched serial number"))
-			return
-		}
 	}
 
 	e.AddKVNode("AccountId", strconv.FormatInt(accountId, 10))
@@ -222,6 +286,21 @@ func newAccountID() (int64, error) {
 		return 0, err
 	}
 	return n.Int64() + 100000000, nil
+}
+
+// ownLogin returns the raw 21-character device token a Register request
+// carries ("ST-" + token) if it and the account ID can be stored as they are.
+func ownLogin(token string, account int64) (string, bool) {
+	raw := strings.TrimPrefix(token, "ST-")
+	if len(raw) != 21 || len(token) != 24 || account <= 0 || account > math.MaxInt32 {
+		return "", false
+	}
+	for _, c := range []byte(raw) {
+		if c <= ' ' || c > '~' {
+			return "", false
+		}
+	}
+	return raw, true
 }
 
 func register(e *Envelope) {
@@ -252,6 +331,10 @@ func register(e *Envelope) {
 		return
 	}
 
+	if !checkRegisterCert(e) {
+		return
+	}
+
 	// Validate given friend code.
 	userId, err := strconv.ParseUint(deviceCode, 10, 64)
 	if err != nil {
@@ -268,36 +351,69 @@ func register(e *Envelope) {
 	// ...and then its md5, because the Wii sends this for most requests.
 	md5DeviceToken := fmt.Sprintf("%x", md5.Sum([]byte(deviceToken)))
 
+	// A console that registered with another shop server sends the login it
+	// has from there and keeps using it whatever we answer, so its new account
+	// here gets that same login. The insert below refuses one already in use.
+	reqToken, _ := e.getKey("DeviceToken")
+	reqAccount, _ := e.AccountId()
+	ownToken, adopt := ownLogin(reqToken, reqAccount)
+
+	// A console registered before fingerprints has its plain serial stored.
+	// Insert the same value, so the unique index finds that row (and the
+	// console gets the account it owns) exactly as before.
+	storedSerial := serialRef(serialNo)
+	var legacy int
+	if pool.QueryRow(ctx, `SELECT 1 FROM userbase WHERE device_id=$1 AND serial_number=$2`, e.DeviceId(), serialNo).Scan(&legacy) == nil {
+		storedSerial = serialNo
+	}
+
 	var accountId int64
 	var insertErr error
-	for attempt := 0; attempt < 4; attempt++ {
-		accountId, insertErr = newAccountID()
-		if insertErr != nil {
+	for attempt := 0; attempt < 5; attempt++ {
+		token, hashed := deviceToken, md5DeviceToken
+		if adopt && attempt == 0 {
+			accountId, token, hashed = reqAccount, ownToken, fmt.Sprintf("%x", md5.Sum([]byte(ownToken)))
+		} else if accountId, insertErr = newAccountID(); insertErr != nil {
 			log.Printf("error generating account ID: %v\n", insertErr)
 			e.Error(7, "server-side error", insertErr)
 			return
 		}
 
 		// Insert all of our obtained values to the database...
-		_, insertErr = pool.Exec(ctx, PrepareUserStatement, e.DeviceId(), deviceToken, md5DeviceToken, accountId, e.Region(), serialNo)
+		_, insertErr = pool.Exec(ctx, PrepareUserStatement, e.DeviceId(), token, hashed, accountId, e.Region(), storedSerial, sealSerial(serialNo))
 		if insertErr == nil {
+			deviceToken = token
+			if adopt && attempt == 0 {
+				log.Printf("ias Register: new account keeps the login the console already has")
+			}
 			break
 		}
 
 		var driverErr *pgconn.PgError
 		if errors.As(insertErr, &driverErr) && driverErr.Code == "23505" {
+			if adopt && attempt == 0 {
+				// Its old login may simply be taken here. The next attempt
+				// uses a new one and handles a console that has an account.
+				continue
+			}
 			// A console whose ec.cfg was lost asks to register again. Give it
-			// the account and token it already owns, but only to the console
-			// that owns the stored serial number. A device ID alone must not
-			// disclose a reusable ECS credential.
+			// the account and token it already owns: the one with this Wii
+			// number and serial number. (Another serial with the same Wii
+			// number gets its own account; a device ID alone must not
+			// disclose a reusable ECS credential.)
+			if sharedDeviceID(int64(e.DeviceId())) {
+				// Every Dolphin install with the built-in keys has this
+				// device ID and a valid certificate, so a serial number
+				// (Dolphin derives it from the time) must not hand back
+				// someone else's account.
+				e.Error(7, "this Dolphin console is already registered; set a different serial number", errors.New("shared Dolphin device ID"))
+				return
+			}
 			var existingAccount int64
-			var existingToken, existingSerial string
-			qerr := pool.QueryRow(ctx, `SELECT account_id, device_token, serial_number FROM userbase WHERE device_id=$1 AND region=$2`, e.DeviceId(), e.Region()).Scan(&existingAccount, &existingToken, &existingSerial)
+			var existingToken string
+			qerr := pool.QueryRow(ctx, `SELECT account_id, device_token FROM userbase WHERE device_id=$1 AND serial_number IN ($2, $4) AND region=$3`, e.DeviceId(), serialNo, e.Region(), serialRef(serialNo)).Scan(&existingAccount, &existingToken)
 			if qerr == nil {
-				if existingSerial != serialNo {
-					e.Error(7, "serial number does not match this console", errors.New("device ID is registered to a different serial number"))
-					return
-				}
+				noteRegistered(e.DeviceId())
 				e.AddKVNode("AccountId", strconv.FormatInt(existingAccount, 10))
 				e.AddKVNode("DeviceToken", existingToken)
 				e.AddKVNode("DeviceTokenExpired", "false")
@@ -306,7 +422,7 @@ func register(e *Envelope) {
 				e.AddKVNode("DeviceCode", deviceCode)
 				return
 			}
-			// No row for this device ID: the collision was on the account ID.
+			// No row for this console: the collision was on the account ID.
 			// Generate a new one and retry.
 			continue
 		}
@@ -318,6 +434,7 @@ func register(e *Envelope) {
 		return
 	}
 
+	noteRegistered(e.DeviceId())
 	fmt.Println("The request is valid! Responding...")
 	e.AddKVNode("AccountId", strconv.FormatInt(accountId, 10))
 	e.AddKVNode("DeviceToken", deviceToken)
@@ -330,6 +447,4 @@ func register(e *Envelope) {
 	e.AddKVNode("DeviceCode", deviceCode)
 }
 
-func unregister(e *Envelope) {
-	// how abnormal... ;3
-}
+// unregister (IAS Unregister) is in forget.go.

@@ -13,20 +13,21 @@ import (
 
 func TestRepairedFrontendRoutes(t *testing.T) {
 	s := testShop(t)
-	// Use the full handler chain (reference site + feature + classic + SOAP)
-	// so that /oss/serv/* routes are served by the reference site.
-	// The reference site requires ./reference-site to exist; skip if missing.
 	if _, err := os.Stat("./reference-site"); err != nil {
 		t.Skip("reference-site directory not found")
 	}
-	// Match the production chain: reference site -> feature routes -> classic
-	// shop pages. s.handler alone only covers the homebrew storefront.
-	h := referenceSiteHandler("./reference-site", s.featureHandler(s.classicSiteHandler(s.handler(http.NotFoundHandler()))))
+	// The captured shop pages live only on the server (/opt/shroombrew/site).
+	if _, err := os.Stat(filepath.Join(nathanSiteRoot, "oss", "serv", "W_03.html")); err != nil {
+		t.Skip("shop pages (site/oss/serv) not found")
+	}
+	// The production chain (main.go), in front of the homebrew storefront.
+	h := s.siteHandler(s.handler(http.NotFoundHandler()))
 	// Use Wii UA so "/" serves the shop front page, not the community redirect.
 	wiiUA := "Wii Shop Channel/21.0(N)"
 	for _, path := range []string{"/oss/serv/W_03.html", "/oss/serv/B_04.html", "/oss/serv/B_05.html"} {
 		w := httptest.NewRecorder()
-		req := httptest.NewRequest("GET", path, nil)
+		// the host the patched channel asks for its pages
+		req := httptest.NewRequest("GET", "https://oss-auth.wiirw.bot.nu"+path, nil)
 		req.Header.Set("User-Agent", wiiUA)
 		h.ServeHTTP(w, req)
 		body := w.Body.String()
@@ -84,9 +85,11 @@ func TestRepairedFrontendRoutes(t *testing.T) {
 			t.Fatalf("%s%s: missing %q", tc.host, tc.path, tc.text)
 		}
 	}
+	// The console asks the patched host for its pages.
+	const wiiHost = "https://oss-auth.wiirw.bot.nu"
 	// Manual launches from the channel go to the archived operations guide.
 	w = httptest.NewRecorder()
-	r := httptest.NewRequest("GET", "/startup?initpage=showManual&titleId=0001000158483245", nil)
+	r := httptest.NewRequest("GET", wiiHost+"/startup?initpage=showManual&titleId=0001000158483245", nil)
 	r.Header.Set("User-Agent", wiiUA)
 	h.ServeHTTP(w, r)
 	if w.Code != http.StatusFound || !strings.HasPrefix(w.Header().Get("Location"), "/manual?titleId=") {
@@ -95,7 +98,7 @@ func TestRepairedFrontendRoutes(t *testing.T) {
 	// The native registration chain must be complete for ECS to issue a token.
 	for _, path := range []string{"/oss/serv/CheckRegistered.html", "/oss/serv/L_03.html", "/oss/serv/Register.html", "/oss/serv/CheckBalance.html"} {
 		w = httptest.NewRecorder()
-		r := httptest.NewRequest("GET", path, nil)
+		r := httptest.NewRequest("GET", wiiHost+path, nil)
 		r.Header.Set("User-Agent", wiiUA)
 		h.ServeHTTP(w, r)
 		if w.Code != 200 {
@@ -103,15 +106,42 @@ func TestRepairedFrontendRoutes(t *testing.T) {
 		}
 	}
 	w = httptest.NewRecorder()
-	r = httptest.NewRequest("GET", "/oss/serv/CheckRegistered.html", nil)
+	r = httptest.NewRequest("GET", wiiHost+"/oss/serv/CheckRegistered.html", nil)
 	r.Header.Set("User-Agent", wiiUA)
 	h.ServeHTTP(w, r)
 	if !strings.Contains(w.Body.String(), "Connecting") {
 		t.Fatal("CheckRegistered page lost its connecting screen")
 	}
+	// The terms page shows the shop's own name, not WiiMart's.
+	w = httptest.NewRecorder()
+	r = httptest.NewRequest("GET", wiiHost+"/oss/serv/L_03.html", nil)
+	r.Header.Set("User-Agent", wiiUA)
+	h.ServeHTTP(w, r)
+	if strings.Contains(w.Body.String(), "WiiMart") || !strings.Contains(w.Body.String(), "Welcome to the Wii Shop Channel!") {
+		t.Fatal("L_03 still names WiiMart")
+	}
+	// oss.js reaches the console as ES3, or Opera 9.30 drops the whole file.
+	w = httptest.NewRecorder()
+	r = httptest.NewRequest("GET", wiiHost+"/oss/oss/common/js/oss.js", nil)
+	r.Header.Set("User-Agent", wiiUA)
+	h.ServeHTTP(w, r)
+	if w.Code != 200 || strings.Contains(w.Body.String(), ".goto(") || !strings.Contains(w.Body.String(), "function ecSupportsSession") {
+		t.Fatalf("oss.js for the console: status %d, still has .goto( or lost its functions", w.Code)
+	}
+	w = httptest.NewRecorder()
+	r = httptest.NewRequest("GET", wiiHost+"/oss/serv/CheckRegistered.html", nil)
+	r.Header.Set("User-Agent", wiiUA)
+	h.ServeHTTP(w, r)
+	// The JSP-filled shop check must match the running channel, or a console
+	// is told its shop is invalid instead of registering.
+	for _, want := range []string{"var titleId = getShopAppTitleId() || '';", "var isManualEnabled = 'true';"} {
+		if !strings.Contains(w.Body.String(), want) {
+			t.Fatalf("CheckRegistered is missing %q", want)
+		}
+	}
 	// The old /wad page is gone; the WAD is a direct download route.
 	w = httptest.NewRecorder()
-	h.ServeHTTP(w, httptest.NewRequest("GET", "/wad", nil))
+	h.ServeHTTP(w, httptest.NewRequest("GET", wiiHost+"/wad", nil))
 	if w.Code != 404 {
 		t.Fatalf("old wad page still served: %d", w.Code)
 	}
@@ -121,6 +151,7 @@ func TestRepairedFrontendRoutes(t *testing.T) {
 		t.Fatalf("legacy pairing route exposed: %d", w.Code)
 	}
 }
+
 
 func TestPreparedPackageIntegrity(t *testing.T) {
 	root := t.TempDir()

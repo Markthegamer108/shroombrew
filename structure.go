@@ -42,6 +42,12 @@ type Config struct {
 	Debug     bool `xml:"Debug"`
 	NoAuth    bool `xml:"NoAuth"`
 	Whitelist bool `xml:"Whitelist"`
+	// DeviceCertCheck: enforce, log (default) or off. See devicecert.go.
+	DeviceCertCheck string `xml:"DeviceCertCheck"`
+	// DeviceCertExempt: comma-separated "deviceID:publicKey" entries (a test
+	// identity with an edited device ID); the console must present that exact
+	// device key. Bare IDs are ignored. They still need a serial.
+	DeviceCertExempt string `xml:"DeviceCertExempt"`
 }
 
 // Envelope represents the root element of any response, soapenv:Envelope.
@@ -61,6 +67,9 @@ type Envelope struct {
 	region   string
 	country  string
 	language string
+
+	// client is the requester's address bucket (ipBucket), set by the router.
+	client string
 }
 
 // Body represents the nested soapenv:Body element as a child on the root element,

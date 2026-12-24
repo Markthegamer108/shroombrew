@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=608,initial-scale=1"><title>Wii Shop Channel</title>
 <link rel="stylesheet" href="/archive-shop/assets/css/oss.css"><link rel="stylesheet" href="/archive-shop/assets/css/error.css">
-<script src="/native-v2/sound.js"></script><script src="/archive-shop/assets/js/buttons.js"></script><script src="/archive-shop/assets/js/images.js"></script><style type="text/css">
+<script src="/native-v2/sound.js"></script><script>if(!window.shroomFX)document.write('<script src="'+(/Nintendo Wii/.test(navigator.userAgent)||/Wii Shop Channel\//.test(navigator.userAgent)?'/shroombrew-wiifx.js':'/shroombrew-fx.js')+'"><\/script>');</script><script src="/archive-shop/assets/js/buttons.js"></script><script src="/archive-shop/assets/js/images.js"></script><style type="text/css">
   /* B_09:  Confirm Software Purchase */
 
 
@@ -303,7 +303,7 @@
 <img border="0" height="55" id="TopGrayImageID" src="/archive-shop/assets/images/banner/top_gray.gif" style="display:none" width="52"/>
 <img border="0" height="55" id="MainSpacer" name="MainSpacer" src="/archive-shop/assets/images/spacer.gif" style="position:absolute; top:0px; left:0px; display:none" width="52"/>
 </div>
-<div class="dot" id="line01">･･･････････････････････････････････････････････････････････&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;･･･</div>
+<div class="dot" id="line01">･･･････････････････････････････････････････････････････････&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;･･</div>
 <div class="dot" id="line02">･･･････････････････････････････････････････････････････････････････････････</div>
 <div class="dot" id="upperLineLong" style="display:none">･･･････････････････････････････････････････････････････････････････････････</div>
 <div id="balanceInfo">
@@ -496,4 +496,4 @@
 </div>
 </div>
 
-<form id="archiveForm" action="{{.Action}}" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"></form><script>var archiveShop={{.}};</script><script src="/archive-shop/mario.js"></script><script src="/archive-shop/checkout.js?v=2"></script></body></html>
+<form id="archiveForm" action="{{.Action}}" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"></form><script>var archiveShop={{.}};</script><script src="/archive-shop/mario.js"></script><script src="/archive-shop/checkout.js?v=3"></script></body></html>

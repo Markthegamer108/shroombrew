@@ -6,7 +6,7 @@
 // version 9 at most. ActionScript 3 hangs the console, so every upload is
 // checked before a WAD is built.
 //
-// Neither the base WAD nor the Wii common key is distributed with Shroombrew.
+// The base WAD is not distributed with Shroombrew.
 // The operator supplies the base once; this package only replaces the SWF,
 // assets, config and banner inside it.
 package flashpkg

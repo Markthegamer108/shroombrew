@@ -162,58 +162,69 @@ var shroomRemixDays = {
 function shroomDayOfYear() {
   return Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(now.getFullYear(), 0, 1)) / 86400000) + 1;
 }
+// The music plays through <video> elements, not new Audio(): Chrome lets a
+// page start a muted video before any click, but never muted audio, and that
+// is what lets the song start the moment the page opens (see shroomStartMusic).
+function shroomTrack(src) {
+  var v = document.createElement("video");
+  v.setAttribute("playsinline", "");
+  v.playsInline = true;
+  v.preload = "auto";
+  v.src = src;
+  return v;
+}
 var shroomRemixToday = shroomDayOfYear() == 88 ? "remix03" : shroomRemixDays[now.getMonth() + "-" + now.getDate()];
 if (now.getMonth() == 3 && now.getDate() == 1) {
   document.title = "Wiizer Shop Channel";
-  var theme1 = new Audio('snd/theme1deranged.mp3');
+  var theme1 = shroomTrack('snd/theme1wiizer.mp3');
   theme1.loop = true;
   var theme2 = theme1;
 } else if (now.getMonth() == 11) {
   // December: the Wii Shop Christmas mashup plays all month. One looping
   // track instead of the usual intro/loop pair, so the whole song plays.
-  var theme1 = new Audio('snd/theme1christmas.mp3');
+  var theme1 = shroomTrack('snd/theme1christmas.mp3');
   theme1.loop = true;
   var theme2 = theme1;
 } else if (now.getMonth() == 5 && now.getDate() == 26) {
   // June 26: "Attentiion" (Wii Shop x Charlie Puth) upload anniversary.
-  var theme1 = new Audio('snd/theme1attention.mp3');
+  var theme1 = shroomTrack('snd/theme1attention.mp3');
   theme1.loop = true;
   var theme2 = theme1;
 } else if (now.getMonth() == 0 && now.getDate() == 14) {
   // Jan 14: "The Mii Channel theme but it's reversed" upload anniversary.
-  var theme1 = new Audio('snd/theme1reversed.mp3');
+  var theme1 = shroomTrack('snd/theme1reversed.mp3');
   theme1.loop = true;
   var theme2 = theme1;
 } else if (now.getMonth() == 0 && now.getDate() == 30) {
   // Jan 30: Wii Shop Channel closure anniversary.
-  var theme1 = new Audio('snd/' + shroomJan30() + '.mp3');
+  var theme1 = shroomTrack('snd/' + shroomJan30() + '.mp3');
   theme1.loop = true;
   var theme2 = theme1;
 } else if (now.getMonth() == 1 && now.getDate() == 9) {
   // Feb 9: "Wii Shop Channel but it's ss" upload anniversary.
-  var theme1 = new Audio('snd/theme1ss.mp3');
+  var theme1 = shroomTrack('snd/theme1ss.mp3');
   theme1.loop = true;
   var theme2 = theme1;
 } else if (now.getMonth() == 4 && now.getDate() == 5) {
-  // May 5: "wii theme but it was made by a 6 year old" — Children's Day.
-  var theme1 = new Audio('snd/theme1sixyearold.mp3');
+  // May 5, Children's Day: "wii theme but it was made by a 6 year old".
+  var theme1 = shroomTrack('snd/theme1sixyearold.mp3');
   theme1.loop = true;
   var theme2 = theme1;
 } else if (now.getMonth() == 9 && now.getDate() == 31) {
-  // Oct 31: "Mii Channel Music but it insidiously gets discordant" — Halloween.
-  var theme1 = new Audio('snd/theme1discordant.mp3');
+  // Oct 31, Halloween: "Mii Channel Music but it insidiously gets discordant".
+  var theme1 = shroomTrack('snd/theme1discordant.mp3');
   theme1.loop = true;
   var theme2 = theme1;
 } else if (shroomRemixToday) {
   // One remix for the day, looped, chosen because of what it is and when it
   // came out (see shroomRemixDays above).
-  var theme1 = new Audio('snd/' + shroomRemixToday + '.mp3');
+  var theme1 = shroomTrack('snd/' + shroomRemixToday + '.mp3');
   theme1.loop = true;
   var theme2 = theme1;
 } else if (now.getMonth() == 10 && now.getDate() == 19) {
   // Nov 19: the Wii and its Shop Channel launched in 2006. Every remix in
   // order, all day.
-  var theme1 = new Audio('snd/remix01.mp3');
+  var theme1 = shroomTrack('snd/remix01.mp3');
   var theme2 = theme1;
   theme1.shroomAlbum = 1;
   theme1.addEventListener("ended", function() {
@@ -225,16 +236,16 @@ if (now.getMonth() == 3 && now.getDate() == 1) {
   });
 } else if(Math.random() < 0.01) {
   if (now.getDay() == 3) {
-    var theme1 = new Audio('snd/theme1.mp3');
-    var theme2 = new Audio('snd/theme2nirvanna.mp3');
+    var theme1 = shroomTrack('snd/theme1.mp3');
+    var theme2 = shroomTrack('snd/theme2nirvanna.mp3');
   } else {
-    var theme1 = new Audio('snd/theme1bossa.mp3');
-    var theme2 = new Audio('snd/theme2bossa.mp3');
+    var theme1 = shroomTrack('snd/theme1bossa.mp3');
+    var theme2 = shroomTrack('snd/theme2bossa.mp3');
   }
   console.log("Watch carefully, special event!");
 } else {
-  var theme1 = new Audio('snd/theme1.mp3');
-  var theme2 = new Audio('snd/theme2.mp3');
+  var theme1 = shroomTrack('snd/theme1.mp3');
+  var theme2 = shroomTrack('snd/theme2.mp3');
 }
 
 var kbd_open = new Audio("snd/kbd_open.wav");
@@ -250,11 +261,33 @@ var kbd_ok = new Audio("snd/kbd_ok.wav");
 var soundlist = [document.getElementById("cSE_Forcus"), document.getElementById("cSE_Decide"), document.getElementById("cSE_Cancel"), document.getElementById("cSE_Finish"), loadsnd, kbd_open, kbd_hover, kbd_key, kbd_space, kbd_backspace, kbd_denied, kbd_okhover, kbd_ok];
 var introplayed = false;
 var loading = true;
-// The BGM starts on its own when the browser allows sound without a click.
-// When it doesn't, the first click, tap or key press starts it - including
-// ones inside the shop pages, which live in iframes and don't bubble up here.
+// The BGM starts the moment the page opens when the browser allows sound.
+// When it doesn't, the song still starts, muted, and the first click, tap or
+// key press unmutes it (also ones inside the shop pages, which live in iframes
+// and don't bubble up here), so it sounds as if it had been playing all along.
+var shroomMuted = false;
+function shroomStartMusic() {
+  var t = introplayed ? theme2 : theme1;
+  var p = t.play();
+  if (p !== undefined && p.catch) {
+    p.catch(function() {
+      shroomMuted = true;
+      theme1.muted = true;
+      theme2.muted = true;
+      var q = t.play();
+      if (q !== undefined && q.catch) { q.catch(function(){}); }
+    });
+  }
+}
 function shroomResumeAudio() {
-  if (loading && !introplayed) { return; }
+  // A touch that only starts a scroll isn't a click yet, and unmuting then
+  // would make Chrome pause the song.
+  if (navigator.userActivation && !navigator.userActivation.isActive) { return; }
+  if (shroomMuted) {
+    shroomMuted = false;
+    theme1.muted = false;
+    theme2.muted = false;
+  }
   var t = introplayed ? theme2 : theme1;
   if (!t.paused) { return; }
   try {
@@ -265,11 +298,12 @@ function shroomResumeAudio() {
 function shroomListen(doc) {
   if (!doc || doc.__shroomListen) { return; }
   doc.__shroomListen = true;
-  ['pointerdown', 'mousedown', 'touchstart', 'keydown'].forEach(function(type) {
+  ['pointerdown', 'mousedown', 'touchend', 'keydown', 'click'].forEach(function(type) {
     doc.addEventListener(type, shroomResumeAudio, true);
   });
 }
 shroomListen(document);
+shroomStartMusic();
 var ring1 = document.getElementById("load1");
 var ring2 = document.getElementById("load2");
 var hist = [];
@@ -345,11 +379,6 @@ var content_finished_loading = function(iframe) {
       iframe.contentWindow.document.getElementById("wiiMessage").innerHTML = "Connecting. Please wait.";
       loading = true;
       setTimeout(function(){ var l=document.getElementById("link"); if(l) l.click(); }, 1500);
-      introplayed = false;
-      theme1.pause();
-      theme1.currentTime = 0;
-      theme2.pause();
-      theme2.currentTime = 0;
     }
   } else {
     if (iframe.contentWindow.location.href.includes("wiishopchannel.net/oss/serv/W_01")) {

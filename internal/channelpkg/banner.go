@@ -33,10 +33,10 @@ import (
 	"github.com/wii-tools/arclib"
 	"github.com/wii-tools/libtpl"
 	"github.com/wii-tools/lzx/lz77"
+	xdraw "golang.org/x/image/draw"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/math/fixed"
-	xdraw "golang.org/x/image/draw"
 )
 
 //go:embed bannerdata/banner.u8
@@ -52,13 +52,13 @@ var metaTemplate []byte
 var kanitLight []byte
 
 const (
-	imetSize     = 0x600
-	imetPrefix   = 0x40 // zeroes in front of the IMET structure
-	imetMagicAt  = 0x40 // IMET magic within the structure
-	imetTitlesAt = 0x5c
-	imetMD5At    = 0x5f0
+	imetSize      = 0x600
+	imetPrefix    = 0x40 // zeroes in front of the IMET structure
+	imetMagicAt   = 0x40 // IMET magic within the structure
+	imetTitlesAt  = 0x5c
+	imetMD5At     = 0x5f0
 	imetLanguages = 10
-	imetTitleLen = 42
+	imetTitleLen  = 42
 )
 
 // BannerInfo is everything the channel banner and icon show.

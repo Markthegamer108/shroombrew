@@ -253,8 +253,7 @@ func iconNameKey(name string) string {
 	return strings.TrimSpace(welcomeNonAlnum.ReplaceAllString(n, " "))
 }
 
-// ---------------------------------------------------------------------------
-// Generated placeholder tiles
+// ---- generated placeholder tiles ----
 
 var (
 	placeholderFaceOnce sync.Once
@@ -298,11 +297,11 @@ func drawPlaceholder(app catalogApp) []byte {
 	} {
 		draw.Draw(img, r, &image.Uniform{frame}, image.Point{}, draw.Over)
 	}
-	// Use Flash logo for Flash category games
+	// Flash games get the Flash logo instead of a letter.
 	if strings.ToLower(app.Category) == "flash" {
 		loadFlashLogo()
 		if flashLogo != nil {
-			// Scale logo to fit in the center (max 80% of tile size)
+			// centred, at most 80% of the tile
 			maxW := w * 8 / 10
 			maxH := h * 8 / 10
 			logoW := flashLogo.Bounds().Dx()
@@ -351,7 +350,7 @@ func drawPlaceholder(app catalogApp) []byte {
 
 func loadFlashLogo() {
 	flashLogoOnce.Do(func() {
-		// Try multiple locations: local dev (icons/flash.png), server (/opt/shroombrew/icons/flash.png)
+		// icons/ in local development, /opt/shroombrew/icons/ on the server
 		paths := []string{"icons/flash.png", "/opt/shroombrew/icons/flash.png"}
 		for _, p := range paths {
 			f, err := os.Open(p)

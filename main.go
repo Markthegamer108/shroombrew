@@ -30,6 +30,7 @@ import (
 	"math/rand"
 	"net/http"
 	"os"
+	"runtime/debug"
 	"time"
 )
 
@@ -59,6 +60,13 @@ func main() {
 	checkError(err)
 	rand.Seed(seed.Int64())
 
+	// `shroombrew catalog-check FILE` loads a catalogue the way the shop does
+	// and fails if it would not work; the daily homebrew update runs it before
+	// a new catalogue goes live. It needs no config or database.
+	if len(os.Args) >= 3 && os.Args[1] == "catalog-check" {
+		os.Exit(catalogCheck(os.Args[2:]))
+	}
+
 	adminMode := len(os.Args) > 1 && os.Args[1] == "admin"
 	if adminMode && (len(os.Args) == 2 || os.Args[2] == "help" || os.Args[2] == "-h") {
 		os.Exit(adminMain(nil))
@@ -83,6 +91,8 @@ func main() {
 	}
 
 	whitelistEnabled = readConfig.Whitelist
+	setDeviceCertMode(readConfig.DeviceCertCheck)
+	setDeviceCertExempt(readConfig.DeviceCertExempt)
 
 	// Start SQL.
 	dbString := fmt.Sprintf("postgres://%s:%s@%s/%s", readConfig.SQLUser, readConfig.SQLPass, readConfig.SQLAddress, readConfig.SQLDB)
@@ -108,23 +118,37 @@ func main() {
 		checkError(initShopWallets())
 		checkError(initShopPurchases())
 		checkError(initSecrets())
+		checkError(initOwnerKey())
+		checkError(initUserbaseKey())
 		checkError(initCommunity())
 		code := adminMain(os.Args[2:])
 		pool.Close()
 		os.Exit(code)
 	}
 
+	// The service may use 512 MB. Preparing a big package leaves a lot of
+	// garbage behind; collect it before the limit is reached, not after.
+	if os.Getenv("GOMEMLIMIT") == "" {
+		debug.SetMemoryLimit(384 << 20)
+	}
+
 	// Start the HTTP server.
 	fmt.Printf("Starting HTTP connection (%s)...\nNot using the usual port for HTTP?\nBe sure to use a proxy, otherwise the Wii can't connect!\n", readConfig.Address)
+
+	store, err := newStorefront("./catalog.json")
+	checkError(err)
+	store.loadHealth()
+	store.reportCatalog()
+	go store.watchReleases(context.Background(), 5*time.Minute)
 
 	r := NewRoute()
 	ecs := r.HandleGroup("ecs")
 	{
 		ecs.Authenticated("CheckDeviceStatus", checkDeviceStatus)
 		ecs.Authenticated("NotifyETicketsSynced", notifyETicketsSynced)
-		ecs.Authenticated("ListETickets", listETickets)
+		ecs.Authenticated("ListETickets", store.listETickets)
 		ecs.Authenticated("GetETickets", getETickets)
-		ecs.Authenticated("PurchaseTitle", purchaseTitle)
+		ecs.Authenticated("PurchaseTitle", store.purchaseTitle)
 		ecs.Unauthenticated("GetECConfig", getECConfig)
 		ecs.Authenticated("ListPurchaseHistory", listPurchaseHistory)
 	}
@@ -146,24 +170,34 @@ func main() {
 	{
 		cas.Authenticated("ListItems", listItems)
 	}
-	store, err := newStorefront("./catalog.json")
-	checkError(err)
+	checkError(initUserbaseKey())
 	checkError(initShopWallets())
+	startWalletPruner()
 	checkError(initShopPurchases())
 	checkError(initDownloadLog())
 	checkError(initPlayRewards())
 	checkError(initSecrets())
+	checkError(initOwnerKey())
 	checkError(initCommunity())
 	go cardJanitor()
+	go store.giftJanitor()
 	address := readConfig.Address
 	if override := os.Getenv("SHROOMBREW_ADDR"); override != "" {
 		address = override
 	}
 	// Browsers receive the permissioned reference snapshot. Native Wii clients
 	// use the existing compatibility frontend and Shroombrew services.
-	contentHandler := shopErrorPages(nativeContentHandler("./channels", store.nativeECHandler(store.nativeV2Handler(referenceSiteHandler("./reference-site", store.featureHandler(store.classicSiteHandler(r.Handle())))))))
+	contentHandler := publicSiteFresh(previewPages(store.siteHandler(r.Handle())))
 	server := &http.Server{Addr: address, Handler: contentHandler, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 10 * time.Minute, IdleTimeout: 60 * time.Second}
+	warmBGM() // the console's special-day songs (bgm.go)
 	log.Fatal(server.ListenAndServe())
 
 	// From here on out, all special cool things should go into their respective handler function.
+}
+
+// siteHandler is everything the server answers, in front of the SOAP services
+// (api): the console's pages and channels, then the Wii frontend, the
+// reference snapshot, the shop's own routes and the classic shop pages.
+func (s *storefront) siteHandler(api http.Handler) http.Handler {
+	return shopErrorPages(nativeContentHandler("./channels", s.nativeECHandler(s.nativeV2Handler(referenceSiteHandler("./reference-site", s.featureHandler(s.classicSiteHandler(api)))))))
 }

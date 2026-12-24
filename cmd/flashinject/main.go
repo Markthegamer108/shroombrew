@@ -34,7 +34,7 @@ func main() {
 	displayVersion := flag.String("display-version", "1.0", "version shown on the banner")
 	iconPath := flag.String("icon", "", "optional 128x48 PNG icon")
 	titleVersion := flag.Uint("title-version", 0, "TMD title version (0 = template + 1)")
-	regionName := flag.String("region", "free", "free, J, E, P, A, K or T")
+	regionName := flag.String("region", "base", "base (keep the base WAD's), J, E, P, A, K or T")
 	zoom := flag.String("zoom", "auto", "auto, default, fill, or half-extents H,V")
 	mouse := flag.Bool("mouse", true, "use the Wii pointer as a mouse")
 	qwerty := flag.Bool("qwerty", false, "enable the on-screen keyboard")
@@ -137,7 +137,8 @@ func fail(format string, args ...interface{}) {
 
 func regionCode(name string) (uint16, error) {
 	switch strings.ToLower(strings.TrimSpace(name)) {
-	case "", "free", "region-free", "world":
+	case "", "base", "free", "region-free", "world":
+		// keep the base's: its runtime only has config folders for it
 		return 0xffff, nil
 	case "j", "jp", "japan":
 		return 0, nil
@@ -152,7 +153,7 @@ func regionCode(name string) (uint16, error) {
 	case "t", "tw", "taiwan":
 		return 7, nil
 	}
-	return 0, fmt.Errorf("unknown region %q; use free, J, E, P, A, K or T", name)
+	return 0, fmt.Errorf("unknown region %q; use base, J, E, P, A, K or T", name)
 }
 
 func readAssets(dir string) ([]flashpkg.Asset, error) {

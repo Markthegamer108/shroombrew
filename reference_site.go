@@ -44,6 +44,14 @@ func referenceSiteHandler(root string, next http.Handler) http.Handler {
 			}
 		}
 
+		// The public preview shows the consoles' shop: Nintendo's archived files
+		// with Shroombrew's additions, not the reference's altered copies.
+		// shop/preview.js stands in for the console they talk to.
+		if publicPreview(r) && strings.HasPrefix(requestPath, "/oss/") {
+			next.ServeHTTP(w, r)
+			return
+		}
+
 		filePath := filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(requestPath, "/")))
 		info, err := os.Stat(filePath)
 		if err == nil && info.IsDir() {
@@ -94,10 +102,15 @@ func referenceSiteHandler(root string, next http.Handler) http.Handler {
 			}
 			text = strings.ReplaceAll(text, "wiishopchannel.net/oss/serv/", r.Host+"/oss/serv/")
 			text = strings.ReplaceAll(text, `page.includes("wiishopchannel.net")`, `page.includes("`+r.Host+`")`)
+			fx := `<script src="/shroombrew-fx.js"></script>`
+			if publicPreview(r) {
+				shell, _ := shopFiles.ReadFile("shop/preview-shell.js")
+				fx = "<script>" + string(shell) + `</script><script src="` + fxURL + `"></script>`
+			}
 			// Seasonal tracks are scheduled by the shell's main.js. Snow and the
 			// reversed-text day come from the shared effects script.
 			if requestPath == "/" && ext == ".html" {
-				text = strings.Replace(text, "</body>", `<script src="/shroombrew-fx.js"></script></body>`, 1)
+				text = strings.Replace(text, "</body>", fx+"</body>", 1)
 			}
 			w.Header().Set("Content-Type", mime.TypeByExtension(ext))
 			// Keep deployments fresh, including the shell's runtime state.

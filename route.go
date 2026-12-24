@@ -1,12 +1,17 @@
 package main
 
 import (
+	"errors"
+	"fmt"
+
+	"github.com/antchfx/xmlquery"
 	"github.com/jackc/pgx/v4"
 	"github.com/logrusorgru/aurora/v3"
 	"io/ioutil"
 	"log"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // Route defines a header to be checked for actions, and an array of actions to handle.
@@ -123,8 +128,21 @@ func (route *Route) Handle() http.Handler {
 		// Insert the current action being performed.
 		e, err := NewEnvelope(service, actionName, body)
 		if err != nil {
-			printError(w, "Error interpreting request body: "+err.Error())
+			printError(w, "Error interpreting request body.")
 			return
+		}
+		e.client = ipBucket(clientIP(r))
+		if service == "ias" {
+			log.Printf("ias %s fields: %s", actionName, requestFieldShape(e))
+			// Registration answers carry account credentials; a console
+			// needs a handful per launch, so cap guessing per address.
+			if !apiLimiter.allow("ias:"+ipBucket(clientIP(r)), 40, 10*time.Minute) {
+				e.Error(7, "too many registration requests; try again later", errors.New("rate limited"))
+				w.Header().Set("Content-Type", "text/xml; charset=utf-8")
+				_, contents := e.becomeXML()
+				w.Write([]byte(contents))
+				return
+			}
 		}
 
 		// Check for authentication.
@@ -135,7 +153,12 @@ func (route *Route) Handle() http.Handler {
 				// Report the problem inside a normal SOAP reply. A bare HTTP
 				// 401 makes the console show an HTTP-status code (204701)
 				// instead of the shop's own error screen.
-				e.Error(901, "authentication failed", authErr)
+				code := 901
+				if service == "ecs" && actionName == "CheckDeviceStatus" {
+					code = authErrorCode(authErr, justRegistered(e.DeviceId()))
+					log.Printf("%s login: %s", actionName, authMismatch(e))
+				}
+				e.Error(code, "authentication failed", authErr)
 			} else {
 				action.Callback(e)
 			}
@@ -158,6 +181,60 @@ const (
 	RouteVerifyHashedStatement   = `SELECT 1 FROM userbase WHERE device_token_hashed=$1 AND account_id=$2 AND device_id=$3`
 	RouteVerifyUnhashedStatement = `SELECT 1 FROM userbase WHERE device_token=$1 AND account_id=$2 AND device_id=$3`
 )
+
+// authErrorCode picks the ErrorCode for a refused CheckDeviceStatus, the
+// shop's first login. A console whose account this server doesn't know (it
+// registered with another shop server) gets 903: the shop's pages answer that
+// by registering the console again (needCheckRegistration in
+// CheckBalance.html), while 901 is a dead end (205901). 901 stays for a
+// console that has just registered and still can't log in, so it never goes
+// round in circles, and for database errors, so an outage never makes
+// consoles register again.
+func authErrorCode(err error, justRegistered bool) int {
+	if !justRegistered && (err == nil || errors.Is(err, pgx.ErrNoRows)) {
+		return 903
+	}
+	return 901
+}
+
+const reregisterWindow = 5 * time.Minute
+
+func registeredKey(deviceID int) string { return fmt.Sprintf("registered:%d", deviceID) }
+
+// noteRegistered remembers that Register just answered this console.
+func noteRegistered(deviceID int) { apiLimiter.allow(registeredKey(deviceID), 5, reregisterWindow) }
+
+func justRegistered(deviceID int) bool {
+	return apiLimiter.blocked(registeredKey(deviceID), 1, reregisterWindow)
+}
+
+// authMismatch says which part of a refused login doesn't match, for the log;
+// never the values themselves.
+func authMismatch(e *Envelope) string {
+	token, _ := e.getKey("DeviceToken")
+	account, _ := e.AccountId()
+	kind := "other"
+	if len(token) >= 3 && (token[:3] == "WT-" || token[:3] == "ST-") {
+		kind = token[:2]
+	}
+	rows, err := pool.Query(ctx, `SELECT device_token, account_id FROM userbase WHERE device_id=$1`, e.DeviceId())
+	if err != nil {
+		return "database error"
+	}
+	defer rows.Close()
+	known, tokenOK, accountOK := 0, false, false
+	for rows.Next() {
+		var stored string
+		var acct int64
+		if rows.Scan(&stored, &acct) != nil {
+			return "database error"
+		}
+		known++
+		tokenOK = tokenOK || syncTokenMatches(token, stored)
+		accountOK = accountOK || acct == account
+	}
+	return fmt.Sprintf("console has %d account(s) here; token %s (%d characters) matches %v, account matches %v", known, kind, len(token), tokenOK, accountOK)
+}
 
 // checkAuthentication validates various factors from a given request requiring authentication.
 func checkAuthentication(e *Envelope) (bool, error) {
@@ -232,4 +309,21 @@ func determineTokenFormat(token string) (string, TokenType) {
 func printError(w http.ResponseWriter, reason string) {
 	http.Error(w, reason, http.StatusInternalServerError)
 	debugPrint("Failed to handle request: ", aurora.Red(reason))
+}
+
+// requestFieldShape lists a request's field names with the length of each
+// value, never the values: IAS requests carry the serial number and tokens.
+// It shows which fields a console really sends (such as a device certificate).
+func requestFieldShape(e *Envelope) string {
+	var b strings.Builder
+	if e.doc == nil {
+		return ""
+	}
+	for n := e.doc.FirstChild; n != nil; n = n.NextSibling {
+		if n.Type != xmlquery.ElementNode {
+			continue
+		}
+		fmt.Fprintf(&b, "%s(%d) ", n.Data, len(strings.TrimSpace(n.InnerText())))
+	}
+	return strings.TrimSpace(b.String())
 }

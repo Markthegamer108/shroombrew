@@ -38,12 +38,16 @@ func TestShopShellUsesTheRealSkeleton(t *testing.T) {
 
 func TestNoticeHasOnlyContinueAndNoTopHelp(t *testing.T) {
 	out := shopShellOpts("Notice", `<div class="panel"><p>x</p></div><div class="foot">`+shopLink("/notice?hide=1", "Continue")+`</div>`, false)
-	for _, want := range []string{`setUnderButtonR(true,"Continue"`, `sh.endWaiting()`, `id="upperLineLong"`} {
+	for _, want := range []string{
+		`setUnderButtonR(true,"Continue"`, `sh.endWaiting()`,
+		`<div class="dot" id="line01">` + shellDots + `</div>`,
+		`<div class="dot" id="line02">` + shellDots + `</div>`,
+	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %s", want)
 		}
 	}
-	for _, gone := range []string{`<div id="help"`, `<div id="top"`, `<div id="tophelpshadow">`} {
+	for _, gone := range []string{`<div id="help"`, `<div id="top"`, `<div id="tophelpshadow">`, `id="upperLineLong"`} {
 		if strings.Contains(out, gone) {
 			t.Errorf("notice still contains %s", gone)
 		}
@@ -78,11 +82,57 @@ func TestDottedRulesUseTheShopGlyph(t *testing.T) {
 	if strings.Contains(welcome, "dotted") || strings.Contains(welcome, "upperLineLong") {
 		t.Error("welcome page must not add rules the original W_01 does not have")
 	}
-	if !strings.Contains(shellConst, `<div class="dot" id="line01">`+shellDots) || strings.Trim(shellDots, "･") != "" || len([]rune(shellDots)) < 75 {
-		t.Error("shell rules must be at least 75 middle dots, as on the original pages")
+	if !strings.Contains(shellConst, `<div class="dot" id="line01">`+shellDotsGap+`</div>`) ||
+		!strings.Contains(shellConst, `<div class="dot" id="line02">`+shellDots+`</div>`) ||
+		!strings.Contains(shellConst, `<div class="dot" id="upperLineLong" style="display:none">`+shellDots+`</div>`) ||
+		strings.Trim(shellDots, "･") != "" || len([]rune(shellDots)) != 75 {
+		t.Error("shell rules must use the authentic 75-dot rows, gap line01 and hidden upperLineLong")
 	}
 	if css, err := os.ReadFile("../community/style.css"); err == nil && regexp.MustCompile(`(?i)(border|outline)[a-z-]*\s*:[^;}]*\bdotted\b`).Match(css) {
 		t.Error("website rules must use the spaced dot pattern, not a CSS dotted border")
+	}
+}
+
+// W_01 lives under /oss/serv/, so its relative games.js would be the whole
+// catalog; parsing that on a console ends in 209592 (out of memory).
+func TestWelcomePageLoadsOnlyItsOwnTitles(t *testing.T) {
+	out := classicWelcomePage(`<head><script type="text/javascript" src="home.js"></script>` +
+		`<script type="text/javascript" src="games.js"></script></head><body></body>`)
+	if !strings.Contains(out, `src="/games.js"`) || strings.Contains(out, `src="games.js"`) {
+		t.Fatalf("W_01 must load the featured /games.js, not the full catalog: %s", out)
+	}
+	if !strings.Contains(out, `src="home.js"`) || !strings.Contains(out, `src="/shroombrew-welcome.js"`) {
+		t.Fatalf("W_01 lost home.js or the welcome renderer: %s", out)
+	}
+}
+
+// W_01's own list preloaded the box art of all 85 titles, which ran the
+// browser out of memory right after registration (209592).
+func TestWelcomePageDropsBoxArtPreloads(t *testing.T) {
+	out := classicWelcomePage("\tMM_preloadImages('/oss/oss/common/images//banner/under_banner_a.gif');\r\n" +
+		"      title.titleImage = '/oss/ccs/' + games[0].id + '/FFFD0001';\r\n" +
+		"      MM_preloadImages('/oss/ccs/' + games[0].id + '/FFFD0001');\r\n" +
+		"      MM_preloadImages('/oss/ccs/0001000146414745/FFFD0004');\n" +
+		"      title.isNew = 'false';\n<body></body>")
+	if strings.Contains(out, "MM_preloadImages('/oss/ccs/") {
+		t.Fatalf("W_01 still preloads box art: %s", out)
+	}
+	if !strings.Contains(out, "under_banner_a.gif") || !strings.Contains(out, "title.titleImage = '/oss/ccs/' + games[0].id") ||
+		!strings.Contains(out, "FFFD0001';\r\n      title.isNew") {
+		t.Fatalf("W_01 lost more than the box-art preloads: %q", out)
+	}
+}
+
+// W_01 has no dotted rules, so the channel's default wallpaper left two rows of
+// dots alone in the widescreen margins. Wallpaper 2 is the same gradient without
+// them; every other page must put the default (0) back.
+func TestCompatScriptPicksTheWelcomeWallpaper(t *testing.T) {
+	src, err := shopFiles.ReadFile("shop/compat.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(src), `setWallpaper(location.pathname.indexOf('/W_01') !== -1 ? 2 : 0)`) {
+		t.Error("compat.js must give W_01 the dotless wallpaper (2) and restore the default (0) elsewhere")
 	}
 }
 
@@ -107,7 +157,7 @@ func TestSettingsUsesBannersAndDestinationChoice(t *testing.T) {
 	w := httptest.NewRecorder()
 	s.featureInfo(w, httptest.NewRequest("GET", "/settings", nil))
 	body := w.Body.String()
-	for _, want := range []string{`class="menu m-connect"`, `href="/friends"`, `class="menu m-keys"`, `href="/language"`} {
+	for _, want := range []string{`class="menu m-connect"`, `href="/friends"`, `class="menu m-keys"`, `href="/language"`, `class="menu m-record"`, `href="/oss/serv/S_08.html"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("settings missing %s", want)
 		}
@@ -116,9 +166,11 @@ func TestSettingsUsesBannersAndDestinationChoice(t *testing.T) {
 		t.Error("the language dropdown was replaced by the tile page")
 	}
 	w = httptest.NewRecorder()
-	writeDestinationChoice(w, httptest.NewRequest("GET", "/native-ec/title/0001000154455354", nil), catalogApp{Name: "Demo"}, "0001000154455354")
+	writeDestinationChoice(w, httptest.NewRequest("GET", "/native-ec/title/0001000154455354", nil), catalogApp{Name: "Demo", Licensed: true}, "0001000154455354")
 	body = w.Body.String()
-	for _, want := range []string{"sdToNAND_a.png", "sdToSD_a.png", "?destination=nand", "?destination=sd", "Demo"} {
+	// B_09's Download Location step shows only its prompt and the two
+	// pictures, not the title's name.
+	for _, want := range []string{"sdToNAND_a.png", "sdToSD_a.png", "?destination=nand", "?destination=sd"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("destination choice missing %s", want)
 		}

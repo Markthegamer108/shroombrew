@@ -13,18 +13,18 @@ import (
 
 // Channel is the input to BuildChannel.
 type Channel struct {
-	Slug        string    // sd:/apps/<slug>/ and the catalog's app slug
-	Name        string    // shown in the channel title and banner
-	Author      string
-	Version     string    // display version, e.g. "1.2.0"
-	Description string
-	Category    string
-	ReleaseDate time.Time
-	IconPNG     []byte
-	Payload     []byte // the app's ZIP as downloaded from the catalog
-	TitleID     uint64 // 00010001xxxxxxxx
+	Slug         string // sd:/apps/<slug>/ and the catalog's app slug
+	Name         string // shown in the channel title and banner
+	Author       string
+	Version      string // display version, e.g. "1.2.0"
+	Description  string
+	Category     string
+	ReleaseDate  time.Time
+	IconPNG      []byte
+	Payload      []byte // the app's ZIP as downloaded from the catalog
+	TitleID      uint64 // 00010001xxxxxxxx
 	TitleVersion uint16
-	IOS         uint32
+	IOS          uint32
 }
 
 // BuildChannel returns a complete, fakesigned WAD.

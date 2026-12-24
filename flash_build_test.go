@@ -213,3 +213,70 @@ func TestBuildFlashChannel(t *testing.T) {
 		}
 	}
 }
+
+// A movie kept on the server (flash/), with no operator-supplied base: the
+// catalogue's Back to Nature WAD is fetched once and kept as the base.
+func TestFlashChannelFromServerMovieAndCatalogueBase(t *testing.T) {
+	swf := makeSWF(8, 320, 240)
+	template := templateWAD(u8Archive(map[string][]byte{
+		"content/menu.swf":             swf,
+		"config/config.common.pcf":     []byte("static_heap_size 8192\r\n"),
+		"config/EU/EN/config.enEU.pcf": []byte("ortho_rect -304 +228 +304 -228\r\ncontent_url file:///content/menu.swf\r\n"),
+	}))
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "flash"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "flash", "square.swf"), swf, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	const baseURL = "https://repo.mariocube.com/WADs/_WiiWare/B/Back%20to%20Nature%20%28Europe%29%20%28WiiWare%29.wad"
+	catalog := `[{"slug":"back-to-nature","name":"Back to Nature","category":"WiiWare","licensed":true,"url":{"zip":"` + baseURL + `"},"shop":{"title_id":"00010001574e4150","title_version":7}}]`
+	flash := `[{"slug":"square","name":"Square","author":"Shroombrew","url":{"zip":"flash/square.swf"},"shop":{"title_id":"0001000153515541","title_version":1}}]`
+	if err := os.WriteFile(filepath.Join(dir, "catalog.json"), []byte(catalog), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "flash.json"), []byte(flash), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s, err := newStorefront(filepath.Join(dir, "catalog.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.channelsRoot = filepath.Join(dir, "channels")
+	s.iconsRoot = filepath.Join(dir, "icons")
+	s.flashTemplatePath = filepath.Join(dir, "flash-template.wad")
+	t.Setenv("SHROOMBREW_DIRECT_SD", "1")
+	t.Setenv("SHROOMBREW_NATIVE_EC", "1")
+	fetches := 0
+	s.installs.client = &http.Client{Transport: installRoundTrip(func(r *http.Request) (*http.Response, error) {
+		if r.URL.String() != baseURL {
+			t.Errorf("unexpected fetch: %s", r.URL)
+		}
+		fetches++
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(template)), ContentLength: int64(len(template)), Header: make(http.Header)}, nil
+	})}
+	app := s.bySlug["square"]
+	if !canSynthesize(app) {
+		t.Fatal("a Flash title with a movie in flash/ should be packageable")
+	}
+	if err := s.ensureChannel(context.Background(), app); err != nil {
+		t.Fatalf("ensureChannel: %v", err)
+	}
+	if !s.hasNativeSDPackage(app) {
+		t.Fatal("the built Flash channel was not recognized")
+	}
+	if kept, err := os.ReadFile(s.flashTemplatePath); err != nil || !bytes.Equal(kept, template) {
+		t.Fatalf("the fetched base was not kept: %v", err)
+	}
+	// a second title reuses the kept base
+	if _, err := s.flashTemplate(context.Background()); err != nil || fetches != 1 {
+		t.Fatalf("base fetched %d times (%v)", fetches, err)
+	}
+	// only plain names inside flash/
+	for _, bad := range []string{"flash/../catalog.json", "flash/sub/x.swf", "/etc/passwd", "flash/.swf"} {
+		if flashLocalSWF.MatchString(bad) {
+			t.Errorf("%s accepted as a server movie", bad)
+		}
+	}
+}

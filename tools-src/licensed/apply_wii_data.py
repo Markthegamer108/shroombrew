@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enrich the licensed catalog with REAL Wii Shop Channel data.
+"""Fill in the licensed catalog from the Wii Shop Channel's own data.
 
 Sources:
 - WiiMart revival repo: www/oss/oss/common/js/games.json  -> real metadata
@@ -22,7 +22,7 @@ import time
 import calendar
 import collections
 
-# Canonical platform labels shown in the Wii Shop for each real console value.
+# The platform label the Wii Shop shows for each console value.
 PLATFORM_MAP = {
     "wiiware": "WiiWare",
     "wii channels": "Wii Channel",
@@ -55,7 +55,7 @@ PLATFORM_MAP = {
     "arcade": "Virtual Console Arcade",
 }
 
-# Region of a title id in our catalog, derived from the slug region suffix.
+# Region of a catalog title, taken from the slug's region suffix.
 def slug_region(slug):
     low = slug.lower()
     for r in ("-japan", "-korea", "-france", "-germany", "-italy", "-spain", "-canada", "-usa", "-europe"):
@@ -64,10 +64,9 @@ def slug_region(slug):
     return "europe"
 
 def clean_name(nm):
-    # The real Wii Shop catalog stores names with HTML <sup> markers
-    # (e.g. "Mario Bros.<sup>TM</sup>"). Our shop UI escapes HTML, so turn
-    # the trademark/registered/copyright superscripts into their symbols and
-    # strip any other tags so the name reads cleanly as plain text.
+    # The Wii Shop catalog stores names with HTML <sup> markers
+    # ("Mario Bros.<sup>TM</sup>"). The shop UI escapes HTML, so turn the
+    # TM/R/C superscripts into their symbols and strip any other tags.
     nm = re.sub(r"<sup>\s*(TM|™)\s*</sup>", "\u2122", nm, flags=re.I)
     nm = re.sub(r"<sup>\s*(R|®)\s*</sup>", "\u00ae", nm, flags=re.I)
     nm = re.sub(r"<sup>\s*(C|©)\s*</sup>", "\u00a9", nm, flags=re.I)

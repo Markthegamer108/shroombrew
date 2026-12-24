@@ -29,7 +29,7 @@ func row(key string, v ...string) {
 }
 
 // wiiLanguageFromSystem maps the language string the console reports
-// (ECDeviceInfo.language) to one of our codes. Unknown values give "".
+// (ECDeviceInfo.language) to one of the wiiLangs codes. Unknown values give "".
 func wiiLanguageFromSystem(s string) string {
 	s = strings.ToLower(strings.TrimSpace(s))
 	s = strings.ReplaceAll(s, "_", "-")

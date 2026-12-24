@@ -17,20 +17,40 @@ import (
 const nativeV2Agent = "Wii Shop Channel/21.0(S)"
 
 func (s *storefront) nativeV2Games(page, region string) []byte {
-	titles := s.classicTitles()
-	if page == "W_01" && len(titles) > 21 {
-		titles = titles[:21]
+	token := nativeV2RegionToken(region)
+	if token == "" {
+		token = "US"
+	}
+	group := normalizeRegionGroup(token)
+	if group == "" {
+		group = regionGroupForCountry(token)
+	}
+	if group == "" {
+		group = "US"
+	}
+	var titles []classicTitle
+	if page == "W_01" {
+		// W_01 builds its tiles by matching homedata (from home.js) against
+		// gameslist, so the welcome page's list must contain exactly those
+		// featured titles in the same list order, not the first rows of the
+		// full catalog.
+		titles = s.featuredTitles(group)
+	} else {
+		titles = s.classicTitles()
 	}
 	for i := 1; i < len(titles); i++ {
 		g := &titles[i]
-		g.Region = region
+		g.Region = token
 		g.Thumbnail = "FFFD0001"
+		// Licensed titles keep the real Wii Shop platform (NES, Super NES,
+		// Virtual Console, ...). Only homebrew sections use the copied
+		// frontend's coarse category names.
 		switch strings.ToLower(g.Genre) {
 		case "games":
 			g.Console = "WiiWare"
 		case "emulators":
 			g.Console = "Homebrew"
-		default:
+		case "utilities", "demos", "media":
 			g.Console = "Wii Channels"
 		}
 		if i <= 20 {
@@ -45,11 +65,109 @@ func (s *storefront) nativeV2Games(page, region string) []byte {
 	return append([]byte("var gameslist="), append(b, ';')...)
 }
 
+// nativeV2RegionToken normalizes a native frontend region selection. Settings
+// stores the console's country (CA, DE, JP, ...) in nativev2_region and the
+// page scripts compare game.region to that same value; older requests may
+// carry a coarse group code (US/EU/JP/KR) instead.
+func nativeV2RegionToken(region string) string {
+	v := strings.ToUpper(strings.TrimSpace(region))
+	if v == "" {
+		return ""
+	}
+	if rg := normalizeRegionGroup(v); rg != "" {
+		return rg
+	}
+	if regionGroupForCountry(v) != "" {
+		return v
+	}
+	return ""
+}
+
+// nativeV2ClientRegion is the value the native pages keep in parent.region.
+// It mirrors bridge.js: an explicit Settings choice (nativev2_region) wins,
+// then the console's registered country, then its region group, then US.
+func nativeV2ClientRegion(r *http.Request) string {
+	if c, err := r.Cookie("nativev2_region"); err == nil {
+		if v, err := url.QueryUnescape(c.Value); err == nil {
+			if token := nativeV2RegionToken(v); token != "" {
+				return token
+			}
+		}
+	}
+	if token := nativeV2RegionToken(countryFor(r)); token != "" {
+		return token
+	}
+	if c, err := r.Cookie("shroombrew_region"); err == nil {
+		if rg := normalizeRegionGroup(c.Value); rg != "" {
+			return rg
+		}
+	}
+	return "US"
+}
+
+// nativeV2Region picks the coarse region group for the native frontend's
+// catalogue lists and recipes.
+func nativeV2Region(r *http.Request) string {
+	token := nativeV2ClientRegion(r)
+	if rg := normalizeRegionGroup(token); rg != "" {
+		return rg
+	}
+	if rg := regionGroupForCountry(token); rg != "" {
+		return rg
+	}
+	return "US"
+}
+
+// nativeV2FXLoader loads the special-day effects and BGM pump before the
+// page's bridge.js/oss.js. The S-marker shop user agent may not include
+// "Nintendo Wii", so match the Shop Channel marker as well.
+const nativeV2FXLoader = `<script>if(!window.shroomFX)document.write('<script src="'+(/Nintendo Wii/.test(navigator.userAgent)||/Wii Shop Channel\//.test(navigator.userAgent)?'/shroombrew-wiifx.js':'/shroombrew-fx.js')+'"><\/script>');</script>`
+
+func nativeV2InjectFX(text string) string {
+	if strings.Contains(text, "shroombrew-wiifx.js") || strings.Contains(text, "shroombrew-fx.js") {
+		return text
+	}
+	i := strings.Index(strings.ToLower(text), "<head>")
+	if i < 0 {
+		return text
+	}
+	const tag = "<head>"
+	return text[:i+len(tag)] + nativeV2FXLoader + text[i+len(tag):]
+}
+
+// nativeV2MoreDetailsPage replaces B_06's captured Urbanix paragraph and
+// screenshots with the selected title's. It leaves the page's own initPage
+// and the nativeV2Install bridge untouched.
+func nativeV2MoreDetailsPage(text string, app catalogApp, lang string) string {
+	titleID := classicTitleIDForApp(app)
+	desc := moreDetailsDescription(titleID, app, lang)
+	if start := strings.Index(text, `<div id="text" class="buttonTextBlackM">`); start >= 0 {
+		if end := strings.Index(text[start:], `<div id="image02">`); end > 0 {
+			text = text[:start] + `<div id="text" class="buttonTextBlackM">` + desc + "</div>\n  " + text[start+end:]
+		}
+	}
+	shots := moreDetailsScreenshotURLs(titleID, lang)
+	if len(shots) > 0 {
+		text = strings.Replace(text, `src="/oss/ccs/0001000158494745/FFFD0005"`, `src="`+shots[0]+`"`, 1)
+	} else {
+		text = strings.Replace(text, `src="/oss/ccs/0001000158494745/FFFD0005"`, `src="/oss/oss/common/images/spacer.gif"`, 1)
+		text = strings.Replace(text, `<div id="image02">`, `<div id="image02" style="display:none">`, 1)
+	}
+	if len(shots) > 1 {
+		text = strings.Replace(text, `src="/oss/ccs/0001000158494745/FFFD0006"`, `src="`+shots[1]+`"`, 1)
+	} else {
+		text = strings.Replace(text, `src="/oss/ccs/0001000158494745/FFFD0006"`, `src="/oss/oss/common/images/spacer.gif"`, 1)
+		text = strings.Replace(text, `<div id="image01">`, `<div id="image01" style="display:none">`, 1)
+	}
+	return text
+}
+
 // Only the new WAD's explicit user-agent marker selects this frontend.
 // Unmodified and earlier clients continue to use their existing route.
 func (s *storefront) nativeV2Handler(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("SOAPAction") != "" || (!strings.Contains(r.UserAgent(), nativeV2Agent) && !strings.HasPrefix(r.URL.Path, "/native-v2/")) {
+		cleanPath := path.Clean("/" + r.URL.Path)
+		if r.Header.Get("SOAPAction") != "" || (!strings.Contains(r.UserAgent(), nativeV2Agent) && !strings.HasPrefix(cleanPath, "/native-v2/")) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -57,7 +175,7 @@ func (s *storefront) nativeV2Handler(next http.Handler) http.Handler {
 		w.Header().Set("Cache-Control", "no-store, max-age=0")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Add("Vary", "User-Agent")
-		switch r.URL.Path {
+		switch cleanPath {
 		case "/native-v2/state.js":
 			id, err := walletID(w, r)
 			if err != nil {
@@ -92,18 +210,12 @@ func (s *storefront) nativeV2Handler(next http.Handler) http.Handler {
 			fmt.Fprint(w, balance)
 			return
 		case "/native-v2/games.js", "/oss/serv/games.js":
-			region := "US"
-			if c, e := r.Cookie("nativev2_region"); e == nil {
-				if v, e := url.QueryUnescape(c.Value); e == nil && (v == "US" || v == "EU" || v == "JP" || v == "KR") {
-					region = v
-				}
-			}
 			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
-			w.Write(s.nativeV2Games(r.URL.Query().Get("page"), region))
+			w.Write(s.nativeV2Games(r.URL.Query().Get("page"), nativeV2ClientRegion(r)))
 			return
 		case "/native-v2/home.js", "/oss/serv/home.js":
 			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
-			w.Write(s.classicHomeJS(r))
+			w.Write(s.classicHomeJSForRegion(r, nativeV2Region(r)))
 			return
 		case "/native-v2/sound.js", "/oss/oss/common/js/sound.js":
 			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
@@ -114,7 +226,7 @@ func (s *storefront) nativeV2Handler(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		name := path.Clean("/" + r.URL.Path)
+		name := cleanPath
 		switch name {
 		case "/font2.ttf":
 			name = "/oss/serv/font2.ttf"
@@ -169,6 +281,16 @@ func (s *storefront) nativeV2Handler(next http.Handler) http.Handler {
 				text = strings.ReplaceAll(text, origin, "")
 			}
 			text = shopServiceHosts(text, shopBaseDomain(r.Host))
+			if name == "/oss/serv/B_06.html" {
+				if id := strings.ToUpper(r.URL.Query().Get("titleId")); id != "" {
+					if app, ok := s.appByTitleID(id); ok {
+						text = nativeV2MoreDetailsPage(text, app, langFor(r))
+					}
+				}
+			}
+			if ext == ".html" {
+				text = nativeV2InjectFX(text)
+			}
 			w.Header().Set("Content-Type", mime.TypeByExtension(ext))
 			http.ServeContent(w, r, filepath.Base(local), info.ModTime(), bytes.NewReader([]byte(text)))
 			return

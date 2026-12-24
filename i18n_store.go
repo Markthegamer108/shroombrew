@@ -108,7 +108,7 @@ func langFor(r *http.Request) string {
 }
 
 // wiiLangCode maps the console's system-menu language (as reported by the shop
-// client's device info) to one of our language files.
+// client's device info) to one of the lang/<code>.json files.
 func wiiLangCode(language, country string) string {
 	l := strings.ToLower(strings.TrimSpace(language))
 	l = strings.ReplaceAll(l, "_", "-")

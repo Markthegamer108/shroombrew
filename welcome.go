@@ -39,7 +39,7 @@ func availableIn(app catalogApp, region string) bool {
 		return true
 	}
 	for _, v := range app.Variants {
-		if v.RegionGroup == region {
+		if v.RegionGroup == region || v.RegionGroup == "OTHER" {
 			return true
 		}
 	}
@@ -135,13 +135,17 @@ func welcomeNew(lists []welcomeList, apps []catalogApp) map[string]bool {
 	return isNew
 }
 
-// classicHomeJS is W_01's home.js: the news lines, the four list headings
-// after the first, then each list's title IDs. homeNew names the titles that
-// wear the NEW badge.
+// classicHomeJS is W_01's home.js: the Important Info lines (see news.go),
+// the four list headings after the first, then each list's title IDs.
+// homeNew names the titles that wear the NEW badge.
 func (s *storefront) classicHomeJS(r *http.Request) []byte {
-	lists := s.welcomeLists(regionFor(r))
+	return s.classicHomeJSForRegion(r, regionFor(r))
+}
+
+func (s *storefront) classicHomeJSForRegion(r *http.Request, region string) []byte {
+	lists := s.welcomeLists(region)
 	data := [][]string{
-		{"Welcome to Shroombrew!", "Browse homebrew for your Wii.", "Homebrew for everyone.", "Download apps as Wii Menu channels."},
+		importantInfoLines(langFor(r), welcomeInfoTitles()),
 		{},
 	}
 	for _, list := range lists[1:] {
@@ -171,10 +175,10 @@ func (s *storefront) classicHomeJS(r *http.Request) []byte {
 	return []byte("// Generated from Shroombrew's catalog.\nvar homedata = " + string(b) + ";\nvar homeNew = " + string(n) + ";")
 }
 
-// classicFeaturedGamesJS is the welcome page's small gameslist: just the
-// titles its lists show, so Wii Opera need not parse the whole catalog.
-func (s *storefront) classicFeaturedGamesJS(r *http.Request) []byte {
-	lists := s.welcomeLists(regionFor(r))
+// featuredTitles is the welcome page's small gameslist: just the titles its
+// lists show, in list order, so Wii Opera need not parse the whole catalog.
+func (s *storefront) featuredTitles(region string) []classicTitle {
+	lists := s.welcomeLists(region)
 	isNew := welcomeNew(lists, s.apps)
 	titles := []classicTitle{{}} // the shop's lists begin at index one
 	seen := map[string]bool{}
@@ -189,6 +193,16 @@ func (s *storefront) classicFeaturedGamesJS(r *http.Request) []byte {
 			titles = append(titles, t)
 		}
 	}
+	return titles
+}
+
+// classicFeaturedGamesJS is the welcome page's small gameslist.
+func (s *storefront) classicFeaturedGamesJS(r *http.Request) []byte {
+	return s.classicFeaturedGamesJSForRegion(regionFor(r))
+}
+
+func (s *storefront) classicFeaturedGamesJSForRegion(region string) []byte {
+	titles := s.featuredTitles(region)
 	b, _ := json.Marshal(titles)
 	return append([]byte("// Generated featured Shroombrew titles.\nvar gameslist = "), append(b, ';')...)
 }

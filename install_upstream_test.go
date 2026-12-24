@@ -22,7 +22,7 @@ func TestRealUpstreamPackagePreparation(t *testing.T) {
 	}
 	s.installs.root = t.TempDir()
 	started := time.Now()
-	job, err := s.installs.start(app)
+	job, err := s.installs.start(app, "")
 	if err != nil {
 		t.Fatal(err)
 	}

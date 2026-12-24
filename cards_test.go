@@ -400,16 +400,16 @@ func TestDeviceRegistrationIntegration(t *testing.T) {
 	info := deviceInfo{ID: id, Serial: "LU" + id, Language: "ko", Country: "KR"}
 	key := info.key()
 
-	w1, lang, err := registerDeviceWallet(bg, key, "", info)
+	w1, lang, err := registerDeviceWallet(bg, key, "", info, 0)
 	if err != nil || !validWalletID(w1) || lang != "ko" {
 		t.Fatalf("register: %q %q %v", w1, lang, err)
 	}
-	w2, _, err := registerDeviceWallet(bg, key, "", info)
+	w2, _, err := registerDeviceWallet(bg, key, "", info, 0)
 	if err != nil || w2 != w1 {
 		t.Fatalf("same console must get the same wallet: %q vs %q (%v)", w2, w1, err)
 	}
 	// a different browser cookie cannot take over a registered console's wallet
-	w3, _, _ := registerDeviceWallet(bg, key, randomWalletForTest(t), info)
+	w3, _, _ := registerDeviceWallet(bg, key, randomWalletForTest(t), info, 0)
 	if w3 != w1 {
 		t.Fatal("console wallet must not change")
 	}
@@ -419,7 +419,7 @@ func TestDeviceRegistrationIntegration(t *testing.T) {
 	pre := randomWalletForTest(t)
 	walletBalance(pre)
 	db.Exec(bg, `UPDATE shroombrew_wallets SET points=700 WHERE id=$1`, pre)
-	w4, lang4, err := registerDeviceWallet(bg, info2.key(), pre, info2)
+	w4, lang4, err := registerDeviceWallet(bg, info2.key(), pre, info2, 0)
 	if err != nil || w4 != pre || lang4 != "ja" {
 		t.Fatalf("migrate: %q %q %v", w4, lang4, err)
 	}
@@ -429,7 +429,7 @@ func TestDeviceRegistrationIntegration(t *testing.T) {
 	// a wallet already tied to a console cannot be claimed by a second console
 	id3, _ := randomHex(6)
 	info3 := deviceInfo{ID: id3, Serial: "S" + id3, Language: "en"}
-	w5, _, _ := registerDeviceWallet(bg, info3.key(), pre, info3)
+	w5, _, _ := registerDeviceWallet(bg, info3.key(), pre, info3, 0)
 	if w5 == pre {
 		t.Fatal("a claimed wallet must not be shared by a second console")
 	}
@@ -437,7 +437,7 @@ func TestDeviceRegistrationIntegration(t *testing.T) {
 	if err = setPref(bg, w1, "lang", "de"); err != nil {
 		t.Fatal(err)
 	}
-	if _, lang, _ = registerDeviceWallet(bg, key, "", info); lang != "de" {
+	if _, lang, _ = registerDeviceWallet(bg, key, "", info, 0); lang != "de" {
 		t.Fatalf("saved language ignored: %q", lang)
 	}
 	var raw int

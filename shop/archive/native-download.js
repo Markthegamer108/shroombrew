@@ -1,29 +1,92 @@
 /* Native EC controller, based on the documented OSC/WiiMart flow.
  * No browser wallet, pairing code, ZIP job or simulated completion is used.
- * The native Shop engine owns Mario during ec.purchaseTitle(..., true).
+ * The screen follows the original B_10 (captured 2014 markup and WiiMart's
+ * B_10.jsp): the download starts as soon as the page opens, the Shop itself
+ * draws Mario during ec.purchaseTitle(..., true), and the page only switches
+ * to "You downloaded / Download successful!" once that scene has finished.
  */
 function ShroombrewNativeDownload(d) {
- var shop=null,ec=null,sd=null,started=false,journal=false,copying=false,phase='',lastBytes=0,lastTotal=0,animation=null;
+ var shop=null,ec=null,sd=null,started=false,journal=false,waiting=false,phase='';
+ // The Shop fades its Mario scene out by itself about 1.5 s after EC reports
+ // completion (measured in Dolphin). The original page navigates away at that
+ // moment (ReportDownload.jsp), so nothing is drawn under the running scene.
+ var SCENE_END_MS=2000;
  function node(id){return document.getElementById(id);}
-  function L(s){return (d.D&&d.D[s])||s;}
+ function L(s){return (d.D&&d.D[s])||s;}
+ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
  function text(id,value){var n=node(id);if(n){var a=n.getElementsByTagName('*');if(a.length)n=a[a.length-1];while(n.firstChild)n.removeChild(n.firstChild);n.appendChild(document.createTextNode(String(value)));}}
- function hide(id){var n=node(id);if(n)n.style.display='none';}
- function button(side,label,fn){var n=node('underButton'+side);if(!n)return;n.style.display='';setButtonText('underword'+side,label);var a=node('underlink'+side);a.href='#';a.onclick=function(){fn();return false;};}
- function line(message){text('nativeStatus',message);}
- function progress(done,total){lastBytes=done;lastTotal=total;var fill=node('nativeFill');if(total>0){fill.style.width=Math.min(100,Math.floor(100*done/total))+'%';text('nativeBytes',done+' / '+total+' bytes');if(animation)animation.setProgress(done/total);}else text('nativeBytes',L('Waiting for native EC progress...'));}
- function stopAnimation(){if(animation){try{animation.stop();}catch(e){}animation=null;}}
- function fail(message){
-  copying=false;stopAnimation();line(message);hide('underButtonR');
-  if(journal&&sd){try{sd.setCancelJournal();journal=false;}catch(e){text('nativeBytes','SD journal cleanup failed. '+String(e));}}
-  button('L',L('Back'),function(){location.href=d.Back;});
+ function show(id,on){var n=node(id);if(n)n.style.display=on?'':'none';}
+ function html(id,value){var n=node(id);if(n)n.innerHTML=value;}
+ // wiiStartWaiting/wiiStopWaiting: the Shop's own "please wait" indicator.
+ function wait(on){if(!shop||on===waiting)return;try{if(on)shop.beginWaiting();else shop.endWaiting();}catch(e){}waiting=on;}
+ // The centred OK of the original (bannershadow/bannerL/spacerL/wordL).
+ function centre(label,fn){
+  text('OKBtnWord',label);var a=node('OKBtnAnchor');
+  if(a){a.href='#';a.onclick=function(){try{if(typeof snd!=='undefined'&&snd)snd.playSE(3);}catch(e){}fn();return false;};}
+  show('bannershadow',true);show('spacerL',true);show('bannerL',true);show('wordL',true);
  }
- hide('details');hide('text05-01');hide('point');hide('Wiipoint');
- // Keep the progress text below the animation band (the shop's own scene
- // occupies roughly y=170..302), where the original page puts progressBar.
- var status=document.createElement('div');status.id='nativeStatus';status.style.cssText='position:absolute;left:54px;top:306px;width:500px;text-align:center;font-size:20px';document.body.appendChild(status);
- var meter=document.createElement('div');meter.id='nativeMeter';meter.style.cssText='position:absolute;left:64px;top:332px;width:480px;height:14px;border:1px solid #34beed';meter.innerHTML='<div id="nativeFill" style="height:14px;width:0;background:#34beed"></div>';document.body.appendChild(meter);
- var bytes=document.createElement('div');bytes.id='nativeBytes';bytes.style.cssText='position:absolute;left:54px;top:352px;width:500px;text-align:center;font-size:16px';document.body.appendChild(bytes);
- button('L',L('Back'),function(){if(!started)location.href=d.Back;});
+ function under(side,label,fn){
+  var n=node('underButton'+side);if(!n)return;n.style.display='';
+  if(typeof setButtonText==='function')setButtonText('underword'+side,label);else text('underword'+side,label);
+  var a=node('underlink'+side);if(a){a.href='#';a.onclick=function(){fn();return false;};}
+ }
+ function status(top,inner){var n=node('text03-01');if(!n)return;n.style.display='';n.style.top=top+'px';n.innerHTML=inner;}
+ // Open space after the download, in the original's 128 KB Wii blocks.
+ function freeBlocks(){
+  try{
+   if(d.Destination==='sd'||d.Destination==='apps'){var k=Number(sd&&sd.getFreeKBytes());return k>=0?Math.floor(k/128):null;}
+   var r=ec.getDeviceInfo(),b=Math.floor(((r.totalBlocks-r.usedBlocks)*r.blockSize)/1024/128);
+   return b>=0?b:null;
+  }catch(e){return null;}
+ }
+ function needBlocks(){return Math.ceil((Number(d.FSBlocks)||0)/8);}
+ // error.js getOssErrorCode: 2xxxxx codes as the Shop shows them.
+ function ossCode(p){
+  var s=Number(p.status),c=Number(p.errCode);
+  if(s===-4015&&c>0)return Math.min(205000+c,206999);
+  if((s===-4019||s===-4001||s===-4043)&&c<0)return Math.min(200000-c,204999);
+  return Math.min(200000-s,204999);
+ }
+ // handleError(): "Transaction failure.", the red error code, and Retry.
+ function fail(code,message,p){
+  wait(false);
+  if(journal&&sd){try{sd.setCancelJournal();journal=false;}catch(e){}}
+  text('rcvHead',L('Transaction failure.'));show('details',false);
+  status(162,'<div align="center"><span class="contentsRedM">'+(code?esc(L('Error Code:'))+' <span id="errorCode">'+code+'</span><br>':'')+esc(message||L('Please wait a moment and try again.'))+'</span></div>');
+  if(started)show('text05-01',true);
+  centre((shop&&shop.retryBtn)||L('Try Again'),function(){location.reload();});
+  under('L',L('Back'),function(){location.href=d.Back;});
+  if(p&&phase==='Downloading software'&&(d.Destination==='nand'||d.Destination==='sd'))pcHint(code,p);
+ }
+ // Dolphin only installs Nintendo-signed titles from inside the emulator, so
+ // the download stops here. Its own Tools > Install WAD installs any WAD:
+ // the server gives this console a short code for the same WAD on a PC
+ // (pc_install.go). The request also logs the EC status for diagnosis.
+ var PC_HOST='shop.shroombrew.org';
+ function pcHint(code,p){
+  try{
+   var x=new XMLHttpRequest();
+   x.open('GET','/shroombrew-pc-code/'+d.TitleID+'?s='+Number(p.status)+'&c='+Number(p.errCode),true);
+   x.onreadystatechange=function(){
+    if(x.readyState!==4)return;
+    var c=x.status===200?String(x.responseText):'';
+    if(!/^[A-Z2-9]{6}$/.test(c)||!installRefused(p))return;
+    show('text05-01',false);
+    status(150,'<div align="center"><span class="contentsRedM">'+esc(L('Error Code:'))+' <span id="errorCode">'+code+'</span><br>'+esc(L('This software could not be installed.'))+'</span><br>'+
+     '<span class="contentsBlueM">'+esc(L('Playing in Dolphin? On your PC, open'))+'<br><b>'+PC_HOST+'/d/'+c+'</b><br>'+esc(L('and install it with Tools > Install WAD.'))+'</span></div>');
+   };
+   x.send(null);
+  }catch(e){}
+ }
+ // EC reports the console refusing the title as status -4035 (204035).
+ function installRefused(p){return Number(p.status)===-4035;}
+ text('currentBalance',d.Balance||0);
+ show('text05-01',false);
+ if(d.Destination==='sd'){
+  text('rcvHead',L('Now downloading to an SD Card. Do not remove the SD Card.'));
+  html('labelPointBlock',esc(L('Wii Points after Download:'))+'<br>'+esc(L('SD Card Blocks after Download:')));
+ }else text('rcvHead',L('You are downloading'));
+ text('pointCost',d.Balance||0);
  try{
   if(typeof wiiShop==='undefined'||typeof ECommerceInterface==='undefined')throw new Error('Open this build in the native Wii Shop Channel.');
   shop=new wiiShop();var connecting=shop.connecting;shop.endWaiting();
@@ -32,26 +95,27 @@ function ShroombrewNativeDownload(d) {
   // Every service is served from oss-auth, matching GetECConfig. cas and nus
   // have no public DNS records, so pointing the console at them would fail.
   ec.setWebSvcUrls('https://oss-auth.'+host+'/ecs/services/ECommerceSOAP','https://oss-auth.'+host+'/ias/services/IdentityAuthenticationSOAP','https://oss-auth.'+host+'/cas/services/CatalogingSOAP');
-  ec.setContentUrls('https://ccs.'+host+'/ccs/download','https://ccs.'+host+'/ccs/download');
-  if(d.Destination==='sd'){
+  var contentBase = 'https://ccs.' + host + '/ccs/download';
+  if (d.Recipe) contentBase += '/recipe/' + encodeURIComponent(d.Recipe);
+  ec.setContentUrls(contentBase, contentBase);
+  if(d.Destination==='sd'||d.Destination==='apps'){
    if(typeof wiiSDCard==='undefined')throw new Error(L('Native SD interface unavailable.'));
    sd=new wiiSDCard();
-   if(!sd.isInserted())throw new Error(L('Insert an SD card before downloading.'));
+   if(d.Destination==='sd'&&!sd.isInserted())throw new Error(L('Insert an SD card before downloading.'));
   }
-  line(L(d.Destination==='apps'?'Install this app to SD Card?':(d.Destination==='sd'?'Download to SD Card?':'Download to Wii System Memory?')));
-  text('nativeBytes',L('Native channel installation. Do not turn off the console.'));
-  button('R',L('Download'),begin);
- }catch(e){fail(String(e));}
+  var open=freeBlocks();
+  if(open!==null)text('blockCost',Math.max(open-needBlocks(),0));else show('blockcost03',false);
+ }catch(e){fail(0,String(e&&e.message||e));return;}
  function operation(p,done){
-  var status=Number(p.status);
-  if(status>=0){done(p);return;}
-  if(status!==-4009){fail(L(phase)+' failed: '+status+' (EC '+p.errCode+')');return;}
-  if(phase==='Downloading software')progress(Number(p.downloadedSize)||0,Number(p.totalSize)||0);
-  setTimeout(function(){try{operation(ec.getProgress(),done);}catch(e){fail(String(e));}},500);
+  var s=Number(p.status);
+  if(s>=0){done(p);return;}
+  if(s!==-4009){fail(ossCode(p),null,p);return;}
+  setTimeout(function(){try{operation(ec.getProgress(),done);}catch(e){fail(0,String(e&&e.message||e));}},1000);
  }
- function call(name,fn,done){phase=name;line(L(name)+'...');try{operation(fn(),done);}catch(e){fail(L(name)+': '+String(e));}}
+ // finishOp(): start the operation, show the Shop's waiting state, poll.
+ function call(name,fn,done){phase=name;wait(true);try{operation(fn(),done);}catch(e){fail(0,L(name)+': '+String(e&&e.message||e));}}
  function begin(){
-  if(started)return;started=true;hide('underButtonR');hide('underButtonL');
+  if(started)return;started=true;
   call('Checking registration',function(){return ec.checkRegistration();},function(){
    var info=ec.getDeviceInfo();
    if(info.registrationStatus==='U')call('Registering console',function(){return ec.register('NintyWhyPls');},prepare);
@@ -62,7 +126,7 @@ function ShroombrewNativeDownload(d) {
     if(info.deviceToken&&info.accountId)call('Syncing registration',function(){return ec.syncRegistration('NintyWhyPls');},prepare);
     else call('Restoring registration',function(){return ec.register('NintyWhyPls');},prepare);
    }
-   else fail('Unknown native registration status: '+info.registrationStatus);
+   else fail(0,'Unknown native registration status: '+info.registrationStatus);
   });
  }
  function pollSD(done){
@@ -71,20 +135,21 @@ function ShroombrewNativeDownload(d) {
    // community documentation describing this method as a boolean.
    var result=Number(sd.hasProgressFinished());
    if(result===0){done();return;}
-   if(result<0){fail('SD operation failed: '+result);return;}
-   if(!isFinite(result)){fail('Invalid SD operation status.');return;}
-   setTimeout(function(){pollSD(done);},500);
-  }catch(e){fail('SD operation: '+String(e));}
+   // setSDErrorHtmlMsg(): SD failures are 209630 + |code|.
+   if(result<0){fail(209630-result,L('An SD Card process failed. The SD Card may have been removed and reinserted.'));return;}
+   if(!isFinite(result)){fail(0,'Invalid SD operation status.');return;}
+   setTimeout(function(){pollSD(done);},1000);
+  }catch(e){fail(0,'SD operation: '+String(e&&e.message||e));}
  }
  function prepare(){
   if(d.Destination==='sd'){
    try{
-    if(!sd.isInserted()){fail(L('The SD card was removed.'));return;}
+    if(!sd.isInserted()){fail(0,L('The SD card was removed.'));return;}
     ec.setParameter('SPACE_CHECK_POLICY','SPACE_CHECK_ENTIRE_FS');
     var ret=sd.setJournalFlag(d.TitleID);
-    if(ret!==0){fail('SD journal setup failed: '+ret);return;}
-    journal=true;line(L('Preparing SD Card...'));pollSD(download);
-   }catch(e){fail(String(e));}
+    if(ret!==0){fail(209630+Math.abs(ret),L('An SD Card process failed. The SD Card may have been removed and reinserted.'));return;}
+    journal=true;pollSD(download);
+   }catch(e){fail(0,String(e&&e.message||e));}
   }else download();
  }
  function download(){
@@ -93,42 +158,54 @@ function ShroombrewNativeDownload(d) {
   //   1 = Star/Invincible Mario
   //   2 = Star Mario running through Bullet Bills (Gold Ambassador)
   //   3 = Fire Mario (A button shoots fireballs)
-  // One scene is picked for each download; ?anim=N forces one for testing.
-  var scarank = parseInt((location.search.match(/[?&]anim=(\d)/)||[])[1],10);
-  if(!(scarank>=0&&scarank<=3))scarank = Math.floor(Math.random()*4);
+  // One scene is picked for each download, as WiiMart's B_10 does.
+  // Mario-series titles (Shroombrew extra) always get one of the special
+  // scenes 1-3 instead of the everyday coin run. ?anim=N forces one.
+  var scarank=parseInt((location.search.match(/[?&]anim=(\d)/)||[])[1],10);
+  if(!(scarank>=0&&scarank<=3))scarank=/mario|luigi|yoshi|wario|peach|bowser|koopa/i.test(d.Name||'')?1+Math.floor(Math.random()*3):Math.floor(Math.random()*4);
   try{shop.setSCARank(scarank);}catch(e){}
-  // On the console the Shop itself draws Mario during purchaseTitle; a DOM
-  // copy would draw a second Mario on top, so only the browser flow uses it.
-  if(!(typeof shroomNativeSound!=='undefined'&&shroomNativeSound)&&!animation&&typeof ShroomMarioDownload==='function'){try{animation=new ShroomMarioDownload(document.body, scarank);}catch(e){animation=null;}}
   call('Downloading software',function(){return ec.purchaseTitle(d.TitleID,'0',new ECPrice('0.00','POINTS'),new ECAccountPayment(),new ECTitleLimits(),true,'','','0');},function(p){
-   if(Number(p.errCode)<0){fail('Native download failed: '+p.errCode);return;}
-   progress(lastTotal||Number(p.totalSize)||lastBytes,lastTotal||Number(p.totalSize)||lastBytes);
-   if(d.Destination==='sd')transfer();else complete();
+   if(Number(p.errCode)<0){fail(ossCode({status:Number(p.errCode),errCode:p.errCode}),null,p);return;}
+   if(d.Destination==='sd')transfer();else finished();
   });
  }
  function transfer(){
-  stopAnimation();
   try{
    ec.setParameter('SPACE_CHECK_POLICY','SPACE_CHECK_USER_ONLY');
-   line(L('Transferring software to SD Card...'));text('nativeBytes',L('Do not remove the SD card.'));
-   // The SD interface exposes completion, not a byte-progress counter.
-   // Leave the native download bar full; do not invent transfer percentages.
-   copying=true;var ret=sd.backupToSDCard(d.TitleID);
-   if(ret!==0){fail('SD transfer failed: '+ret);return;}
-   pollSD(function(){copying=false;var r=sd.setCancelJournal();if(r!==0){fail('SD journal cleanup failed: '+r);return;}journal=false;pollSD(complete);});
-  }catch(e){fail('SD transfer: '+String(e));}
+   var ret=sd.backupToSDCard(d.TitleID);
+   if(ret!==0){fail(209630+Math.abs(ret),L('An SD Card process failed. The SD Card may have been removed and reinserted.'));return;}
+   pollSD(function(){var r=sd.setCancelJournal();if(r!==0){fail(209630+Math.abs(r),L('An SD Card process failed. The SD Card may have been removed and reinserted.'));return;}journal=false;pollSD(homeMenu);});
+  }catch(e){fail(0,'SD transfer: '+String(e&&e.message||e));}
  }
- function complete(){
-  stopAnimation();
+ // Homebrew answered Yes to the Wii Menu question: the SD Card Menu copy is
+ // made, and the channel is put back in Wii System Memory as well (B_10's
+ // downloadTitle, which uses the ticket the purchase already installed).
+ function homeMenu(){
+  if(!d.HomeMenu){finished();return;}
+  try{var t=ec.getTitleInfo(d.TitleID);if(typeof t=='object'&&t&&t.isOnDevice){finished();return;}}catch(e){}
+  call('Downloading software',function(){return ec.downloadTitle(d.TitleID);},function(p){
+   if(Number(p.errCode)<0){fail(ossCode({status:Number(p.errCode),errCode:p.errCode}),null,p);return;}
+   finished();
+  });
+ }
+ function finished(){
   if(d.Destination==='apps'){
    // The native installer continues automatically and writes ordinary files
    // into sd:/apps. Launch success alone is not SD installation completion.
-   text('nativeBytes',L('Starting the SD installer. Keep the SD card inserted.'));
-   call('Starting SD installer',function(){return ec.launchTitle(d.TitleID,'0');},function(){line(L('Starting SD installation...'));});
+   call('Starting SD installer',function(){return ec.launchTitle(d.TitleID,'0');},function(){wait(false);status(226,'<div align="center" class="contentsBlueM">'+esc(L('Starting SD installation...'))+'</div>');});
    return;
   }
-  line(L('Download complete.'));text('nativeBytes',L(d.Destination==='sd'?'Installed to the SD Card Menu.':'Installed to Wii System Memory.'));
-  node('nativeFill').style.width='100%';
-  button('R','OK',function(){location.href=(d.Health&&d.Health!=='')?d.Health:d.Back;});
+  wait(false);
+  setTimeout(success,SCENE_END_MS);
  }
+ // handleReportDownloadDone(): header, blue message at 226px, actual points
+ // and open blocks, and the centred OK.
+ function success(){
+  text('rcvHead',L('You downloaded'));
+  text('pointCost',d.Balance||0);
+  var open=freeBlocks();if(open!==null){show('blockcost03',true);text('blockCost',open);}
+  status(226,'<div align="center" class="titleBlueL">'+esc(L('Download successful!'))+'</div>');
+  centre('OK',function(){location.href=d.Back;});
+ }
+ begin();
 }

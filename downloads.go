@@ -61,7 +61,5 @@ func popularScript(w http.ResponseWriter, r *http.Request) {
 		popular.body = append(append([]byte("var shroomPopular="), data...), ';', '\n')
 		popular.at = time.Now()
 	}
-	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-cache")
-	w.Write(popular.body)
+	jsReply(w, r, popular.body)
 }

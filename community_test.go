@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/xml"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -132,6 +133,9 @@ func TestReferralGiftAndUpdatesIntegration(t *testing.T) {
 		}
 	}
 	bg := context.Background()
+	gap := giftSendGap
+	giftSendGap = 0
+	t.Cleanup(func() { giftSendGap = gap })
 	s := testShop(t)
 	if len(s.apps) == 0 {
 		t.Skip("test catalog is empty")
@@ -169,6 +173,14 @@ func TestReferralGiftAndUpdatesIntegration(t *testing.T) {
 	if _, err = redeemReferral(bg, bob, "ZZZZ-ZZZZ-ZZZZ"); err != errBadCode {
 		t.Fatalf("unknown code: %v", err)
 	}
+	// A bare cookie wallet (no registered console) cannot redeem.
+	if _, err = redeemReferral(bg, bob, ca); err != errRefNeedsConsole {
+		t.Fatalf("wallet without console: %v", err)
+	}
+	if _, err = testPool.Exec(bg, `INSERT INTO shroombrew_devices(device_key, wallet) VALUES($1,$2)`, "test-"+bob, bob); err != nil {
+		t.Fatal(err)
+	}
+	defer testPool.Exec(bg, `DELETE FROM shroombrew_devices WHERE wallet=$1`, bob)
 	if got, err := redeemReferral(bg, bob, strings.ToLower(ca)); err != nil || got != referralJoinerReward {
 		t.Fatalf("redeem: %d %v", got, err)
 	}
@@ -183,6 +195,9 @@ func TestReferralGiftAndUpdatesIntegration(t *testing.T) {
 	}
 
 	// --- gifts ---
+	if _, err = testPool.Exec(bg, `UPDATE shroombrew_wallets SET points=0 WHERE id=$1`, alice); err != nil {
+		t.Fatal(err)
+	}
 	if _, err = s.sendGift(bg, alice, cb, slug, ""); err != errNoPoints {
 		t.Fatalf("broke sender: %v", err)
 	}
@@ -224,22 +239,35 @@ func TestReferralGiftAndUpdatesIntegration(t *testing.T) {
 		t.Fatalf("gift of owned app: %v", err)
 	}
 
-	// decline and cancel refund the sender
-	if len(s.apps) > 1 {
-		slug2 := s.apps[1].Slug
-		p2 := classicPrice(slug2)
-		start := bal(carol)
-		id2, err := s.sendGift(bg, carol, cb, slug2, "")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err = s.resolveGift(bg, bob, id2, "decline"); err != nil || bal(carol) != start {
-			t.Fatalf("decline refund: %v bal=%d want %d", err, bal(carol), start)
-		}
-		id3, _ := s.sendGift(bg, carol, cb, slug2, "")
-		if err = s.resolveGift(bg, carol, id3, "cancel"); err != nil || bal(carol) != start {
-			t.Fatalf("cancel refund: %v bal=%d want %d (price %d)", err, bal(carol), start, p2)
-		}
+	// decline and cancel refund the sender (a new recipient: bob owns it now)
+	dave := newWallet(0)
+	cd, _ := ensureFriend(bg, dave)
+	start := bal(carol)
+	id2, err := s.sendGift(bg, carol, cd, slug, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = s.resolveGift(bg, dave, id2, "decline"); err != nil || bal(carol) != start {
+		t.Fatalf("decline refund: %v bal=%d want %d", err, bal(carol), start)
+	}
+	id3, _ := s.sendGift(bg, carol, cd, slug, "")
+	if err = s.resolveGift(bg, carol, id3, "cancel"); err != nil || bal(carol) != start {
+		t.Fatalf("cancel refund: %v bal=%d want %d (price %d)", err, bal(carol), start, price)
+	}
+
+	// sender limits: the gap between gifts, then the daily count
+	var we *waitError
+	giftSendGap = time.Hour
+	if _, err = s.sendGift(bg, carol, cd, slug, ""); !errors.As(err, &we) || we.Key != "er_wait" {
+		t.Fatalf("gap: %v", err)
+	}
+	giftSendGap = 0
+	if _, err = testPool.Exec(bg, `INSERT INTO shroombrew_gifts(id, from_wallet, to_wallet, slug, price, state)
+	  SELECT md5(random()::text), $1, $2, 'filler', 0, 'declined' FROM generate_series(1, $3)`, carol, dave, giftsPerDay); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.sendGift(bg, carol, cd, slug, ""); !errors.As(err, &we) || we.Key != "er_card_daily" {
+		t.Fatalf("daily: %v", err)
 	}
 
 	// --- updates ---

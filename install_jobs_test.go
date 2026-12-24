@@ -216,15 +216,70 @@ func TestInstallArchiveRejectsTraversalAndDuplicatePaths(t *testing.T) {
 	}
 }
 
+// WiiRadio ships "Fran?ais.txt": a character FAT cannot store becomes "_"
+// instead of refusing the whole package, and two names that then collide
+// are still refused.
+func TestInstallArchiveRenamesFATInvalidCharacters(t *testing.T) {
+	build := func(names ...string) string {
+		archivePath := filepath.Join(t.TempDir(), "source.zip")
+		var out bytes.Buffer
+		w := zip.NewWriter(&out)
+		for _, name := range names {
+			file, err := w.Create(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, _ = file.Write([]byte("payload"))
+		}
+		if err := w.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(archivePath, out.Bytes(), 0600); err != nil {
+			t.Fatal(err)
+		}
+		return archivePath
+	}
+	dest := filepath.Join(t.TempDir(), "extracted")
+	manifest, err := extractInstallArchive(build("apps/radiow/boot.dol", "apps/radiow/data/lang/Fran?ais.txt"), dest, "radiow")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(manifest.Files) != 2 || manifest.Files[1].Path != "apps/radiow/data/lang/Fran_ais.txt" {
+		t.Fatalf("files: %+v", manifest.Files)
+	}
+	if _, err := os.Stat(filepath.Join(dest, "apps", "radiow", "data", "lang", "Fran_ais.txt")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := extractInstallArchive(build("apps/a/x?.txt", "apps/a/x_.txt"), filepath.Join(t.TempDir(), "x"), "a"); err == nil {
+		t.Fatal("colliding names were accepted")
+	}
+}
+
 func TestInstallURLRejectsUnapprovedHosts(t *testing.T) {
 	for _, raw := range []string{
 		"http://hbb1.oscwii.org/api/contents/demo/demo.zip",
 		"https://hbb1.oscwii.org.evil.example/api/contents/demo/demo.zip",
 		"https://hbb1.oscwii.org@evil.example/api/contents/demo/demo.zip",
 		"https://hbb1.oscwii.org/other/demo.zip",
+		"https://github.com/someone/else/releases/download/1/x.wad",
+		"https://github.com/FIX94/hbc/archive/refs/heads/master.zip",
+		"https://release-assets.githubusercontent.com/github-production-release-asset/1/x",
 	} {
 		if _, err := approvedPackageURL(raw); err == nil {
 			t.Errorf("approved unsafe URL: %s", raw)
+		}
+	}
+}
+
+// The open-source Homebrew Channel comes from its GitHub releases, which
+// redirect to GitHub's asset host.
+func TestInstallURLAllowsHomebrewChannelRelease(t *testing.T) {
+	for _, raw := range []string{
+		"https://github.com/FIX94/hbc/releases/download/1.1.4-1/Homebrew.Channel.-.OHBC.wad",
+		"https://release-assets.githubusercontent.com/github-production-release-asset/106138111/a12460d8-b10c-11e7-8655-89747638b954?sp=r",
+	} {
+		if _, err := approvedPackageURL(raw); err != nil {
+			t.Errorf("%s: %v", raw, err)
 		}
 	}
 }

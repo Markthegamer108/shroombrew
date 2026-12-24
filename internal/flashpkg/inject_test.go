@@ -107,8 +107,13 @@ func TestInjectFlashChannel(t *testing.T) {
 	if w.TMD.TitleVersion != 2 || w.Ticket.TitleVersion != 2 {
 		t.Fatalf("version TMD=%d ticket=%d", w.TMD.TitleVersion, w.Ticket.TitleVersion)
 	}
-	if w.TMD.Region != 0xffff {
-		t.Fatalf("region = %04x", w.TMD.Region)
+	// 0xffff keeps the base's region: the runtime finds its config folder by it
+	base, err := wadlib.LoadWAD(template)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w.TMD.Region != base.TMD.Region {
+		t.Fatalf("region = %04x, base %04x", w.TMD.Region, base.TMD.Region)
 	}
 	tmd, _ := w.GetTMD()
 	if !channelpkg.IsFakesigned(tmd) {
@@ -159,6 +164,10 @@ func TestInjectFlashChannel(t *testing.T) {
 	if !bytes.Contains(common, []byte("content_url                     file:///content/menu.swf")) {
 		t.Fatalf("common config did not get the new URL:\n%s", common)
 	}
+	// update_frame_rate 0 stops the runtime drawing; the bases leave it unset
+	if bytes.Contains(common, []byte("update_frame_rate")) {
+		t.Fatalf("common config sets update_frame_rate:\n%s", common)
+	}
 	regional, err := arc.ReadFile("config/US/config.us.pcf")
 	if err != nil {
 		t.Fatal(err)
@@ -166,15 +175,17 @@ func TestInjectFlashChannel(t *testing.T) {
 	if !bytes.Contains(regional, []byte("ortho_rect                      -307 +231 +307 -231")) {
 		t.Fatalf("regional config was not patched:\n%s", regional)
 	}
-	if bytes.Contains(regional, []byte("content_url")) {
-		t.Fatalf("Back to Nature regional config still contains content_url:\n%s", regional)
+	// Back to Nature names its movie in each language's file: rewritten there
+	if !bytes.Contains(regional, []byte("content_url                     file:///content/menu.swf")) {
+		t.Fatalf("regional config did not get the new URL:\n%s", regional)
 	}
 	keymap, err := arc.ReadFile("config/US/keymap.ini")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Contains(keymap, []byte("KEY_BUTTON_A     32")) {
-		t.Fatalf("keymap was not rewritten:\n%s", keymap)
+	// no keymap asked for: the base's stays (its HOME and button mapping)
+	if string(keymap) != "KEY_BUTTON_LEFT KEY_LEFT\r\n" {
+		t.Fatalf("the base keymap was replaced:\n%s", keymap)
 	}
 }
 

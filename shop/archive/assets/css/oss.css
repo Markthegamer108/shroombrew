@@ -427,8 +427,7 @@ a:active {
 	z-index:97;
 }
 .dot {
-	white-space: nowrap;
-	font-family: "Wii NTLG PGothic JPN Regular" !important;
+	font-family: "Wii NTLG PGothic JPN Regular";
 	font-size: 16px;
 	color: #8C8C8C;
 }
@@ -560,3 +559,10 @@ span.font24px{ font-size: 24px; }
   font-family: 'PW-RodinNTLG TT M';
   src: url(font2.ttf);
 }
+
+/* PC browsers only: scroll bars that look like the console's */
+::-webkit-scrollbar { width: 52px; }
+::-webkit-scrollbar-track { background: #cecbce; }
+::-webkit-scrollbar-thumb { background: #f0fbff; }
+::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url(/arrowdown.png); height: 52px; }
+::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url(/arrowup.png); height: 52px; }

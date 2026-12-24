@@ -17,7 +17,7 @@ import (
 // the real Back / Next banner buttons.
 
 var (
-	shellFootRe    = regexp.MustCompile(`(?s)<div class="foot">(.*)</div>\s*$`)
+	shellFootRe    = regexp.MustCompile(`(?s)<div class="foot(?: yesno)?">(.*)</div>\s*$`)
 	shellTopHelpRe = regexp.MustCompile(`(?s)<div id="(?:tophelpshadow|help|top)">.*?</div>`)
 	shellLinkRe    = regexp.MustCompile(`(?s)<a\b[^>]*?href="([^"]*)"[^>]*>(.*?)</a>`)
 	shellTagRe     = regexp.MustCompile(`<[^>]*>`)
@@ -28,11 +28,16 @@ type shellButton struct{ label, link string }
 
 // compatURL names the bridge script by its content, because the console's
 // browser keeps scripts it has seen and would otherwise run an old copy.
-var compatURL = func() string {
-	data, _ := shopFiles.ReadFile("shop/compat.js")
+var compatURL = versionedURL("/shroombrew-compat.js", "shop/compat.js")
+
+// fxURL does the same for the website's special-day effects.
+var fxURL = versionedURL("/shroombrew-fx.js", "shop/fx.js")
+
+func versionedURL(url, file string) string {
+	data, _ := shopFiles.ReadFile(file)
 	sum := sha256.Sum256(data)
-	return "/shroombrew-compat.js?v=" + hex.EncodeToString(sum[:4])
-}()
+	return url + "?v=" + hex.EncodeToString(sum[:4])
+}
 
 func shellJS(s string) string {
 	b, _ := json.Marshal(s) // escapes <, > and & so it is safe inside <script>
@@ -66,7 +71,11 @@ func splitFoot(content string) (string, []shellButton) {
 	return content[:m[0]], buttons
 }
 
-const shellDots = "････････････････････････････････････････････････････････････････････････････"
+const shellDots = "･･･････････････････････････････････････････････････････････････････････････"
+
+// shellDotsGap is line01 on pages with the Top/Help controls: 59 dots,
+// 19 non-breaking spaces, then 2 dots, matching the original shop markup.
+const shellDotsGap = "･･･････････････････････････････････････････････････････････&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;･･"
 
 // The original shop drew nothing in CSS: every button, row and frame is one of
 // its own images with text laid over it, and hovering swaps *_a for *_b. The
@@ -100,12 +109,22 @@ a.menu{display:block;position:relative;width:477px;height:94px;margin:0 0 1px 5p
 a.menu span{position:absolute;left:146px;top:5px;width:300px;height:80px;line-height:80px;font-family:'Wii NTLG PGothic JPN Regular',sans-serif;font-size:16px;font-weight:bold;color:#34beed;white-space:nowrap;overflow:hidden}
 a.m-connect{background-image:url(` + shellImg + `connect_a.gif)}a.m-connect:hover{background-image:url(` + shellImg + `connect_b.gif)}
 a.m-keys{background-image:url(` + shellImg + `accessible_a.gif)}a.m-keys:hover{background-image:url(` + shellImg + `accessible_b.gif)}
+a.m-gift{background-image:url(` + shellImg + `gift_a.gif)}a.m-gift:hover{background-image:url(` + shellImg + `gift_b.gif)}
+a.m-record{background-image:url(` + shellImg + `record_a.gif)}a.m-record:hover{background-image:url(` + shellImg + `record_b.gif)}
 a.row{display:block;position:relative;width:488px;height:91px;margin:0 0 21px 0;text-decoration:none;background:url(` + shellImg + `B_04_softbanner_a.gif) no-repeat}
 a.row:hover{background-image:url(` + shellImg + `B_04_softbanner_b.gif)}
 a.row .thumb{position:absolute;left:18px;top:9px;width:96px;height:72px;background:#fff;text-align:center}
 a.row .thumb img{margin-top:18px}
 a.row .name{position:absolute;left:130px;top:12px;width:340px;height:26px;line-height:26px;overflow:hidden;white-space:nowrap;font-family:'Wii NTLG PGothic JPN Regular',sans-serif;font-size:18px;color:#323232}
 a.row .sub{position:absolute;left:130px;top:52px;width:340px;height:22px;line-height:22px;overflow:hidden;white-space:nowrap;font-family:'Wii NTLG PGothic JPN Regular',sans-serif;font-size:14px;color:#34beed}
+#dlMsg{position:absolute;left:46px;top:71px;width:517px;height:98px;z-index:30}
+.dlBtn{position:absolute;top:169px;width:236px;height:184px;z-index:30}
+#dlNand{left:46px}#dlSd{left:326px}
+.dlBtn img.bn{position:absolute;left:0;top:0;border:0;z-index:1}
+.dlBtn .lbl{position:absolute;left:8px;top:116px;width:220px;height:54px;z-index:2}
+.dlBtn a{position:absolute;left:0;top:0;width:236px;height:184px;z-index:3}
+.dlBtn img.gray{position:absolute;left:0;top:0;width:236px;height:184px;border:0;z-index:4}
+#dlInfo{position:absolute;left:36px;top:88px;width:540px;height:179px;z-index:37}
 a.dest{display:inline-block;position:relative;width:236px;height:214px;margin:0 10px;text-decoration:none;text-align:center;vertical-align:top}
 a.dest img{display:block;border:0}
 a.dest span{display:block;height:30px;line-height:30px;font-family:'Wii NTLG PGothic JPN Regular',sans-serif;font-size:18px;color:#323232}
@@ -126,10 +145,10 @@ table.aa .n{text-align:right;white-space:nowrap}
 #newsBox .body{position:absolute;left:4px;top:27px;width:522px;height:236px;overflow:auto;padding:4px;font-family:'Wii NTLG PGothic JPN Regular',sans-serif;font-size:16px;line-height:21px;color:#323232}
 #newsBox .body p{margin:0 0 10px}
 #newsBox .blue{color:#34beed}
-#upperLineLong{position:absolute;left:0;top:59px;width:608px;height:10px;z-index:100}
-.dot{white-space:nowrap;font-family:'Wii NTLG PGothic JPN Regular' !important;font-size:16px;color:#8C8C8C}
-#line01{position:absolute;left:0;top:59px;width:608px;height:10px;z-index:98}
-#line02{position:absolute;left:0;top:363px;width:608px;height:10px;z-index:100}
+#upperLineLong{position:absolute;left:4px;top:59px;width:600px;height:10px;z-index:100}
+.dot{font-family:'Wii NTLG PGothic JPN Regular';font-size:16px;color:#8C8C8C}
+#line01{position:absolute;left:4px;top:59px;width:473px;height:10px;z-index:98}
+#line02{position:absolute;left:4px;top:363px;width:600px;height:10px;z-index:100}
 `
 
 // Sounds the shop plays on its own banners; guarded because the desktop copy
@@ -170,8 +189,9 @@ const shellConst = `<div id="constElements">
   <div id="tophelpshadow"><img src="/oss/oss/common/images//banner/top_help_shadow01.gif" width="132" height="75" /></div>
   <div id="help"><img src="/oss/oss/common/images//banner/help_a.gif" name="ManualImage" width="52" height="55" border="0" id="ManualImageID" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('ManualImage','','/oss/oss/common/images//banner/help_b.gif',1); wiiFocusSound();" onclick="showHelp(); wiiSelectSound();"/></div>
   <div id="top"><img src="/oss/oss/common/images//banner/top_a.gif" name="TopImage" width="52" height="55" border="0" id="TopImageID" onmouseout="MM_swapImgRestore()" onmouseover="MM_swapImage('TopImage','','/oss/oss/common/images//banner/top_b.gif',1); wiiFocusSound();" onclick="showHome(); wiiCancelSound();"/></div>
-  <div class="dot" id="line01">` + shellDots + `</div>
+  <div class="dot" id="line01">` + shellDotsGap + `</div>
   <div class="dot" id="line02">` + shellDots + `</div>
+  <div class="dot" id="upperLineLong" style="display:none">` + shellDots + `</div>
   <div id='balanceInfo' onclick="showPoints(); wiiSelectSound();" onmouseover="MM_swapImage('PointSpacer','','/oss/oss/common/images//banner/Addpoints_everywhere.gif',1);wiiFocusSound();" onmouseout="MM_swapImgRestore();">
     <img src="/oss/oss/common/images//spacer.gif" name="PointSpacer" width="130" height="55" border="0" id='PointSpacer' style="position:absolute; top:376px; left:239px; z-index:20;"/>
     <div id="Wiipoint"><div align="center" class="buttonTextBlackM">Wii Points</div></div>
@@ -187,11 +207,12 @@ func shopShellOpts(title, content string, topHelp bool) string {
 	body, buttons := splitFoot(content)
 	consts := shellConst
 	if !topHelp {
-		// The startup notice has no Top or Help control at all, not merely a
-		// hidden one, so it also does not preload their images.
+		// The startup notice (L_03) has no Top or Help control at all, not
+		// merely a hidden one, so it also does not preload their images and has
+		// no upperLineLong; both its rules are full-width 75-dot rows.
 		consts = shellTopHelpRe.ReplaceAllString(consts, "")
-		// Without Top and Help the upper rule runs the full width (upperLineLong).
-		consts = strings.Replace(consts, `<div class="dot" id="line01">`, `<div class="dot" id="upperLineLong">`, 1)
+		consts = strings.Replace(consts, `<div class="dot" id="line01">`+shellDotsGap+`</div>`, `<div class="dot" id="line01">`+shellDots+`</div>`, 1)
+		consts = strings.Replace(consts, "\n  <div class=\"dot\" id=\"upperLineLong\" style=\"display:none\">"+shellDots+"</div>", "", 1)
 	}
 	if len(buttons) == 0 {
 		buttons = []shellButton{{"Back", "javascript:showBack()"}}
@@ -211,13 +232,22 @@ func shopShellOpts(title, content string, topHelp bool) string {
 		"st='preload';MM_preloadImages('" + shellImg + "under_banner_b.gif','" + shellImg + "option2_b.png','" + shellImg + "B_04_softbanner_b.gif','" + shellImg + "connect_b.gif','" + shellImg + "accessible_b.gif','" + shellImg + "B_17_publisher_a_01.png');" +
 		// setCursor only exists in the desktop copy of oss.js; the console's has none.
 		"st='cursor';if(typeof setCursor=='function'){setCursor(document);}"
+	// A Yes/No question (B_09's confirmation) has Yes on the left with the
+	// select sound and No on the right with the cancel sound.
+	yesNo := len(buttons) == 2 && strings.Contains(content, `<div class="foot yesno">`)
 	if forwardOnly {
 		init += "st='underR';setUnderButtonR(true," + shellJS(buttons[0].label) + "," + shellJS(buttons[0].link) + ",\"if(snd) snd.playSE(cSE_Decide)\");"
+	} else if yesNo {
+		init += "st='underL';setUnderButtonL(true," + shellJS(buttons[0].label) + "," + shellJS(buttons[0].link) + ",\"if(snd) snd.playSE(cSE_Decide)\");"
 	} else {
 		init += "st='underL';setUnderButtonL(true," + shellJS(buttons[0].label) + "," + shellJS(buttons[0].link) + ",null);setButtonOnClick('underimageL',\"if(snd) snd.playSE(cSE_Cancel)\");"
 	}
 	if len(buttons) > 1 {
-		init += "st='underR';if(document.getElementById('underButtonR')){setUnderButtonR(true," + shellJS(buttons[1].label) + "," + shellJS(buttons[1].link) + ",\"if(snd) snd.playSE(cSE_Decide)\");}"
+		sound := "cSE_Decide"
+		if yesNo {
+			sound = "cSE_Cancel"
+		}
+		init += "st='underR';if(document.getElementById('underButtonR')){setUnderButtonR(true," + shellJS(buttons[1].label) + "," + shellJS(buttons[1].link) + ",\"if(snd) snd.playSE(" + sound + ")\");}"
 	}
 	init += "}catch(e){}"
 	t := html.EscapeString(title)
@@ -228,6 +258,9 @@ func shopShellOpts(title, content string, topHelp bool) string {
 	switch {
 	case strings.HasPrefix(body, `<div class="panel plain">`):
 		panel = `<div id="shopPanel" class="plain"><div class="inner">` + body + `</div></div>`
+	case strings.HasPrefix(body, `<div class="panel dl">`):
+		// Laid out on the page itself, like the original's absolute divs.
+		panel = body
 	case strings.HasPrefix(body, `<div class="panel tiles">`):
 		panel = `<div id="shopPanel" class="tiles"><div class="inner">` + body + `</div></div>`
 	case strings.HasPrefix(body, `<div class="panel news"`):

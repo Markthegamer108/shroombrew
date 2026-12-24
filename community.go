@@ -20,12 +20,17 @@ import (
 )
 
 const (
-	referralInviterReward = 300 // points for the person who shared their code
-	referralJoinerReward  = 200 // points for the person who entered it
+	referralInviterReward = 500 // points for the person who shared their code (Nintendo's Connection Ambassador: 500 each)
+	referralJoinerReward  = 500 // points for the person who entered it
 	referralMaxRewarded   = 25  // rewarded referrals per inviter
 	maxPendingGifts       = 10  // open gifts waiting on one recipient
 	friendAlphabet        = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
+	giftsPerDay           = 10 // gifts one sender may send in any 24 hours
 )
+
+// giftSendGap is the shortest time between two gifts from one sender. A
+// variable so the database test can send its gifts back to back.
+var giftSendGap = 30 * time.Second
 
 // userError is a problem the person caused and can fix. Key selects the
 // translated sentence; Msg is the English fallback.
@@ -38,10 +43,12 @@ var (
 	errSelfCode        = &userError{"er_self_code", "You can't use your own code."}
 	errAlreadyReferred = &userError{"er_already_ref", "You already entered a friend code."}
 	errInviterFull     = &userError{"er_inviter_full", "That code has reached its reward limit."}
+	errRefNeedsConsole = &userError{"er_ref_console", "Only a registered Wii can enter a friend code. Open the Wii Shop Channel on your Wii first."}
 	errUnknownApp      = &userError{"er_unknown_app", "Unknown app."}
 	errUnavailable     = &userError{"er_unavailable", "That title is not available."}
 	errAlreadyOwned    = &userError{"er_owned", "They already own that app."}
 	errDupGift         = &userError{"er_dup_gift", "A gift for that app is already waiting for them."}
+	errFreeGift        = &userError{"er_free_gift", "Free software can't be sent as a gift. Your friend can download it for free."}
 	errTooManyGifts    = &userError{"er_too_many_gifts", "They have too many gifts waiting."}
 	errNoPoints        = &userError{"er_no_points", "Not enough Wii Points."}
 	errGiftGone        = &userError{"er_gift_gone", "That gift is no longer available."}
@@ -193,6 +200,7 @@ func initCommunity() error {
 	  state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','accepted','declined','cancelled')),
 	  created_at timestamptz NOT NULL DEFAULT now(),
 	  resolved_at timestamptz);
+	 ALTER TABLE shroombrew_gifts ADD COLUMN IF NOT EXISTS from_name text NOT NULL DEFAULT '';
 	 CREATE INDEX IF NOT EXISTS shroombrew_gifts_to ON shroombrew_gifts(to_wallet, state);
 	 CREATE INDEX IF NOT EXISTS shroombrew_gifts_from ON shroombrew_gifts(from_wallet, state);
 	 CREATE TABLE IF NOT EXISTS shroombrew_ledger (
@@ -217,6 +225,8 @@ func initCommunity() error {
 	  country text NOT NULL DEFAULT '',
 	  first_seen timestamptz NOT NULL DEFAULT now(),
 	  last_seen timestamptz NOT NULL DEFAULT now());
+	 ALTER TABLE shroombrew_devices ADD COLUMN IF NOT EXISTS account_id bigint;
+	 CREATE INDEX IF NOT EXISTS shroombrew_devices_account ON shroombrew_devices(account_id);
 	 CREATE TABLE IF NOT EXISTS shroombrew_cards (
 	  hash text PRIMARY KEY,
 	  points integer NOT NULL CHECK(points > 0),
@@ -356,6 +366,16 @@ func redeemReferral(ctx context.Context, wallet, rawCode string) (int, error) {
 	if inviter == wallet {
 		return 0, errSelfCode
 	}
+	// Rewards go to inviters per new player, so a new player must be a
+	// console that passed registration (device certificate and token), not
+	// a fresh browser cookie a script can mint by the thousand.
+	var console bool
+	if err := pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM shroombrew_devices WHERE wallet=$1)`, wallet).Scan(&console); err != nil {
+		return 0, err
+	}
+	if !console {
+		return 0, errRefNeedsConsole
+	}
 	tx, err := pool.Begin(ctx)
 	if err != nil {
 		return 0, err
@@ -410,8 +430,33 @@ func recordPurchaseVersion(ctx context.Context, wallet, slug string, version int
 	_, _ = pool.Exec(ctx, `UPDATE shroombrew_purchases SET version=$3 WHERE wallet=$1 AND slug=$2 AND version<$3`, wallet, slug, version)
 }
 
+// giftRecipient finds the wallet's friend by code, and returns the code as it
+// is written.
+func giftRecipient(ctx context.Context, wallet, rawCode string) (string, error) {
+	code := normalizeFriendCode(rawCode)
+	if code == "" {
+		return "", errBadCode
+	}
+	var to string
+	if err := pool.QueryRow(ctx, `SELECT wallet FROM shroombrew_friends WHERE code=$1`, code).Scan(&to); err != nil {
+		if err == pgx.ErrNoRows {
+			return "", errBadCode
+		}
+		return "", err
+	}
+	if to == wallet {
+		return "", errSelfCode
+	}
+	return code, nil
+}
+
 // sendGift holds the sender's points until the recipient answers.
 func (s *storefront) sendGift(ctx context.Context, from, toCode, slug, message string) (string, error) {
+	return s.sendGiftFrom(ctx, from, toCode, slug, message, "")
+}
+
+// sendGiftFrom also carries the name of the Mii attached on B_19.
+func (s *storefront) sendGiftFrom(ctx context.Context, from, toCode, slug, message, miiName string) (string, error) {
 	app, ok := s.bySlug[slug]
 	if !ok {
 		return "", errUnknownApp
@@ -433,10 +478,16 @@ func (s *storefront) sendGift(ctx context.Context, from, toCode, slug, message s
 	if to == from {
 		return "", errSelfCode
 	}
-	if r := []rune(message); len(r) > 120 {
-		message = string(r[:120])
+	message = strings.TrimSpace(strings.ReplaceAll(strings.ToValidUTF8(message, ""), "\r", ""))
+	if r := []rune(message); len(r) > giftMessageMax {
+		message = string(r[:giftMessageMax])
 	}
+	// As on the original Shop, only software with a price can be a gift
+	// (B_05 shows its Gift button for those alone).
 	price := classicPriceFor(app)
+	if price <= 0 {
+		return "", errFreeGift
+	}
 	id, err := randomHex(12)
 	if err != nil {
 		return "", err
@@ -448,6 +499,21 @@ func (s *storefront) sendGift(ctx context.Context, from, toCode, slug, message s
 	defer tx.Rollback(ctx)
 	if err = lockWallets(ctx, tx, from, to); err != nil {
 		return "", err
+	}
+	// Sender limits: giftsPerDay in any 24 hours (returned and declined gifts
+	// count too) and giftSendGap between two gifts. The sender's wallet row is
+	// locked above, so two sends can't both pass.
+	var sentToday int
+	var since float64
+	if err = tx.QueryRow(ctx, `SELECT count(*), COALESCE(EXTRACT(EPOCH FROM now()-max(created_at)), 1e9)::float8
+	   FROM shroombrew_gifts WHERE from_wallet=$1 AND created_at > now()-interval '24 hours'`, from).Scan(&sentToday, &since); err != nil {
+		return "", err
+	}
+	if gap := giftSendGap - time.Duration(since*float64(time.Second)); gap > 0 {
+		return "", &waitError{Key: "er_wait", Wait: gap, Msg: "Please wait before sending another gift."}
+	}
+	if sentToday >= giftsPerDay {
+		return "", &waitError{Key: "er_card_daily", Wait: time.Hour, Msg: "Daily limit reached. Come back tomorrow."}
 	}
 	if owned, e := ownsApp(ctx, tx, to, slug); e != nil {
 		return "", e
@@ -478,7 +544,7 @@ func (s *storefront) sendGift(ctx context.Context, from, toCode, slug, message s
 	if err = ledgerAdd(ctx, tx, from, -price, "gift_sent", slug); err != nil {
 		return "", err
 	}
-	if _, err = tx.Exec(ctx, `INSERT INTO shroombrew_gifts(id, from_wallet, to_wallet, slug, price, message) VALUES($1,$2,$3,$4,$5,$6)`, id, from, to, slug, price, message); err != nil {
+	if _, err = tx.Exec(ctx, `INSERT INTO shroombrew_gifts(id, from_wallet, to_wallet, slug, price, message, from_name) VALUES($1,$2,$3,$4,$5,$6,$7)`, id, from, to, slug, price, message, cleanGiftName(miiName)); err != nil {
 		return "", err
 	}
 	return id, tx.Commit(ctx)
@@ -551,15 +617,30 @@ type giftView struct {
 	Price   int    `json:"price"`
 	Message string `json:"message"`
 	Other   string `json:"other"` // the other side's friend code
+	From    string `json:"from"`  // the name of the Mii the sender attached
+}
+
+// pendingGiftCount is the number of gifts waiting for this console's wallet,
+// 0 when it has no wallet yet or the database is unavailable.
+func pendingGiftCount(r *http.Request) int {
+	c, err := r.Cookie("shroombrew_wallet")
+	if err != nil || !validWalletID(c.Value) || pool == nil {
+		return 0
+	}
+	var n int
+	if pool.QueryRow(r.Context(), `SELECT count(*) FROM shroombrew_gifts WHERE to_wallet=$1 AND state='pending'`, c.Value).Scan(&n) != nil {
+		return 0
+	}
+	return n
 }
 
 func (s *storefront) listGifts(ctx context.Context, wallet string) (incoming, outgoing []giftView, err error) {
 	rows, err := pool.Query(ctx, `
-	 SELECT g.id, g.slug, g.price, g.message, 'in', COALESCE(f.code,'')
+	 SELECT g.id, g.slug, g.price, g.message, 'in', COALESCE(f.code,''), g.from_name
 	   FROM shroombrew_gifts g LEFT JOIN shroombrew_friends f ON f.wallet=g.from_wallet
 	  WHERE g.to_wallet=$1 AND g.state='pending'
 	 UNION ALL
-	 SELECT g.id, g.slug, g.price, g.message, 'out', COALESCE(f.code,'')
+	 SELECT g.id, g.slug, g.price, g.message, 'out', COALESCE(f.code,''), g.from_name
 	   FROM shroombrew_gifts g LEFT JOIN shroombrew_friends f ON f.wallet=g.to_wallet
 	  WHERE g.from_wallet=$1 AND g.state='pending'`, wallet)
 	if err != nil {
@@ -569,7 +650,7 @@ func (s *storefront) listGifts(ctx context.Context, wallet string) (incoming, ou
 	for rows.Next() {
 		var v giftView
 		var dir string
-		if err = rows.Scan(&v.ID, &v.Slug, &v.Price, &v.Message, &dir, &v.Other); err != nil {
+		if err = rows.Scan(&v.ID, &v.Slug, &v.Price, &v.Message, &dir, &v.Other, &v.From); err != nil {
 			return nil, nil, err
 		}
 		if app, ok := s.bySlug[v.Slug]; ok {
@@ -593,6 +674,18 @@ type updateView struct {
 	Latest    int    `json:"latest"`
 }
 
+// isReleaseVersion reports whether a region's release of the title has this
+// version. Regions number their releases separately, so a European version 1
+// is current even when the American one is 2.
+func isReleaseVersion(app catalogApp, version int) bool {
+	for _, v := range app.Variants {
+		if v.TitleVersion != nil && *v.TitleVersion == version && !strings.EqualFold(v.TitleID, app.Shop.TitleId) {
+			return true
+		}
+	}
+	return false
+}
+
 // ownedUpdates lists owned apps whose catalog version moved past the version
 // recorded at purchase. Purchases made before tracking (version 0) are skipped.
 func (s *storefront) ownedUpdates(ctx context.Context, wallet string) ([]updateView, error) {
@@ -608,7 +701,7 @@ func (s *storefront) ownedUpdates(ctx context.Context, wallet string) ([]updateV
 		if err = rows.Scan(&slug, &have); err != nil {
 			return nil, err
 		}
-		if app, ok := s.bySlug[slug]; ok && app.Shop.Version > have {
+		if app, ok := s.bySlug[slug]; ok && app.Shop.Version > have && !isReleaseVersion(app, have) {
 			out = append(out, updateView{Slug: slug, Name: app.Name, Installed: have, Latest: app.Shop.Version})
 		}
 	}

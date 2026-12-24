@@ -21,7 +21,7 @@ func TestCanceledPreparationStopsWorkerBeforeCleanup(t *testing.T) {
 	})}
 	app := catalogApp{Slug: "demo"}
 	app.URL.Zip = "https://hbb1.oscwii.org/api/contents/demo/demo.zip"
-	job, err := m.start(app)
+	job, err := m.start(app, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestFileResponseRetainsWorkspaceUntilFinished(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(extracted, "boot.dol"), []byte("homebrew"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	job := &installJob{ID: id, Code: "12345678", State: "ready", Workspace: root, Updated: time.Now()}
+	job := &installJob{ID: id, Code: "12345678", State: "ready", Workspace: root, Updated: time.Now(), paid: true}
 	job.Manifest.Files = []installFile{{Path: "apps/demo/boot.dol"}}
 	m.jobs[id] = job
 	m.codes[job.Code] = id
@@ -153,5 +153,80 @@ func TestServerRejectsUnbootableAndFATDuplicatePackages(t *testing.T) {
 		if _, err := extractInstallArchive(zipPath, t.TempDir(), "demo"); err == nil {
 			t.Fatal("accepted incompatible package")
 		}
+	}
+}
+
+// One address may hold maxJobsPerOwner jobs; others still get slots.
+func TestInstallJobsPerOwnerLimit(t *testing.T) {
+	m := newInstallManager()
+	m.root = t.TempDir()
+	block := make(chan struct{})
+	defer close(block)
+	m.client = &http.Client{Transport: installRoundTrip(func(r *http.Request) (*http.Response, error) {
+		select {
+		case <-block:
+		case <-r.Context().Done():
+		}
+		return nil, r.Context().Err()
+	})}
+	app := catalogApp{Slug: "demo"}
+	app.URL.Zip = "https://hbb1.oscwii.org/api/contents/demo/demo.zip"
+	owner := "test-owner-" + t.Name()
+	var jobs []*installJob
+	for i := 0; i < maxJobsPerOwner; i++ {
+		job, err := m.start(app, owner)
+		if err != nil {
+			t.Fatalf("job %d: %v", i, err)
+		}
+		jobs = append(jobs, job)
+	}
+	if _, err := m.start(app, owner); err != errTooManyJobs {
+		t.Fatalf("extra job for the same owner: %v", err)
+	}
+	other, err := m.start(app, owner+"-other")
+	if err != nil {
+		t.Fatalf("another owner was blocked: %v", err)
+	}
+	for _, j := range append(jobs, other) {
+		m.serveHTTP(httptest.NewRecorder(), httptest.NewRequest("POST", "/api/install/"+j.ID+"/cancel", nil), nil)
+	}
+}
+
+// A ready job serves nothing until its title is paid for.
+func TestUnpaidJobServesNothing(t *testing.T) {
+	m := newInstallManager()
+	root := t.TempDir()
+	id := strings.Repeat("b", 48)
+	dir := filepath.Join(root, "extracted", "apps", "demo")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "boot.dol"), []byte("homebrew"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	job := &installJob{ID: id, Code: "87654321", State: "ready", Workspace: root, Updated: time.Now()}
+	job.Manifest.Files = []installFile{{Path: "apps/demo/boot.dol", Size: 8}}
+	m.jobs[id] = job
+	m.codes[job.Code] = id
+	get := func(path string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		m.serveHTTP(w, httptest.NewRequest("GET", path, nil), nil)
+		return w
+	}
+	if w := get("/api/install/" + id + "/manifest"); w.Code != 409 {
+		t.Fatalf("unpaid manifest: %d", w.Code)
+	}
+	if w := get("/api/install/" + id + "/file/apps/demo/boot.dol"); w.Code != 409 {
+		t.Fatalf("unpaid file: %d", w.Code)
+	}
+	if w := get("/api/install/wii/" + job.Code); !strings.Contains(w.Body.String(), "STATE preparing") || strings.Contains(w.Body.String(), "boot.dol") {
+		t.Fatalf("unpaid plan: %q", w.Body.String())
+	}
+	job.markPaid()
+	if w := get("/api/install/" + id + "/file/apps/demo/boot.dol"); w.Code != 200 {
+		t.Fatalf("paid file: %d", w.Code)
+	}
+	if w := get("/api/install/wii/" + job.Code); !strings.Contains(w.Body.String(), "STATE ready") || !strings.Contains(w.Body.String(), "boot.dol") {
+		t.Fatalf("paid plan: %q", w.Body.String())
 	}
 }

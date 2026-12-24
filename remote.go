@@ -11,6 +11,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -22,7 +23,10 @@ const (
 	linkTTL         = 10 * time.Minute
 	linkMinInterval = 10 * time.Second
 	linkFailLimit   = 8
-	linkGlobalLimit = 300
+	// Codes are 40-bit and live 10 minutes, so even 3000 wrong tries per
+	// window across all clients have no real chance; a lower global cap only
+	// let a few hundred addresses lock linking for everyone.
+	linkGlobalLimit = 3000
 	remoteCookie    = "shroombrew_remote"
 )
 
@@ -88,7 +92,7 @@ func redeemLinkCode(ctx context.Context, raw, ip string) (string, error) {
 	if isBanned(ctx, ip) {
 		return "", errBanned
 	}
-	bi, bg := hmacHex("link-ip", ipBucket(ip)), "link-global"
+	bi, bg := hmacHex("link-ip", linkBucket(ip)), "link-global"
 	for _, c := range []struct {
 		b string
 		n int
@@ -222,3 +226,13 @@ func clearRemoteCookie(w http.ResponseWriter, r *http.Request) {
 }
 
 var errNoWallet = errors.New("no wallet")
+
+// linkBucket groups IPv6 clients by /48 (one site's allocation) for the
+// link-code lockout, since a single site can rotate through 65536 /64s.
+func linkBucket(ip string) string {
+	p := net.ParseIP(ip)
+	if p == nil || p.To4() != nil {
+		return ipBucket(ip)
+	}
+	return p.Mask(net.CIDRMask(48, 128)).String() + "/48"
+}

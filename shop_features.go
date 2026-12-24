@@ -13,11 +13,11 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/Markthegamer108/wii-shroombrew-channel/internal/channelpkg"
 	"github.com/jackc/pgx/v4"
 )
 
@@ -72,6 +72,18 @@ func (s *storefront) featureHandler(next http.Handler) http.Handler {
 			http.NotFound(w, r)
 			return
 		}
+		// A title's page is keyed by its catalogue ID. Download pages send the
+		// console back with the ID of the release it installed (a region's,
+		// or Photo Channel 1.1's real system title instead of the shop's
+		// dummy one), so point those at the title's own page.
+		if r.URL.Path == "/oss/serv/B_05.html" && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
+			if primary, ok := s.primaryTitleID(r.URL.Query().Get("titleId")); ok {
+				q := r.URL.Query()
+				q.Set("titleId", primary)
+				http.Redirect(w, r, r.URL.Path+"?"+q.Encode(), http.StatusFound)
+				return
+			}
+		}
 		if strings.HasPrefix(r.URL.Path, "/community/api/") || r.URL.Path == "/healthz" || strings.HasPrefix(r.URL.Path, "/archive-shop/assets/") {
 			if pagesCORS(w, r) {
 				return
@@ -97,10 +109,49 @@ func (s *storefront) featureHandler(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 		case r.URL.Path == "/shroombrew-compat.js":
 			data, _ := shopFiles.ReadFile("shop/compat.js")
+			if publicPreview(r) {
+				extra, _ := shopFiles.ReadFile("shop/preview.js")
+				data = append(append(data[:len(data):len(data)], '\n'), extra...)
+			}
 			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
 			// Pages ask for it as compatURL (?v=<hash>); revalidate anyway so a
 			// console holding an old unversioned copy picks up fixes.
 			w.Header().Set("Cache-Control", "no-cache")
+			w.Write(data)
+		case r.URL.Path == "/shroombrew-bgm":
+			// pieces of the day's song for the console's channel (bgm.go)
+			serveBGM(w, r)
+		case r.URL.Path == "/shroombrew-wiifx.js":
+			// The console's special-day effects (compat.js loads them on a Wii).
+			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+			w.Header().Set("Cache-Control", "no-cache")
+			w.Write(wiifxScript(clientIP(r)))
+		case r.URL.Path == "/shroombrew-wiifx-probe":
+			// A test console reports what its browser can do (see wiifx-candidate).
+			if wiifxTester(clientIP(r)) {
+				q := r.URL.RawQuery
+				if len(q) > 2000 {
+					q = q[:2000]
+				}
+				log.Printf("wiifx probe: %s", q)
+			}
+			w.WriteHeader(http.StatusNoContent)
+		case strings.HasPrefix(r.URL.Path, "/shroombrew-wiifx/") && (strings.HasSuffix(r.URL.Path, ".png") || strings.HasSuffix(r.URL.Path, ".js")):
+			ip := clientIP(r)
+			data, err := wiifxPicture(ip, strings.TrimPrefix(r.URL.Path, "/shroombrew-wiifx/"))
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
+			w.Header().Set("Content-Type", "image/png")
+			if strings.HasSuffix(r.URL.Path, ".js") {
+				w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+			}
+			if wiifxTester(ip) {
+				w.Header().Set("Cache-Control", "no-cache")
+			} else {
+				w.Header().Set("Cache-Control", "public, max-age=86400")
+			}
 			w.Write(data)
 		case strings.HasPrefix(r.URL.Path, "/community/api/"):
 			s.communityAPI(w, r)
@@ -159,6 +210,12 @@ func (s *storefront) featureHandler(next http.Handler) http.Handler {
 			return
 		case (r.URL.Path == "/" || r.URL.Path == "/startup") && r.Method == http.MethodGet && isWiiShopUA(r):
 			s.connectingPage(w, r)
+		case strings.HasPrefix(r.URL.Path, "/shroombrew-pc-code/") && r.Method == http.MethodGet:
+			// a failed download asks for a PC code (pc_install.go)
+			s.pcCode(w, r)
+		case strings.HasPrefix(r.URL.Path, "/d/") && r.Method == http.MethodGet:
+			// shop.shroombrew.org/d/<code>: install on Dolphin from a PC
+			s.pcCodePage(w, r)
 		case r.URL.Path == "/language":
 			s.setLanguage(w, r)
 		case r.URL.Path == "/shroombrew-season.js" || r.URL.Path == "/shroombrew-fx.js":
@@ -167,9 +224,13 @@ func (s *storefront) featureHandler(next http.Handler) http.Handler {
 			s.freePointsPage(w, r)
 		case strings.HasPrefix(r.URL.Path, "/points/"):
 			s.pointsFlow(w, r)
+		case (r.URL.Path == "/oss/serv/S_01.html" || r.URL.Path == "/oss/serv/S_01.jsp") && isWiiClient(r):
+			// "Back" and "Quit" of Nintendo's account pages lead to the archived
+			// Settings page, whose list is empty; the shop's own took its place.
+			http.Redirect(w, r, "/settings", http.StatusSeeOther)
 		case strings.HasPrefix(r.URL.Path, "/settings/pc"):
 			s.parentalPage(w, r)
-		case r.URL.Path == "/help" || r.URL.Path == "/activity" || r.URL.Path == "/downloaded" || r.URL.Path == "/settings" || r.URL.Path == "/controllers" || r.URL.Path == "/news" || r.URL.Path == "/oss/serv/W_02.html":
+		case r.URL.Path == "/help" || r.URL.Path == "/activity" || r.URL.Path == "/downloaded" || r.URL.Path == "/settings" || r.URL.Path == "/controllers" || r.URL.Path == "/news":
 			s.featureInfo(w, r)
 		case strings.HasPrefix(r.URL.Path, "/wii-install/title/"):
 			id := strings.ToUpper(strings.TrimPrefix(r.URL.Path, "/wii-install/title/"))
@@ -179,7 +240,7 @@ func (s *storefront) featureHandler(next http.Handler) http.Handler {
 				return
 			}
 			app = s.regionApp(app, r)
-			if r.Method == http.MethodGet && isWiiClient(r) && s.hasNativeSDPackage(app) {
+			if r.Method == http.MethodGet && isWiiClient(r) && s.hasNativeSDPackage(app) && s.mayDownload(r, app) {
 				// The title page picks the destination: the Wii System
 				// Memory / SD Card choice for channels, or the SD
 				// installer for packages that are one.
@@ -203,8 +264,13 @@ func (s *storefront) featureHandler(next http.Handler) http.Handler {
 				slug := strings.TrimPrefix(r.URL.Path, "/api/install/native/")
 				app, exists := s.bySlug[slug]
 				if exists {
-					manifest, err := channelpkg.Load(s.channelsRoot, strings.ToLower(classicTitleIDForApp(app)))
-					if err == nil && channelPackageMatches(app, manifest) {
+					app = s.regionApp(app, r)
+					if _, err := s.loadAppPackage(app); err == nil {
+						// Direct installs skip the checkout: free or owned titles only.
+						if !s.mayDownload(r, app) {
+							http.Error(w, "Buy this title in the Wii Shop Channel first", http.StatusPaymentRequired)
+							return
+						}
 						next.ServeHTTP(w, r)
 						return
 					}
@@ -263,17 +329,23 @@ func rewriteSiteRoute(w http.ResponseWriter, r *http.Request) bool {
 
 func shopLink(url, text string) string { return uiButton(url, text) }
 
-// healthSafetyURL points a finished game download at B_13 and carries the
-// title page to return to after the warning. Channels and homebrew skip it,
-// as the original shop did.
-func healthSafetyURL(app catalogApp) string {
-	switch app.Category {
-	case "Virtual Console", "WiiWare", "DLC":
-		id := classicTitleIDForApp(app)
-		back := "/oss/serv/B_05.html?titleId=" + id
-		return "/oss/serv/B_13.html?titleId=" + id + "&back=" + url.QueryEscape(back)
+// mayDownload reports whether this console's wallet can go straight to the
+// download: the title is free or already bought. Anything else goes through
+// the checkout (B_08/B_09) first, even when its channel is already built.
+func (s *storefront) mayDownload(r *http.Request, app catalogApp) bool {
+	if classicPriceFor(app) == 0 {
+		return true
 	}
-	return ""
+	if s.ownsTitle != nil {
+		return s.ownsTitle(r, app.Slug)
+	}
+	c, err := r.Cookie("shroombrew_wallet")
+	if err != nil || !validWalletID(c.Value) || pool == nil {
+		return false
+	}
+	var owned bool
+	err = pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM shroombrew_purchases WHERE wallet=$1 AND slug=$2)`, c.Value, app.Slug).Scan(&owned)
+	return err == nil && owned
 }
 
 func (s *storefront) checkout(w http.ResponseWriter, r *http.Request, app catalogApp) {
@@ -328,18 +400,34 @@ func (s *storefront) checkout(w http.ResponseWriter, r *http.Request, app catalo
 				http.Error(w, "Wallet unavailable", 500)
 				return
 			}
-			writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Mode: "pc", Name: app.Name, Balance: points, Action: "/download-file/" + app.Slug, FSBlocks: s.channelFSBlocks(app), Back: "/oss/serv/B_05.html?titleId=" + classicTitleIDForApp(app), Health: healthSafetyURL(app), TitleID: classicTitleIDForApp(app), TitleVersion: app.Shop.Version, FreeBlocks: 2163})
+			writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Mode: "pc", Name: app.Name, Balance: points, Action: "/download-file/" + app.Slug, FSBlocks: s.channelFSBlocks(app), Back: "/oss/serv/B_05.html?titleId=" + classicTitleIDForApp(app), TitleID: classicTitleIDForApp(app), TitleVersion: app.Shop.Version, FreeBlocks: 2163})
 			return
 		}
 		// Apps that fit a channel are downloaded by the Shop's own native
 		// installer. The channel is built here, before any points are taken.
+		if app.Licensed && (!s.installable(app) || needsMissingIOS(r, app)) {
+			writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "This software is not available for this console. No points were charged."})
+			return
+		}
 		if canSynthesize(app) {
 			if !s.hasNativeSDPackage(app) {
-				if err = s.ensureChannel(r.Context(), app); err != nil {
-					log.Printf("channel for %s: %v", app.Slug, err)
-					writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "The channel could not be prepared. No points were charged."})
+				ready, prepareErr := s.prepareInTime(r.Context(), app, func() catalogApp {
+					if base, ok := s.bySlug[app.Slug]; ok {
+						return s.regionApp(base, r)
+					}
+					return app
+				})
+				if prepareErr == errStillPreparing {
+					writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "This software is still being prepared. No points were charged. Please try again in a minute."})
 					return
 				}
+				if prepareErr != nil {
+					// Only a source server that is down gets here: a broken
+					// release is replaced or taken out of the shop.
+					writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "This software cannot be downloaded at the moment. No points were charged. Please try again later."})
+					return
+				}
+				app = ready
 			}
 			if err = purchaseOnce(r.Context(), id, app.Slug, price); err != nil {
 				http.Error(w, "Not enough points or wallet unavailable. Add points and retry.", 409)
@@ -353,10 +441,20 @@ func (s *storefront) checkout(w http.ResponseWriter, r *http.Request, app catalo
 			http.Redirect(w, r, "/native-ec/title/"+classicTitleIDForApp(app), http.StatusSeeOther)
 			return
 		}
-		job, err := s.installs.start(app)
+		// The ZIP job is the homebrew SD installer; it has no destination
+		// choice. A WiiWare/VC game must never fall into it unpatched.
+		if isWiimmfiWADGame(app) {
+			log.Printf("channel for %s: no Wiimmfi recipe (title %q version %d)", app.Slug, app.Shop.TitleId, app.Shop.Version)
+			writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "This software is not available. No points were charged."})
+			return
+		}
+		job, err := s.installs.start(app, installOwner(r))
 		if err != nil {
 			writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "The package is unavailable. No points were charged."})
 			return
+		}
+		if price == 0 { // free or already owned: nothing left to pay
+			job.markPaid()
 		}
 		if _, err = pool.Exec(r.Context(), `INSERT INTO shroombrew_download_requests(id,wallet,slug) VALUES($1,$2,$3)`, job.ID, id, app.Slug); err != nil {
 			http.Error(w, "Download unavailable", 500)
@@ -482,6 +580,7 @@ func (s *storefront) downloadFlow(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Not enough points or wallet unavailable", 409)
 			return
 		}
+		job.markPaid()
 		recordPurchaseVersion(r.Context(), id, app.Slug, app.Shop.Version)
 		awardPlayPoints(r.Context(), id, app.Slug)
 		points, err := walletBalance(id)
@@ -489,7 +588,7 @@ func (s *storefront) downloadFlow(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Wallet unavailable", 500)
 			return
 		}
-		writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Mode: "installer", Code: job.Code, Name: app.Name, Balance: points, Back: "/oss/serv/B_05.html?titleId=" + classicTitleIDForApp(app), Health: healthSafetyURL(app), FreeBlocks: 2163, Job: job.ID})
+		writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Mode: "installer", Code: job.Code, Name: app.Name, Balance: points, Back: "/oss/serv/B_05.html?titleId=" + classicTitleIDForApp(app), FreeBlocks: 2163, Job: job.ID})
 		return
 	}
 	if parts[0] == "zip" && r.Method == http.MethodPost {
@@ -546,6 +645,7 @@ func (s *storefront) downloadFlow(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Not enough points or wallet unavailable. Add points and retry.", 409)
 			return
 		}
+		job.markPaid()
 		recordPurchaseVersion(r.Context(), id, app.Slug, app.Shop.Version)
 		w.Header().Set("Content-Type", "application/zip")
 		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="Shroombrew-%s.zip"`, app.Slug))
@@ -566,7 +666,7 @@ func (s *storefront) downloadFlow(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Wallet unavailable", 500)
 		return
 	}
-	writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, CSRF: csrfToken(id), Action: "/shop-download/zip/" + job.ID, Back: "/oss/serv/B_05.html?titleId=" + classicTitleIDForApp(app), Health: healthSafetyURL(app), FreeBlocks: 2163, Job: job.ID, State: state})
+	writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, CSRF: csrfToken(id), Action: "/shop-download/zip/" + job.ID, Back: "/oss/serv/B_05.html?titleId=" + classicTitleIDForApp(app), FreeBlocks: 2163, Job: job.ID, State: state})
 }
 
 func purchaseOnce(ctx context.Context, wallet, slug string, price int) error {
@@ -693,6 +793,78 @@ func (s *storefront) hasNativeSDPackage(app catalogApp) bool {
 	if os.Getenv("SHROOMBREW_DIRECT_SD") != "1" || os.Getenv("SHROOMBREW_NATIVE_EC") != "1" {
 		return false
 	}
-	manifest, err := channelpkg.Load(s.channelsRoot, strings.ToLower(classicTitleIDForApp(app)))
-	return err == nil && channelPackageMatches(app, manifest)
+	_, err := s.loadAppPackage(app)
+	return err == nil
+}
+
+// Trying out the console's special-day effects without touching anyone else:
+// the consoles listed in ./wiifx-test (one address per line) get the
+// candidate in ./wiifx-candidate/ (wiifx.js and its pictures) instead of the
+// built-in shop/wiifx.js, and ./wiifx-date (YYYY-MM-DD) as their date. Every
+// other console keeps getting the built-in effects.
+func wiifxTester(ip string) bool {
+	data, err := os.ReadFile("wiifx-test")
+	if err != nil {
+		return false
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if l := strings.TrimSpace(line); l != "" && l == ip {
+			return true
+		}
+	}
+	return false
+}
+
+var (
+	wiifxDateRe = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
+	wiifxFileRe = regexp.MustCompile(`^[a-z0-9-]+\.(png|js)$`)
+)
+
+// wiifxBuiltin is what a console runs for the special days: the browser's own
+// shop/fx.js, after shop/wiifx-shim.js (what Opera 9.30 lacks) and before
+// shop/wiifx.js (the looks it can't draw with CSS).
+func wiifxBuiltin() []byte {
+	var out []byte
+	for _, name := range []string{"shop/wiifx-shim.js", "shop/fx.js", "shop/wiifx.js", "shop/wiifx-bgm.js"} {
+		data, _ := shopFiles.ReadFile(name)
+		out = append(append(out, data...), '\n')
+	}
+	return out
+}
+
+// wiifxScript is the effects script for this console: the candidate (with the
+// test date in front) for a tester, the built-in one for everyone else.
+func wiifxScript(ip string) []byte {
+	builtin := wiifxBuiltin()
+	if !wiifxTester(ip) {
+		return builtin
+	}
+	script, err := os.ReadFile("wiifx-candidate/wiifx.js")
+	if err != nil {
+		script = builtin
+	}
+	if data, err := os.ReadFile("wiifx-date"); err == nil {
+		if d := strings.TrimSpace(string(data)); wiifxDateRe.MatchString(d) {
+			script = append([]byte("var shroomFXDate = \""+d+"\";\n"), script...)
+		}
+	}
+	return script
+}
+
+// wiifxPicture finds an effects picture: the candidate's first for a tester.
+// Testers can also load the candidate's .js helpers (test tools only exist
+// there, never in the built-in effects).
+func wiifxPicture(ip, name string) ([]byte, error) {
+	if !wiifxFileRe.MatchString(name) {
+		return nil, os.ErrNotExist
+	}
+	if wiifxTester(ip) {
+		if data, err := os.ReadFile("wiifx-candidate/" + name); err == nil {
+			return data, nil
+		}
+	}
+	if strings.HasSuffix(name, ".js") {
+		return nil, os.ErrNotExist
+	}
+	return shopFiles.ReadFile("shop/wiifx/" + name)
 }

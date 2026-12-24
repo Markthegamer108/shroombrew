@@ -5,6 +5,12 @@ var shroomNativeAPI = {
   ec: typeof ECommerceInterface !== 'undefined' ? ECommerceInterface : null
 };
 if (typeof window.trace !== 'function') window.trace = function() {};
+// A Wii U in Wii mode (vWii) says so; the server hides what cannot run there.
+try { if (shroomNativeAPI.shop && new shroomNativeAPI.shop().isCompatibleMode) document.cookie = 'shroombrew_vwii=1; path=/'; } catch (e) {}
+// Opera 9.30 has no console, and oss.js's trace() calls console.log. On a console
+// every trace() threw, which stopped the connecting page before it ever asked
+// the server whether it was registered.
+if (typeof window.console === 'undefined') window.console = { log: function() {}, info: function() {}, warn: function() {}, error: function() {} };
 // The archived Wii Point Clicker stores its counters through the shell.
 if (typeof window.getValue !== 'function') window.getValue = function(key) { try { return window[key]; } catch (e) { return null; } };
 if (typeof window.setValue !== 'function') window.setValue = function(key, value) { try { window[key] = value; } catch (e) {} };
@@ -70,6 +76,66 @@ if (shroomNativeClient && typeof wiiShop !== 'undefined') {
   try { shroomNativeHandle = new wiiShop(); } catch (e) {}
   setInterval(function() { try { if (shroomNativeHandle) { var waiting = shroomNativeHandle.connecting; } } catch(e) {} }, 30000);
 }
+// The channel paints the widescreen margins itself. Its default wallpaper (0)
+// is a blue gradient with two dotted rules that continue each page's own
+// rules. W_01 has no rules, so it gets wallpaper 2, the same gradient without
+// the dots, as Nintendo's W_01 did. The wallpaper belongs to the channel, not
+// the page, so every other page puts the default back first thing; a page that
+// wants another one (the manual viewer) still sets it later in initPage.
+if (shroomNativeHandle) {
+  try {
+    if ('setWallpaper' in shroomNativeHandle) shroomNativeHandle.setWallpaper(location.pathname.indexOf('/W_01') !== -1 ? 2 : 0);
+  } catch (e) {}
+}
+// The HOME Menu (with reset and power). The connecting pages switch it off,
+// and Nintendo's pages switched it back on in initPageCommon(): off on the
+// pages oss.js's isHRPDisablePage() lists (buying, downloading), on
+// everywhere else. The captured pages have that call commented out, so after
+// the first connecting page the HOME button only showed the "not now" icon
+// for the rest of the session. Done here once the page's own onload has run.
+// The download steps under /native-ec/ stand in for B_09/B_10: off there.
+function shroomHomeMenu() {
+  if (!shroomNativeHandle) return;
+  try {
+    var off;
+    if (location.pathname.indexOf('/native-ec/') === 0) off = true;
+    else if (typeof isHRPDisablePage === 'function') off = isHRPDisablePage();
+    else return;
+    if (off) shroomNativeHandle.disableHRP(); else shroomNativeHandle.enableHRP();
+  } catch (e) {}
+}
+if (window.addEventListener) window.addEventListener('load', function() { setTimeout(shroomHomeMenu, 0); }, false);
+else if (window.attachEvent) window.attachEvent('onload', function() { setTimeout(shroomHomeMenu, 0); });
+// Opera 9.30 has no window.onerror either, so a script error on a console fails
+// silently and the page just stops. Report errors from page setup and from the
+// shop's operation callbacks (finishOp calls them by name) to the server, where
+// the request shows up in the access log. At most 10 per page.
+var shroomErrors = 0;
+function shroomReportError(where, e) {
+  if (!shroomNativeClient || ++shroomErrors > 10) return;
+  try {
+    var msg = (e && e.message) ? e.message : String(e);
+    (new Image()).src = '/device/jserror?p=' + encodeURIComponent(location.pathname) +
+      '&f=' + encodeURIComponent(where) + '&m=' + encodeURIComponent(msg.substring(0, 200));
+  } catch (e2) {}
+}
+function shroomGuard(name) {
+  var f = window[name];
+  if (typeof f !== 'function' || f.shroomGuarded) return;
+  var g = function() {
+    try { return f.apply(this, arguments); } catch (e) { shroomReportError(name, e); throw e; }
+  };
+  g.shroomGuarded = true;
+  window[name] = g;
+}
+function shroomGuardPage() {
+  if (!shroomNativeClient) return;
+  shroomGuard('initPage');
+  for (var k in window) {
+    try { if (/^on[A-Z]\w*Done$/.test(k)) shroomGuard(k); } catch (e) {}
+  }
+}
+if (document.addEventListener) document.addEventListener('DOMContentLoaded', shroomGuardPage, false);
 // Never install the desktop EC shim on a console: the channel provides the
 // native ECommerceInterface before the page loads.
 if (typeof window.ECommerceInterface === 'undefined' &&
@@ -130,7 +196,10 @@ function shroomInstallBridge() {
   if (!window.shroomBridgeTraced) {
     window.shroomBridgeTraced = true;
     // The native Shop ignores input while it is waiting; release it once the page is ready.
-    if (shroomNativeAPI.shop) { try { new shroomNativeAPI.shop().endWaiting(); } catch (e) {} }
+    // Connecting pages keep their spinner: they stop it themselves when done.
+    var connecting = false;
+    try { connecting = typeof isConnectingPage === 'function' && isConnectingPage(); } catch (e) {}
+    if (shroomNativeAPI.shop && !connecting) { try { new shroomNativeAPI.shop().endWaiting(); } catch (e) {} }
   }
   // Bracket form: "goto" is reserved in ES3, and using it after a dot stops the console's Opera parsing this file.
   if (typeof window.shroomGoto === 'function') window['goto'] = window.shroomGoto;
@@ -138,7 +207,13 @@ function shroomInstallBridge() {
   window.showOldPage = window.showPage;
   window.showBack = shroomBack;
   window.showHome = function() { shroomNavigate('/oss/serv/W_03.html'); };
-  window.showHelp = function() { shroomNavigate('/help'); };
+  // Shopping Guide: Nintendo's own Wii Shop Channel manual (showManual of
+  // the shop's title). Its Back bar returns to the page it was opened from.
+  window.shroomShowGuide = function() {
+    try { document.cookie = 'sbManRet=' + encodeURIComponent(location.pathname + location.search) + '; path=/'; } catch (e) {}
+    shroomNavigate('/manual?titleId=0001000248414241');
+  };
+  window.showHelp = window.shroomShowGuide;
   window.showPoints = function() { shroomNavigate('/points'); };
   window.showTransactions = function() { shroomNavigate('/activity'); };
   window.showSettings = function() { shroomNavigate('/settings'); };
@@ -152,14 +227,14 @@ function shroomInstallBridge() {
   };
   var help = document.getElementById('helplink');
   if (help) {
-    help.href = '/help';
-    help.onclick = function() { shroomNavigate('/help'); return false; };
+    help.href = '/manual?titleId=0001000248414241';
+    help.onclick = function() { shroomShowGuide(); return false; };
   }
   var manual = document.getElementById('ManualImageID');
   if (manual) manual.onclick = function(event) {
     if (event) event.cancelBubble=true;
     if (window.event) window.event.cancelBubble=true;
-    shroomNavigate('/help'); return false;
+    shroomShowGuide(); return false;
   };
   if (typeof ec !== 'undefined' && ec) {
     try {
@@ -259,7 +334,7 @@ function shroomRegisterDevice() {
     var f = function (k) { try { var v = i[k]; return (v === null || typeof v === 'undefined') ? '' : String(v); } catch (e1) { return ''; } };
     var body = 'd=' + encodeURIComponent(f('deviceId')) + '&s=' + encodeURIComponent(f('serial')) +
       '&w=' + encodeURIComponent(f('wirelessMACAddr')) + '&b=' + encodeURIComponent(f('bluetoothMACAddr')) +
-      '&l=' + encodeURIComponent(f('language')) + '&c=' + encodeURIComponent(f('country')) + '&r=' + encodeURIComponent(f('region'));
+      '&t=' + encodeURIComponent(f('deviceToken')) + '&a=' + encodeURIComponent(f('accountId')) + '&l=' + encodeURIComponent(f('language')) + '&c=' + encodeURIComponent(f('country')) + '&r=' + encodeURIComponent(f('region'));
     var x = new XMLHttpRequest();
     x.open('POST', '/device/register', true);
     x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
@@ -275,7 +350,11 @@ function shroomRegisterDevice() {
       document.cookie = 'shroombrew_reg=1; path=/'; // session cookie: once per launch
       // The first page of a launch was built before we knew the language; once the
       // server confirms it, redraw this page one time in the right language.
-      if (x.responseText.indexOf('"changed":true') !== -1 && document.cookie.indexOf('shroombrew_rl=1') === -1) {
+      // Not on the connecting pages: they have a request of the console's own
+      // under way, and reloading in the middle of it could leave the channel
+      // waiting forever. The page after them is drawn in the right language.
+      if (!/\/(CheckRegistered|CheckBalance|Register)\./i.test(location.pathname) &&
+          x.responseText.indexOf('"changed":true') !== -1 && document.cookie.indexOf('shroombrew_rl=1') === -1) {
         document.cookie = 'shroombrew_rl=1; path=/';
         location.reload();
         return;
@@ -303,3 +382,7 @@ function shroomConsoleBanner(i, name, count, img) {
   var col = i % 2;
   return '<div id="banner0' + (i + 1) + '" style="position:absolute; left:' + (col * 244) + 'px; top:' + (1 + row * 92) + '.0px; width:244px; height:91px; z-index:5;"><img src="/oss/oss/common/images//banner/B_04_halfB_consolebannerE_a.png" width="244" height="91" id="Image0' + (i + 1) + '" /></div><div id="logo0' + (i + 1) + '" style="position:absolute; left:' + (11 + col * 244) + 'px; top:' + (9 + row * 92) + '.0px; width:110px; height:52px; z-index:6;">' + logo + '</div><div id="word0' + (i + 1) + '" style="position:absolute; left:' + (11 + col * 244) + 'px; top:' + (62 + row * 92) + '.0px; width:225px; height:20px; z-index:6; overflow: hidden;"><table width="100%" height="100%"><tr><td align="left" valign="top"><span class="contentsBlack">' + label + '</span></td></tr></table></div><div id="hit0' + (i + 1) + '-01" style="position:absolute; left:' + (122 + col * 244) + 'px; top:' + (25 + row * 92) + '.0px; width:76px; height:16px; z-index:6;"><table width="100%" height="100%"><tr><td align="right" valign="top"><span class="contentsBlack">Titles:</span></td></tr></table></div><div id="hit0' + (i + 1) + '-02" style="position:absolute; left:' + (198 + col * 244) + 'px; top:' + (25 + row * 92) + '.0px; width:31px; height:16px; z-index:6;"><table width="100%" height="100%"><tr><td align="right" valign="top"><span class="contentsBlack">' + total + '</span></td></tr></table></div><div id="spacer0' + (i + 1) + '" style="position:absolute; left:' + (col * 244) + 'px; top:' + (1 + row * 92) + '.0px; width:244px; height:91px; z-index:7;"><a href="javascript:showPage(\'B_04.html?p=1&vc=true&platform=' + platform + '\')"><img src="/oss/oss/common/images//spacer.gif" name="Image0' + (i + 1) + 's" width="244" height="91" border="0" id="Image0' + (i + 1) + 's" onmouseover="MM_swapImage(\'Image0' + (i + 1) + '\',\'\',\'/oss/oss/common/images//banner/B_04_halfB_consolebannerE_b.png\',1);snd.playSE( cSE_Forcus );" onmouseout="MM_swapImgRestore()" onclick="snd.playSE(cSE_Decide);" /></a></div>';
 }
+// The console's special-day effects (shop/wiifx.js). Browsers get shop/fx.js
+// from the preview shell instead. This runs while the page is still being read,
+// so document.write adds the script right here.
+if (/Nintendo Wii/.test(navigator.userAgent) && !window.shroomFX) document.write('<script type="text/javascript" src="/shroombrew-wiifx.js"><\/script>');

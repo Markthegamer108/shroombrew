@@ -18,8 +18,8 @@ import (
 
 var secretKey []byte
 
-// initSecrets loads (or creates) the server secret used to key every hash we
-// store about consoles, cards and addresses. Losing the file orphans them, so
+// initSecrets loads (or creates) the server secret used to key every stored
+// hash of consoles, cards and addresses. Losing the file orphans them, so
 // it is never silently replaced.
 func initSecrets() error {
 	path := os.Getenv("SHROOMBREW_SECRET_FILE")
@@ -157,8 +157,9 @@ func ipBucket(ip string) string {
 }
 
 type rateLimiter struct {
-	mu   sync.Mutex
-	hits map[string][]time.Time
+	mu        sync.Mutex
+	hits      map[string][]time.Time
+	lastSweep time.Time
 }
 
 func newRateLimiter() *rateLimiter { return &rateLimiter{hits: map[string][]time.Time{}} }
@@ -169,11 +170,17 @@ func (l *rateLimiter) allow(key string, limit int, window time.Duration) bool {
 	now := time.Now()
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if len(l.hits) > 20000 { // keep memory bounded under a flood of distinct keys
+	// Keep memory bounded under a flood of distinct keys, sweeping at most
+	// once a second so the flood doesn't turn every request into a scan.
+	if len(l.hits) > 20000 && now.Sub(l.lastSweep) > time.Second {
+		l.lastSweep = now
 		for k, v := range l.hits {
 			if len(v) == 0 || now.Sub(v[len(v)-1]) > window {
 				delete(l.hits, k)
 			}
+		}
+		if len(l.hits) > 50000 { // still flooded: forget the oldest state
+			l.hits = map[string][]time.Time{}
 		}
 	}
 	keep := l.hits[key][:0]
@@ -188,6 +195,32 @@ func (l *rateLimiter) allow(key string, limit int, window time.Duration) bool {
 	}
 	l.hits[key] = append(keep, now)
 	return true
+}
+
+// undo takes back the newest hit recorded for key.
+func (l *rateLimiter) undo(key string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if n := len(l.hits[key]); n > 1 {
+		l.hits[key] = l.hits[key][:n-1]
+	} else {
+		delete(l.hits, key)
+	}
+}
+
+// blocked reports whether key already has limit hits within window, without
+// recording one (for limits that only count failures).
+func (l *rateLimiter) blocked(key string, limit int, window time.Duration) bool {
+	now := time.Now()
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	n := 0
+	for _, t := range l.hits[key] {
+		if now.Sub(t) < window {
+			n++
+		}
+	}
+	return n >= limit
 }
 
 var apiLimiter = newRateLimiter()

@@ -2,14 +2,23 @@ package main
 
 // Console registration. The shop client's JavaScript can read the console's
 // device info (device id, serial, MAC addresses, system language). The page
-// posts it here once per launch. We derive a keyed hash from it, look up the
-// wallet that belongs to that console and hand it back as the wallet cookie,
+// posts it here once per launch. The server derives a keyed hash from it, looks up the
+// wallet that belongs to that console and hands it back as the wallet cookie,
 // so points and purchases follow the console even if the browser cookie is lost.
 // Raw identifiers are never stored or logged.
+//
+// Device IDs, serials and MAC addresses are not secrets (anyone who has seen
+// the console, or a photo of its sticker, knows them). The wallet is only
+// handed out, or a console claimed, when the request also carries the ECS
+// device token or account ID that IAS Register issued to that console after
+// checking its device certificate.
 
 import (
 	"context"
+	"crypto/subtle"
+	"log"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -53,10 +62,107 @@ func (d deviceInfo) key() string {
 	return hmacHex("device", id, second)
 }
 
+// dolphinSharedDeviceID is the low 32 bits of the device ID in Dolphin's
+// built-in keys. Every Dolphin install without its own keys.bin has it, with
+// the same valid device certificate, so it proves nothing about who is asking.
+const dolphinSharedDeviceID = 0x0403AC68
+
+func sharedDeviceID(id int64) bool { return uint32(id) == dolphinSharedDeviceID }
+
+// Wrong proofs are limited per console and network (deviceProofFailLimit), so
+// a stranger who knows a console's device ID cannot lock that console's own
+// wallet linking, and per console over all networks (deviceProofTotalLimit),
+// so spreading guesses over many addresses does not help: the account ID has
+// about 30 bits.
+const (
+	deviceProofFailLimit  = 10
+	deviceProofTotalLimit = 300
+	deviceProofFailWindow = time.Hour
+)
+
+// reserveDeviceProof counts a proof attempt before it is checked, so parallel
+// guesses cannot slip past the limits. Call release if it was not a wrong one.
+func reserveDeviceProof(l *rateLimiter, id int64, ip string) (release func(), ok bool) {
+	console := strconv.FormatInt(id, 10)
+	near := "devproof:" + hmacHex("devproof", console+"|"+linkBucket(ip))
+	total := "devproof-all:" + hmacHex("devproof", console)
+	if !l.allow(near, deviceProofFailLimit, deviceProofFailWindow) {
+		return nil, false
+	}
+	if !l.allow(total, deviceProofTotalLimit, deviceProofFailWindow) {
+		l.undo(near)
+		return nil, false
+	}
+	return func() { l.undo(near); l.undo(total) }, true
+}
+
+// deviceTokenVerified reports whether the request proves it comes from the
+// console IAS registered under this device ID (and serial, when the page
+// reports one): it must carry that registration's ECS device token or its
+// account ID. IAS hands both out only after checking the console's device
+// certificate. (The shop's script can read accountId; deviceToken is empty
+// on the shop builds seen so far.)
+func deviceTokenVerified(ctx context.Context, info deviceInfo, token, account, ip string) (ok bool, why string, accountID int64) {
+	token, account = strings.TrimSpace(token), strings.TrimSpace(account)
+	id, err := strconv.ParseInt(cleanField(info.ID), 10, 64)
+	switch {
+	case token == "" && (account == "" || account == "0"):
+		return false, "no token or account", 0
+	case err != nil || id <= 0:
+		return false, "bad device id", 0
+	case sharedDeviceID(id):
+		return false, "shared Dolphin identity", 0
+	case pool == nil:
+		return false, "no database", 0
+	}
+	release, allowed := reserveDeviceProof(apiLimiter, id, ip)
+	if !allowed {
+		return false, "too many wrong proofs for this console", 0
+	}
+	wrong := false
+	defer func() {
+		if !wrong {
+			release()
+		}
+	}()
+	serial := cleanField(info.Serial)
+	rows, err := pool.Query(ctx, `SELECT device_token, serial_number, account_id FROM userbase WHERE device_id=$1`, id)
+	if err != nil {
+		return false, "database error", 0
+	}
+	defer rows.Close()
+	why = "unregistered device"
+	for rows.Next() {
+		var stored, rowSerial string
+		var acct int64
+		if rows.Scan(&stored, &rowSerial, &acct) != nil {
+			return false, "database error", 0
+		}
+		match := (token != "" && syncTokenMatches(token, stored)) ||
+			(account != "" && subtle.ConstantTimeCompare([]byte(account), []byte(strconv.FormatInt(acct, 10))) == 1)
+		if !match {
+			why = "wrong token/account"
+			continue
+		}
+		if serial != "" && !serialMatches(rowSerial, serial) {
+			why = "serial mismatch"
+			continue
+		}
+		return true, "matched", acct
+	}
+	if rows.Err() != nil {
+		return false, "database error", 0
+	}
+	wrong = why != "unregistered device"
+	return false, why, 0
+}
+
 // registerDeviceWallet finds or creates the wallet for a console. If the
 // browser already carries an unclaimed wallet (points earned before consoles
 // were recognised) it becomes the console's wallet, so nothing is lost.
-func registerDeviceWallet(ctx context.Context, key, cookieWallet string, info deviceInfo) (wallet, lang string, err error) {
+// accountID is the IAS account the console proved it owns; it is kept so the
+// console's "Remove Wii Shop Channel Account" can find the wallet (forget.go).
+func registerDeviceWallet(ctx context.Context, key, cookieWallet string, info deviceInfo, accountID int64) (wallet, lang string, err error) {
 	tx, err := pool.Begin(ctx)
 	if err != nil {
 		return "", "", err
@@ -96,8 +202,8 @@ func registerDeviceWallet(ctx context.Context, key, cookieWallet string, info de
 			lang = pref // the person chose a language in Settings
 		}
 	}
-	if _, err = tx.Exec(ctx, `UPDATE shroombrew_devices SET language=$2, region=$3, country=$4, last_seen=now() WHERE device_key=$1`,
-		key, lang, cleanField(info.Region), cleanField(info.Country)); err != nil {
+	if _, err = tx.Exec(ctx, `UPDATE shroombrew_devices SET language=$2, region=$3, country=$4, last_seen=now(), account_id=COALESCE(NULLIF($5, 0), account_id) WHERE device_key=$1`,
+		key, lang, cleanField(info.Region), cleanField(info.Country), accountID); err != nil {
 		return "", "", err
 	}
 	return wallet, lang, tx.Commit(ctx)
@@ -112,22 +218,41 @@ func setLangCookie(w http.ResponseWriter, lang string) {
 // group selects which region-locked WAD a title serves, and the country cookie
 // lets regionApp prefer a country-specific release (Germany, France, ...) when
 // one exists. Missing or unknown region falls back to "" (regionFor defaults US).
-func regionGroupForDevice(info deviceInfo) string {
-	switch strings.ToUpper(strings.TrimSpace(info.Region)) {
-	case "US", "EU", "JP", "KR":
-		return strings.ToUpper(strings.TrimSpace(info.Region))
-	}
-	switch strings.ToUpper(strings.TrimSpace(info.Country)) {
+func regionGroupForCountry(country string) string {
+	switch strings.ToUpper(strings.TrimSpace(country)) {
 	case "US", "CA", "MX":
 		return "US"
 	case "JP":
 		return "JP"
 	case "KR":
 		return "KR"
-	case "GB", "DE", "FR", "ES", "IT", "NL", "AU", "AT", "BE", "PT", "SE", "NO", "DK", "FI", "IE", "CH", "PL", "CZ", "GR", "RU":
+	case "GB", "UK", "DE", "FR", "ES", "IT", "NL", "AU", "AT", "BE", "PT", "SE", "NO", "DK", "FI", "IE", "CH", "PL", "CZ", "GR", "RU":
 		return "EU"
 	}
 	return ""
+}
+
+// normalizeRegionGroup accepts both the coarse group used in cookies and the
+// region codes carried by ECS SOAP requests (USA/EUR/JPN/KOR).
+func normalizeRegionGroup(region string) string {
+	switch strings.ToUpper(strings.TrimSpace(region)) {
+	case "US", "USA":
+		return "US"
+	case "EU", "EUR":
+		return "EU"
+	case "JP", "JPN":
+		return "JP"
+	case "KR", "KOR":
+		return "KR"
+	}
+	return ""
+}
+
+func regionGroupForDevice(info deviceInfo) string {
+	if rg := normalizeRegionGroup(info.Region); rg != "" {
+		return rg
+	}
+	return regionGroupForCountry(info.Country)
 }
 
 func setRegionCookies(w http.ResponseWriter, info deviceInfo) {
@@ -170,7 +295,34 @@ func (s *storefront) deviceRegister(w http.ResponseWriter, r *http.Request) {
 	if c, err := r.Cookie("shroombrew_wallet"); err == nil {
 		cookieWallet = c.Value
 	}
-	wallet, lang, err := registerDeviceWallet(r.Context(), key, cookieWallet, info)
+	token, account := r.Form.Get("t"), r.Form.Get("a")
+	ok, why, accountID := deviceTokenVerified(r.Context(), info, token, account, clientIP(r))
+	if !ok {
+		// Not proven: never hand out or claim a console's wallet. The
+		// language and region still follow the console.
+		log.Printf("device register: wallet not linked (%s; token sent %v, account sent %v)", why, strings.TrimSpace(token) != "", strings.TrimSpace(account) != "")
+		lang := wiiLangCode(info.Language, info.Country)
+		if validWalletID(cookieWallet) && pool != nil {
+			var pref string
+			if pool.QueryRow(r.Context(), `SELECT value FROM shroombrew_prefs WHERE wallet=$1 AND key='lang'`, cookieWallet).Scan(&pref) == nil {
+				if _, ok := supportedLangs[pref]; ok {
+					lang = pref
+				}
+			}
+		}
+		setLangCookie(w, lang)
+		setRegionCookies(w, info)
+		// Without a token the shop has not registered yet: let the next page
+		// try again. A wrong token will not get better by retrying.
+		done := 0
+		if strings.TrimSpace(token) != "" || (strings.TrimSpace(account) != "" && strings.TrimSpace(account) != "0") {
+			done = 1
+		}
+		jsonOut(w, 200, map[string]interface{}{"ok": done, "lang": lang, "changed": done == 1 && langFor(r) != lang})
+		return
+	}
+	log.Printf("device register: console verified (token sent %v, account sent %v)", strings.TrimSpace(token) != "", strings.TrimSpace(account) != "")
+	wallet, lang, err := registerDeviceWallet(r.Context(), key, cookieWallet, info, accountID)
 	if err != nil {
 		jsonOut(w, 500, map[string]interface{}{"ok": 0})
 		return

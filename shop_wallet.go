@@ -5,9 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"log"
+	"net"
 	"net/http"
 	"os"
 	"strings"
+	"time"
 )
 
 // Wii Points here are free, local play credits. No Nintendo account or payment is used.
@@ -18,17 +21,63 @@ func initShopWallets() error {
 	return err
 }
 
+// New wallet rows are limited per network. Every request without a wallet
+// cookie (or with a made-up one) used to add a row, so one client could fill
+// the table with empty wallets faster than pruneEmptyWallets removes them.
+// A household creates a handful at most; existing wallets are never limited.
+const (
+	maxNewWalletsPerNet = 60
+	newWalletWindow     = time.Hour
+)
+
+var (
+	errWalletLimit = errors.New("too many new wallets from this network")
+	walletLimiter  = newRateLimiter()
+)
+
 func walletID(w http.ResponseWriter, r *http.Request) (string, error) {
+	value := ""
 	if c, err := r.Cookie("shroombrew_wallet"); err == nil && validWalletID(c.Value) {
-		setWalletCookie(w, r, c.Value) // sliding expiry: every visit renews it
-		return c.Value, nil
+		value = c.Value
+	} else {
+		if value, err = randomHex(16); err != nil {
+			return "", err
+		}
 	}
-	value, err := randomHex(16)
-	if err != nil {
+	if err := ensureWalletRow(r, value); err != nil {
+		if err == errWalletLimit {
+			// No address in the log: the privacy page says it is not stored.
+			log.Printf("wallet: new wallet refused (limit %d per network per %s)", maxNewWalletsPerNet, newWalletWindow)
+		}
 		return "", err
 	}
-	setWalletCookie(w, r, value)
+	setWalletCookie(w, r, value) // sliding expiry: every visit renews it
 	return value, nil
+}
+
+// ensureWalletRow creates the wallet's row if it does not exist yet, counting
+// the creation against the client's network.
+func ensureWalletRow(r *http.Request, id string) error {
+	if pool == nil {
+		return nil
+	}
+	ctx := r.Context()
+	var exists bool
+	if err := pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM shroombrew_wallets WHERE id=$1)`, id).Scan(&exists); err != nil {
+		return err
+	}
+	if exists {
+		return nil
+	}
+	// Public traffic always arrives through nginx with X-Real-IP, so a
+	// loopback address here is the operator's own tools or tests.
+	ip := clientIP(r)
+	if p := net.ParseIP(ip); (p == nil || !p.IsLoopback()) &&
+		!walletLimiter.allow("wallet-new:"+ipBucket(ip), maxNewWalletsPerNet, newWalletWindow) {
+		return errWalletLimit
+	}
+	_, err := pool.Exec(ctx, `INSERT INTO shroombrew_wallets (id) VALUES ($1) ON CONFLICT (id) DO NOTHING`, id)
+	return err
 }
 
 func walletBalance(id string) (int, error) {
@@ -154,6 +203,62 @@ func (s *storefront) simpleInfo(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	content := `<div class="panel plain"><p>` + html.EscapeString(text) + `</p></div><div class="foot"><a class="opt" href="javascript:history.back()">Back</a>` + uiButton("/oss/serv/W_03.html", "Shop Home") + `</div>`
+	body := `<p>` + html.EscapeString(text) + `</p>`
+	if item, ok := pickedNews(r); ok && (r.URL.Path == "/oss/serv/W_02.html" || r.URL.Path == "/news") {
+		body = newsHTML(item, "en")
+	}
+	content := `<div class="panel plain">` + body + `</div><div class="foot"><a class="opt" href="javascript:history.back()">Back</a>` + uiButton("/oss/serv/W_03.html", "Shop Home") + `</div>`
 	writeShopPage(w, title, content)
+}
+
+// pruneEmptyWallets deletes wallet rows that hold no points, have not changed
+// for two days and that no other table refers to. Reading a balance creates
+// the row, so every cookie-less request used to leave one behind. A deleted
+// row is the same as one never created: the next visit makes it again.
+// The referring tables come from the database's own foreign keys, so a
+// wallet anything points at is never touched.
+func pruneEmptyWallets(ctx context.Context) (int64, error) {
+	rows, err := pool.Query(ctx, `
+	 SELECT quote_ident(n.nspname) || '.' || quote_ident(t.relname), quote_ident(a.attname)
+	   FROM pg_constraint c
+	   JOIN pg_class t ON t.oid = c.conrelid
+	   JOIN pg_namespace n ON n.oid = t.relnamespace
+	   JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey)
+	  WHERE c.contype = 'f' AND c.confrelid = 'shroombrew_wallets'::regclass`)
+	if err != nil {
+		return 0, err
+	}
+	var guards []string
+	for rows.Next() {
+		var table, column string
+		if err := rows.Scan(&table, &column); err != nil {
+			rows.Close()
+			return 0, err
+		}
+		guards = append(guards, fmt.Sprintf(" AND NOT EXISTS (SELECT 1 FROM %s x WHERE x.%s = w.id)", table, column))
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	res, err := pool.Exec(ctx, `DELETE FROM shroombrew_wallets w WHERE w.points = 0 AND w.updated_at < now() - interval '2 days'`+strings.Join(guards, ""))
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected(), nil
+}
+
+func startWalletPruner() {
+	go func() {
+		for {
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			if n, err := pruneEmptyWallets(ctx); err != nil {
+				log.Printf("wallet prune: %v", err)
+			} else if n > 0 {
+				log.Printf("wallet prune: removed %d empty wallets", n)
+			}
+			cancel()
+			time.Sleep(time.Hour)
+		}
+	}()
 }

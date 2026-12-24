@@ -1,6 +1,10 @@
 /* Shroombrew account adapter for original captured B_08/B_09/B_10/P_01 markup. ES3. */
 (function () {
  var d=archiveShop;
+ // HOME Menu, reset and power, as Nintendo's initPageCommon() set them: off
+ // while buying and downloading (oss.js isHRPDisablePage: B_09, B_10, ...),
+ // on elsewhere (B_08, the Wii Points pages). These pages don't load compat.js.
+ try{if(typeof wiiShop!=='undefined'){var hrp=new wiiShop();if(/^(B_09|B_10|B_13|B_19|B_22|B_26|S_02|S_06|S_09|S_10)/.test(d.Page||''))hrp.disableHRP();else hrp.enableHRP();}}catch(e){}
   // Translations: d.D maps the English text used on these pages to the console's language.
   function L(s,v){var r=(d.D&&d.D[s])||s;if(v)for(var k in v)if(Object.prototype.hasOwnProperty.call(v,k))r=r.split('{'+k+'}').join(String(v[k]));return r;}
   function translateStatic(n){
@@ -118,9 +122,17 @@
   var status=document.createElement('div');status.id='archiveStatus';document.body.appendChild(status);
   var note=document.createElement('div');note.id='archiveNote';document.body.appendChild(note);
   status.style.top='148px';
-  text('archiveNote',L('Preparing software for your SD card.'));
+  var prepText=d.Destination==='nand'?'Preparing software for your Wii System Memory.':'Preparing software for your SD card.';
+  text('archiveNote',d.Message?'':L(prepText));
   var animPick=parseInt((location.search.match(/[?&]anim=(\d)/)||[])[1],10);// 0 coins, 1 Star Mario, 2 Bullet Bills, 3 Fire Mario; ?anim=N forces one.
-   if(!(animPick>=0&&animPick<=5)){animPick=Math.floor(Math.random()*4);if(Math.random()<0.05)animPick=4;}var animation=new ShroomMarioDownload(document.body,animPick),finished=false;
+  if(!(animPick>=0&&animPick<=5)){
+   var nm=d.Name||'';
+   if(/luigi/i.test(nm))animPick=5;
+   else if(/mario|yoshi|wario|peach|bowser|koopa/i.test(nm))animPick=1+Math.floor(Math.random()*3);
+   else{animPick=Math.floor(Math.random()*4);if(Math.random()<0.05)animPick=4;}
+  }
+  // Mario-series titles get a special scene, Luigi titles Luigi.
+  var animation=new ShroomMarioDownload(document.body,animPick),finished=false;
   function readyActions(){text('archiveStatus',L('Your homebrew package is ready.'));text('archiveNote',L('Use Shroombrew Installer on your Wii, or')+' ');var zip=document.createElement('a');zip.href='#';zip.appendChild(document.createTextNode(L('download the ZIP instead.')));zip.onclick=function(){submit();return false;};el('archiveNote').appendChild(zip);button('R',L('Install on Wii'),function(){el('archiveForm').action='/shop-download/installer/'+encodeURIComponent(d.Job);submit();});}
   function finish(message,ready){if(finished)return;finished=true;text('archiveStatus',message);if(ready)animation.finish(readyActions);else animation.stop();}
   if(d.Mode==='pc'){
@@ -140,7 +152,7 @@
    // The original keeps the status line empty until the download succeeds.
    if(bigStatus)bigStatus.style.display='none';
    var okAnchor=document.getElementById('OKBtnAnchor');
-   if(okAnchor){okAnchor.href='#';okAnchor.onclick=function(){try{wiiSelectSound();}catch(e){}go((d.Health&&d.Health!=='')?d.Health:d.Back);return false;};}
+   if(okAnchor){okAnchor.href='#';okAnchor.onclick=function(){try{wiiSelectSound();}catch(e){}go(d.Back);return false;};}
    setTimeout(function(){
      if(animation)animation.stop();
      var f=document.createElement('iframe');f.style.display='none';f.src=d.Action;document.body.appendChild(f);

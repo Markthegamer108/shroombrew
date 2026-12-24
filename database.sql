@@ -126,10 +126,10 @@ CREATE UNIQUE INDEX userbase_account_id_uindex ON public.userbase USING btree (a
 
 
 --
--- Name: userbase_device_id_uindex; Type: INDEX; Schema: public; Owner: wiisoap
+-- Name: userbase_device_serial_uindex; Type: INDEX; Schema: public; Owner: wiisoap
 --
 
-CREATE UNIQUE INDEX userbase_device_id_uindex ON public.userbase USING btree (device_id);
+CREATE UNIQUE INDEX userbase_device_serial_uindex ON public.userbase USING btree (device_id, serial_number);
 
 
 --

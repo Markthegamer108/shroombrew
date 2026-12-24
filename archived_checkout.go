@@ -17,9 +17,6 @@ var archivedShopTemplates = template.Must(template.ParseFS(archivedShopFiles, "s
 
 type archivedCheckoutData struct {
 	Page, Name, Controllers, CSRF, Action, Back, Next, Job, State, Message, Code, Mode string
-	// Health is the B_13 Health & Safety page shown after a game download;
-	// channels skip it and return straight to Back.
-	Health string
 	// ControllerIcons are B_08's controller images (banner/B_08_<key>.gif)
 	// and ControllerExtra its second note; see controllerIcons.
 	ControllerIcons           []string
@@ -29,6 +26,14 @@ type archivedCheckoutData struct {
 	// the confirmation page shows it in 128 KB Wii blocks like the original.
 	FSBlocks                            int
 	TitleID, Destination, ServiceDomain string
+	// HomeMenu asks an SD Card download to also leave the channel in Wii
+	// System Memory, so it appears on the Wii Menu (the homebrew question
+	// after the SD Card choice).
+	HomeMenu bool
+	// Recipe is the server-controlled patch recipe selected for a native
+	// download. It is encoded in the CCS content prefix so same-title-ID
+	// releases (YouTube regions, Wii Room languages, ...) never cross.
+	Recipe string
 	// TitleVersion is remembered in the browser when a PC download completes so
 	// the title detail page can show Downloaded/Updated on return.
 	TitleVersion int
@@ -78,7 +83,7 @@ var archiveLiterals = map[string]string{
 	"Destination:": "x_dest", "Card": "x_card", "Installation:": "x_install", "Manual": "x_manual",
 	"Download": "x_download", "Add Wii Points": "c_title", "Back": "w_back", "Wii Points": "f_points",
 	"Quit":                                 "c_quit",
-	"Preparing software for your SD card.": "x_prep", "Your homebrew package is ready.": "x_ready",
+	"Preparing software for your SD card.": "x_prep", "Preparing software for your Wii System Memory.": "x_prep_nand", "Your homebrew package is ready.": "x_ready",
 	"Use Shroombrew Installer on your Wii, or": "x_useinst", "download the ZIP instead.": "x_zip",
 	"Install on Wii": "x_inst_wii", "Install to SD Card": "x_inst_sd", "Your install code: {code}": "x_code",
 	"Press HOME, open the Homebrew Channel, and launch Shroombrew Installer. Enter this code within 15 minutes. Keep your SD card inserted.": "x_press",
@@ -109,6 +114,17 @@ var archiveLiterals = map[string]string{
 	"Download Confirmation": "n_confirm", "Current Wii Points:": "n_cur_pts", "Wii Points to Download:": "n_pts_dl",
 	"Open Blocks:": "n_open_blocks", "Blocks to Download:": "n_blocks_dl", "Error Code:": "n_err",
 	"Please note the following when downloading this software:": "n_note8",
+	// B_10 result and error screens (native-download.js)
+	"You downloaded": "x_downloaded", "Download successful!": "x_success",
+	"Transaction failure.": "x_tx_fail", "Please wait a moment and try again.": "x_try_msg",
+	"Try Again": "x_retry",
+	// Dolphin: a refused install points to the PC code (pc_install.go)
+	"This software could not be installed.": "x_pc_fail",
+	"Playing in Dolphin? On your PC, open": "x_pc_dolphin",
+	"and install it with Tools > Install WAD.": "x_pc_install",
+	"Now downloading to an SD Card. Do not remove the SD Card.": "x_sd_ing",
+	"SD Card Blocks after Download:":                              "x_sd_blocks_after",
+	"An SD Card process failed. The SD Card may have been removed and reinserted.": "x_sd_failed",
 }
 
 // archiveDictionary builds the English-to-translation table for one language.
@@ -139,10 +155,16 @@ func writeArchivedCheckout(w http.ResponseWriter, r *http.Request, data archived
 	w.Write(body.Bytes())
 }
 
-func archivedShopAsset(w http.ResponseWriter, r *http.Request) {
+var archivedShopAssetSrv = func() http.Handler {
 	assets, _ := fs.Sub(archivedShopFiles, "shop/archive")
-	// These files are updated with the server. Always revalidate so a console
-	// never keeps an old checkout script after a deploy.
-	w.Header().Set("Cache-Control", "no-cache")
-	http.StripPrefix("/archive-shop/", http.FileServer(http.FS(assets))).ServeHTTP(w, r)
+	return http.StripPrefix("/archive-shop/", newEmbedFiles(assets).handler())
+}()
+
+func archivedShopAsset(w http.ResponseWriter, r *http.Request) {
+	// These files are baked into the binary, so their tags are valid until
+	// the next deploy: revalidate with the tag instead of re-downloading
+	// the whole checkout script or font.
+	w.Header().Set("Cache-Control", "no-cache, must-revalidate")
+	w.Header().Del("Pragma")
+	archivedShopAssetSrv.ServeHTTP(w, r)
 }

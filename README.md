@@ -16,14 +16,17 @@ Some folders worth knowing about:
 - `reference-site/` is a copy of wiishopchannel.net, used with permission
 - `tools-src/` has the Homebrew Channel app that copies downloads onto your SD card
 - `cmd/` and `tools/` are small helpers for building and patching channels
+- `internal/seal/` encrypts serial numbers and backups for a key that is never on the server
+
+The status monitor (a Cloudflare Worker) is on the `gh-pages` branch in `tools/status-worker/`.
 
 Older notes from while the server was being built are in [docs/dev-notes.md](docs/dev-notes.md).
 
 ## Where things are at
 
-The patched channel is built for the original Wii. It still hasn't been tested on a real console, and vWii on a Wii U hasn't been tried at all, so back up your NAND before installing it.
+The patched channel is built for the original Wii, and real consoles have connected to the shop with it. Titles download from the shop straight to the console; that path has been tested end to end in Dolphin. Back up your NAND before installing it.
 
-Installing a title straight from the shop doesn't work yet. The server gets the download ready and the SD card app does the copying.
+The vWii (Wii U) version isn't finished yet, and the Flash section doesn't have games yet.
 
 ## Running it yourself
 

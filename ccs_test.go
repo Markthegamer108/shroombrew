@@ -1,11 +1,14 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/Markthegamer108/wii-shroombrew-channel/internal/channelpkg"
 )
 
 func TestNativeContentRoutes(t *testing.T) {
@@ -46,5 +49,57 @@ func TestNativeContentRoutes(t *testing.T) {
 	h.ServeHTTP(w, httptest.NewRequest("POST", "/ccs/download/"+title+"/tmd", nil))
 	if w.Code != 405 {
 		t.Fatal("write method accepted")
+	}
+}
+
+func TestNativeContentRecipeRoutes(t *testing.T) {
+	root := t.TempDir()
+	title := "0001000148435845"
+	recipe := "revivemii-youtube-eu"
+	dir, err := channelpkg.RecipeDir(root, recipe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	manifest := channelpkg.Manifest{TitleID: title, Version: 1536, Contents: []string{"0000000a"}, Kind: "channel", Recipe: recipe}
+	data, _ := json.Marshal(manifest)
+	files := map[string]string{"manifest.json": string(data), "tmd": "recipe tmd", "tmd.1536": "recipe tmd", "0000000a": "recipe content", "ticket.bin": "private", "certs.bin": "private"}
+	for n, b := range files {
+		if err := os.WriteFile(filepath.Join(dir, n), []byte(b), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// A legacy recipe manifest in the default title-ID slot must not be served.
+	defaultDir := filepath.Join(root, title)
+	if err := os.MkdirAll(defaultDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	legacy := channelpkg.Manifest{TitleID: title, Version: 1536, Contents: []string{"0000000a"}, Kind: "channel", Recipe: recipe}
+	legacyData, _ := json.Marshal(legacy)
+	os.WriteFile(filepath.Join(defaultDir, "manifest.json"), legacyData, 0o600)
+	os.WriteFile(filepath.Join(defaultDir, "0000000a"), []byte("legacy recipe content"), 0o600)
+
+	h := nativeContentHandler(root, http.NotFoundHandler())
+	for _, tc := range []struct {
+		path string
+		code int
+		body string
+	}{
+		{"/ccs/download/recipe/" + recipe + "/" + title + "/tmd", 200, "recipe tmd"},
+		{"/ccs/download/recipe/" + recipe + "/" + title + "/TMD.1536", 200, "recipe tmd"},
+		{"/ccs/download/recipe/" + recipe + "/" + title + "/0000000a", 200, "recipe content"},
+		{"/ccs/download/recipe/" + recipe + "/" + title + "/ticket.bin", 404, ""},
+		{"/ccs/download/recipe/" + recipe + "/0001000148435850/0000000a", 404, ""},
+		{"/ccs/download/recipe/unknown-recipe/" + title + "/0000000a", 404, ""},
+		{"/ccs/download/recipe/../" + title + "/0000000a", 404, ""},
+		{"/ccs/download/" + title + "/0000000a", 404, ""},
+	} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", tc.path, nil))
+		if w.Code != tc.code || (tc.body != "" && w.Body.String() != tc.body) {
+			t.Errorf("%s: status %d body %q", tc.path, w.Code, w.Body.String())
+		}
 	}
 }
