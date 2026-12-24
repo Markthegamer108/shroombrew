@@ -36,6 +36,8 @@
 (function () {
   if (window.shroomFX) return;
   var wii = !!window.shroomWii;
+  // Inside the web shop's frame the page around it already draws the effects.
+  try { if (!wii && window.parent !== window && parent.document.getElementById("mariocanvas") && parent.shroomFX) { window.shroomFX = parent.shroomFX; return; } } catch (e) {}
   // The community site lives on shroombrew.org; this host serves the shop.
   var isShop = wii || !!document.getElementById("mariocanvas") || /^shop\./.test(location.hostname);
   var base = isShop ? "" : "https://shop.shroombrew.org";
@@ -307,8 +309,9 @@
       ctx.strokeStyle = dark ? "rgba(255,255,255,0.35)" : "rgba(52,190,237,0.35)";
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + f.r, y); ctx.stroke();
     } else {
-      // Snow: black flakes on light pages, white ones in dark mode.
-      ctx.fillStyle = dark ? "rgba(255,255,255,0.9)" : "rgba(0,0,0,0.75)";
+      // Snow: white flakes in dark mode, pale blue ones on the white pages
+      // (black ones looked like stray dots). The console keeps its own look.
+      ctx.fillStyle = dark ? "rgba(255,255,255,0.9)" : wii ? "rgba(0,0,0,0.75)" : "rgba(125,200,235,0.9)";
       ctx.beginPath(); ctx.arc(x + Math.sin(f.d) * 0.01 * w, y, f.r, 0, 6.283); ctx.fill();
     }
   }

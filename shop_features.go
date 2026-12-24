@@ -109,7 +109,7 @@ func (s *storefront) featureHandler(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 		case r.URL.Path == "/shroombrew-compat.js":
 			data, _ := shopFiles.ReadFile("shop/compat.js")
-			if publicPreview(r) {
+			if publicPreview(r) || !isWiiClient(r) {
 				extra, _ := shopFiles.ReadFile("shop/preview.js")
 				data = append(append(data[:len(data):len(data)], '\n'), extra...)
 			}

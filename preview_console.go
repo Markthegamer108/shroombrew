@@ -12,8 +12,8 @@ import (
 )
 
 // publicPreview reports a request for the public website. Everything made for
-// the preview applies there only: the consoles' address (oss-auth) is the
-// original and must not change with it.
+// the preview of a console without a Wii applies there only; what consoles get
+// from oss-auth must never change with it.
 func publicPreview(r *http.Request) bool {
 	host := strings.ToLower(r.Host)
 	if name, _, err := net.SplitHostPort(host); err == nil {

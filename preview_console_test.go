@@ -63,8 +63,9 @@ func TestPreviewUsesConsoleFiles(t *testing.T) {
 	if !strings.Contains(get("https://shop.shroombrew.org/"), "content_finished_loading") {
 		t.Fatal("preview frame script missing")
 	}
-	if got := get("https://oss-auth.wiirw.bot.nu/"); got != `<body><script src="/shroombrew-fx.js"></script></body>` {
-		t.Fatalf("console host frame changed: %q", got)
+	// Browsers get the same frame on both addresses; a console never gets one.
+	if got := get("https://oss-auth.wiirw.bot.nu/"); got != get("https://shop.shroombrew.org/") {
+		t.Fatalf("console host frame differs: %q", got)
 	}
 }
 

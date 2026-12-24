@@ -1754,6 +1754,9 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 				localPath = alt
 			}
 		}
+		if file := browserSiteFile(r, filePath); file != "" {
+			localPath = file
+		}
 		info, err := os.Stat(localPath)
 		if err != nil || info.IsDir() {
 			http.NotFound(w, r)
@@ -1841,8 +1844,8 @@ func (s *storefront) classicSiteHandler(soap http.Handler) http.Handler {
 				if !isWiiClient(r) {
 					mockScript := `<script>try{var ec={SupportsSession:function(){return false},getSessionValue:function(){return ''},getDeviceInfo:function(){var m=/(?:^|;\s*)shroomPC=([a-z0-9]+)/.exec(document.cookie);var lvl=m?m[1]:'';var age=lvl=='e'?6:lvl=='e10'?10:lvl=='t'?13:lvl=='m'?18:null;return {blockSize:16384,totalBlocks:2000,usedBlocks:0,freeBlocks:2000,region:'USA',language:'en',country:'US',isParentalControlEnabled:age!==null,userAge:age===null?20:age,netContentRestrictions:0};}};var wiiShop=function(){this.connecting='Connecting. Please wait...';this.endWaiting=function(){};this.setWallpaper=function(){};this.disableHRP=function(){};this.enableHRP=function(){};this.jumpToEULAViewer=function(){};this.jumpToManualChannel=function(){};this.returnToUpdate=function(){};this.returnToMenu=function(){};this.jumpDataMng=function(){};this.retry=function(){};this.beginWaiting=function(){};this.endWaiting=function(){};this.error=function(){};this.closeManual=function(){};};var ECPrice=function(){};var ECAccountPayment=function(){};var ECTitleLimits=function(){};var ecCheck=true;var buttonsCheck=true;var imagesCheck=true;var soundCheck=true;var errorCheck=true;var homedata=[[],[],[],[],[],[],[]];window.region='US';try{window.parent.region='US';window.parent.showallgames=false;window.parent.hidelinkedgames=false;}catch(e){}if(window.parent===window&&typeof window.keyboard!='function'){window.keyboard=function(input,message){var v=window.prompt(message||'','');if(v===null)return;input.value=v;if(typeof input.onchange=='function')input.onchange();};}}catch(e){}</script>`
 					text = strings.Replace(text, "<head>", "<head>"+mockScript, 1)
+					text = browserPage(text, filePath)
 					if publicPreview(r) {
-						text = strings.Replace(text, "</title>", "</title>"+previewLook, 1)
 						// Stay on the address the visitor uses; the consoles' one
 						// has a certificate browsers refuse.
 						text = strings.ReplaceAll(text, "https://oss-auth."+shopBaseDomain(r.Host), "")

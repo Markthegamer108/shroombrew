@@ -1,4 +1,4 @@
-// Only for shop.shroombrew.org: sent after compat.js in the same script.
+// For browsers only, on both addresses: sent after compat.js in the same script.
 // The rest of the console for visitors without a Wii. The archived pages call
 // these while they set themselves up, and one missing function stopped the page
 // before its buttons and pictures were drawn. It answers like a registered Wii

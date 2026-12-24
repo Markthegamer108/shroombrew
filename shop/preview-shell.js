@@ -1,4 +1,4 @@
-// Only for shop.shroombrew.org: the page around the shop frame draws the dotted
+// For browsers only (reference_site.go): the page around the shop frame draws the dotted
 // rules out to the edges of a wide window. Its rows ran underneath the frame,
 // which cut a dot in half on each side. They now start exactly where the shop
 // page's own row of 75 dots (4px to 604px) ends, and only beside rows the page has.

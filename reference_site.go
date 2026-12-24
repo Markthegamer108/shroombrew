@@ -102,11 +102,9 @@ func referenceSiteHandler(root string, next http.Handler) http.Handler {
 			}
 			text = strings.ReplaceAll(text, "wiishopchannel.net/oss/serv/", r.Host+"/oss/serv/")
 			text = strings.ReplaceAll(text, `page.includes("wiishopchannel.net")`, `page.includes("`+r.Host+`")`)
-			fx := `<script src="/shroombrew-fx.js"></script>`
-			if publicPreview(r) {
-				shell, _ := shopFiles.ReadFile("shop/preview-shell.js")
-				fx = "<script>" + string(shell) + `</script><script src="` + fxURL + `"></script>`
-			}
+			// preview-shell.js lines the frame's dotted rules up with the page's.
+			shell, _ := shopFiles.ReadFile("shop/preview-shell.js")
+			fx := "<script>" + string(shell) + `</script><script src="` + fxURL + `"></script>`
 			// Seasonal tracks are scheduled by the shell's main.js. Snow and the
 			// reversed-text day come from the shared effects script.
 			if requestPath == "/" && ext == ".html" {
