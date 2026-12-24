@@ -28,82 +28,89 @@
   for (i = 0; i < choices.length && !track; i++) if (q("M|" + choices[i]) === 1) track = choices[i];
   if (!track) return; // the shop's own music started before (another day's page)
 
-  var rate = q("?F"), busy = false, failures = 0, request = null, watchdog = null, retryTimer = null, stopped = false;
-  function clearWatchdog() {
-    if (watchdog !== null) { clearTimeout(watchdog); watchdog = null; }
-  }
-  function retry() {
-    var delay = 500 * Math.pow(2, Math.min(failures - 1, 5));
-    if (delay > 15000) delay = 15000;
-    if (retryTimer !== null) clearTimeout(retryTimer);
-    retryTimer = setTimeout(function () { retryTimer = null; pump(); }, delay);
-  }
-  function fail(x) {
-    if (!busy || request !== x) return;
-    busy = false;
+  // Everything lives in this browser's small heap, so a piece is touched as
+  // little as possible, and nothing here may stop the music for good: when the
+  // browser runs out of memory it drops the running function halfway, so all
+  // state is cleared before the work and the clock below notices a request
+  // that never came back.
+  var rate = q("?F"), busy = false, since = 0, failures = 0, wait = 0, request = null, stopped = false;
+  var LOW = 8 * rate;   // below this much music, pieces come before anything else
+  var CALM = 4000;      // otherwise a new page loads its pictures first
+  var born = new Date().getTime(), quietUntil = born + 15000;
+  function now() { return new Date().getTime(); }
+  function drop() {
+    var x = request;
     request = null;
-    clearWatchdog();
-    failures++;
-    try { x.onreadystatechange = x.onerror = x.onabort = null; } catch (e) {}
-    retry();
+    busy = false;
+    if (x) {
+      try { x.onreadystatechange = x.onerror = x.onabort = null; } catch (e) {}
+      try { x.abort(); } catch (e) {}
+    }
   }
+  function fail() {
+    drop();
+    failures++;
+    wait = now() + Math.min(15000, 500 * Math.pow(2, Math.min(failures - 1, 5)));
+  }
+  // Only the length and the ends are looked at. A copy of the piece or a
+  // pattern run over all of it, once a second, fills the browser's small heap
+  // until the next page ends in 209592 (out of memory).
   function validBody(t, next, n) {
-    var prefix = "A|" + next + "|", data, bytes, i;
-    if (typeof t !== "string" || t.substring(0, prefix.length) !== prefix) return false;
-    data = t.substring(prefix.length);
-    bytes = n * 2;
-    if (data.length !== Math.ceil(bytes / 3) * 4) return false;
-    if (!/^(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{2}==|[A-Za-z0-9+\/]{3}=)?$/.test(data)) return false;
-    return true;
+    var prefix = "A|" + next + "|";
+    if (typeof t !== "string" || t.length !== prefix.length + Math.ceil(n * 2 / 3) * 4) return false;
+    return t.substring(0, prefix.length) === prefix && /^[A-Za-z0-9+\/=]{8}$/.test(t.substring(t.length - 8));
+  }
+  function arrived(x, next, n) {
+    if (request !== x || x.readyState !== 4) return;
+    var ok = false, t = "";
+    request = null;
+    busy = false;
+    try { ok = x.status === 200; if (ok) t = x.responseText; } catch (e) { ok = false; }
+    try { x.onreadystatechange = x.onerror = x.onabort = null; } catch (e) {}
+    if (ok && validBody(t, next, n)) {
+      failures = wait = 0;
+      q(t);
+      if (q("?N") - q("?P") < LOW) pump(); // catching up
+    } else fail();
   }
   function pump() {
-    if (busy || stopped) return;
-    var next = q("?N"), room = q("?P") + q("?R") - next, origin = q("?O"), n, x, done = false;
+    var time = now(), play, next, room, origin, n, x;
+    if (stopped) return;
+    if (busy) {
+      if (time - since > 12000 || time < since) fail();
+      return;
+    }
+    if (time < wait && wait - time < 20000) return;
+    next = q("?N");
+    play = q("?P");
+    room = play + q("?R") - next;
     if (next < 0 || room < rate) return;
+    if (time < quietUntil && next - play > LOW) return;
+    origin = q("?O");
     if (origin < 0) origin = q("O|" + next);
-    if (origin < 0 || origin > 4294967295 || Math.floor(origin) !== origin) { failures++; retry(); return; }
+    if (origin < 0 || origin > 4294967295 || Math.floor(origin) !== origin) { fail(); return; }
     // One second per piece (~59 KB of base64) and the server writes the
     // whole "A|next|..." command (a=), so the page never builds a second
     // copy: large strings piling up in the browser's small heap end a long
     // download with 209592 (out of memory).
     n = Math.min(room, rate);
     busy = true;
+    since = time;
     try {
       x = new XMLHttpRequest();
       request = x;
       x.open("GET", "/shroombrew-bgm?t=" + track + "&r=" + rate + "&s=" + (next - origin) + "&n=" + n + "&a=" + next, true);
-      x.onreadystatechange = function () {
-        if (done || request !== x || x.readyState !== 4) return;
-        done = true;
-        clearWatchdog();
-        if (x.status === 200 && validBody(x.responseText, next, n)) {
-          var t = x.responseText;
-          busy = false;
-          request = null;
-          failures = 0;
-          q(t);
-          t = null;
-          pump();
-        } else fail(x);
-      };
-      x.onerror = function () { if (!done) { done = true; fail(x); } };
-      x.onabort = function () { if (!done) { done = true; fail(x); } };
-      busy = true;
-      watchdog = setTimeout(function () {
-        if (done || request !== x) return;
-        done = true;
-        fail(x);
-        try { x.abort(); } catch (e) {}
-      }, 12000);
+      x.onreadystatechange = function () { arrived(x, next, n); };
+      x.onerror = x.onabort = function () { if (request === x) fail(); };
       x.send(null);
-    } catch (e) { if (x) { done = true; fail(x); } else { busy = false; failures++; retry(); } }
+    } catch (e) { fail(); }
   }
   pump();
   setInterval(pump, 700);
-  if (window.addEventListener) window.addEventListener("unload", function () {
-    stopped = true;
-    if (retryTimer !== null) clearTimeout(retryTimer);
-    clearWatchdog();
-    if (request) { var old = request; request = null; busy = false; try { old.abort(); } catch (e) {} }
-  }, false);
+  // A second clock, in case the browser gave up on the first one.
+  setInterval(pump, 5000);
+  if (window.addEventListener) {
+    window.addEventListener("load", function () { quietUntil = now() + CALM; }, false);
+    window.addEventListener("unload", function () { stopped = true; drop(); }, false);
+  }
 })();

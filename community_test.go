@@ -235,8 +235,13 @@ func TestReferralGiftAndUpdatesIntegration(t *testing.T) {
 	if err = s.resolveGift(bg, bob, id, "accept"); err != errGiftGone {
 		t.Fatalf("double accept: %v", err)
 	}
-	if _, err = s.sendGift(bg, carol, cb, slug, ""); err != errAlreadyOwned {
-		t.Fatalf("gift of owned app: %v", err)
+	// Bob bought it before and may have deleted it: the gift still goes through.
+	again, err := s.sendGift(bg, carol, cb, slug, "")
+	if err != nil {
+		t.Fatalf("gift of an app bought before: %v", err)
+	}
+	if err = s.resolveGift(bg, bob, again, "accept"); err != nil || bal(carol) != price {
+		t.Fatalf("gift received again: %v bal=%d want %d", err, bal(carol), price)
 	}
 
 	// decline and cancel refund the sender (a new recipient: bob owns it now)

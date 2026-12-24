@@ -181,13 +181,14 @@ func main() {
 	checkError(initCommunity())
 	go cardJanitor()
 	go store.giftJanitor()
+	go store.keepWarm()
 	address := readConfig.Address
 	if override := os.Getenv("SHROOMBREW_ADDR"); override != "" {
 		address = override
 	}
 	// Browsers receive the permissioned reference snapshot. Native Wii clients
 	// use the existing compatibility frontend and Shroombrew services.
-	contentHandler := publicSiteFresh(previewPages(store.siteHandler(r.Handle())))
+	contentHandler := publicSiteFresh(previewPages(wiiDelivery(store.siteHandler(r.Handle()))))
 	server := &http.Server{Addr: address, Handler: contentHandler, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 10 * time.Minute, IdleTimeout: 60 * time.Second}
 	warmBGM() // the console's special-day songs (bgm.go)
 	log.Fatal(server.ListenAndServe())

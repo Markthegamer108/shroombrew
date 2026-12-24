@@ -172,8 +172,16 @@
    var codeText=document.createElement('div');codeText.style.cssText='position:absolute;left:64px;top:200px;width:480px;font-size:18px;line-height:24px;text-align:center';codeText.appendChild(document.createTextNode(L('Press HOME, open the Homebrew Channel, and launch Shroombrew Installer. Enter this code within 15 minutes. Keep your SD card inserted.')));document.body.appendChild(codeText);
    text('archiveNote',L('Need the installer?')+' ');var installer=document.createElement('a');installer.href='/tools/wii-installer.zip';installer.appendChild(document.createTextNode(L('Download Shroombrew Installer')));el('archiveNote').appendChild(installer);return;
   }
+  // Nintendo's error layout: the code in red, the reason under it.
+  function problem(code,reason,status){
+   if(finished)return;finished=true;animation.stop();text('archiveNote','');
+   var n=el('archiveStatus');while(n.firstChild)n.removeChild(n.firstChild);
+   var lines=[L('Error Code:')+' '+code,L(reason,{n:status}),L('No points were charged.')];
+   for(var i=0;i<lines.length;i++){var row=document.createElement('div');row.className='contentsRedM';if(i)row.style.marginTop='12px';row.appendChild(document.createTextNode(lines[i]));n.appendChild(row);}
+  }
+  if(d.ErrorCode){problem(d.ErrorCode,d.Message,d.ErrorStatus);return;}
   if(d.Message){finish(L(d.Message),false);return;}
-  function poll(){var x=new XMLHttpRequest();x.open('GET','/shop-download/status/'+encodeURIComponent(d.Job)+'?format=text',true);x.onreadystatechange=function(){if(x.readyState!==4)return;var a=x.responseText.split('\t');if(x.status!==200||a.length!==3){finish(L('Connection interrupted. Return and try again.'),false);return;}if(a[0]==='ready'){finish(L('Package verified. Finishing...'),true);return;}if(a[0]==='failed'){finish(L('Download unavailable. No points were charged.'),false);return;}var total=parseInt(a[2],10)||0,bytes=parseInt(a[1],10)||0;if(total>0)animation.setProgress(Math.min(.98,bytes/total));text('archiveStatus',a[0]==='extracting'?L('Verifying software...'):L('Downloading software...')+(total>0?' '+Math.floor(100*bytes/total)+'%':''));setTimeout(poll,700);};x.send(null);}
+  function poll(){var x=new XMLHttpRequest();x.open('GET','/shop-download/status/'+encodeURIComponent(d.Job)+'?format=text',true);x.onreadystatechange=function(){if(x.readyState!==4)return;var a=x.responseText.split('\t');if(x.status!==200||a.length!==3){finish(L('Connection interrupted. Return and try again.'),false);return;}if(a[0]==='ready'){finish(L('Package verified. Finishing...'),true);return;}if(a[0]==='failed'){problem('SB-111','The software package could not be downloaded or checked.',0);return;}var total=parseInt(a[2],10)||0,bytes=parseInt(a[1],10)||0;if(total>0)animation.setProgress(Math.min(.98,bytes/total));text('archiveStatus',a[0]==='extracting'?L('Verifying software...'):L('Downloading software...')+(total>0?' '+Math.floor(100*bytes/total)+'%':''));setTimeout(poll,700);};x.send(null);}
   text('archiveStatus',L('Connecting. Please wait.'));poll();
  }
 })();

@@ -91,8 +91,11 @@ func (s *storefront) friendPageFill(w http.ResponseWriter, r *http.Request, file
 		if gift.Message != "" {
 			body += `<BR><BR>&ldquo;` + strings.ReplaceAll(esc(gift.Message), "\n", "<BR>") + `&rdquo;`
 		}
-		body += `<BR><BR>Receive the gift to download it, or return it to your friend.`
-		vals["GIFT"], vals["ID"], vals["CSRF"] = body, esc(gift.ID), csrfToken(wallet)
+		body += `<BR><BR><span id="sbReceiveNote">Receive the gift to download it, or return it to your friend.</span>`
+		vals["GIFT"], vals["ID"], vals["CSRF"], vals["TITLE"] = body, esc(gift.ID), csrfToken(wallet), ""
+		if app, ok := s.bySlug[gift.Slug]; ok {
+			vals["TITLE"] = classicTitleIDForApp(s.regionApp(app, r))
+		}
 	}
 	for k, v := range vals {
 		text = strings.ReplaceAll(text, "{{SB_"+k+"}}", v)

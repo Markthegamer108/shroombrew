@@ -387,7 +387,7 @@ func (s *storefront) checkout(w http.ResponseWriter, r *http.Request, app catalo
 		// homebrew ZIP as an ordinary file in its Downloads folder.
 		if !isWiiClient(r) {
 			if _, ok := s.downloadTarget(s.regionApp(app, r)); !ok {
-				writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "The package is unavailable. No points were charged."})
+				writeDownloadProblem(w, r, app, points, downloadProblem{Code: "SB-109", Reason: reasonNoCopy}, nil)
 				return
 			}
 			if err = purchaseOnce(r.Context(), id, app.Slug, price); err != nil {
@@ -406,7 +406,7 @@ func (s *storefront) checkout(w http.ResponseWriter, r *http.Request, app catalo
 		// Apps that fit a channel are downloaded by the Shop's own native
 		// installer. The channel is built here, before any points are taken.
 		if app.Licensed && (!s.installable(app) || needsMissingIOS(r, app)) {
-			writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "This software is not available for this console. No points were charged."})
+			writeDownloadProblem(w, r, app, points, s.consoleProblem(r, app), nil)
 			return
 		}
 		if canSynthesize(app) {
@@ -417,14 +417,9 @@ func (s *storefront) checkout(w http.ResponseWriter, r *http.Request, app catalo
 					}
 					return app
 				})
-				if prepareErr == errStillPreparing {
-					writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "This software is still being prepared. No points were charged. Please try again in a minute."})
-					return
-				}
 				if prepareErr != nil {
-					// Only a source server that is down gets here: a broken
-					// release is replaced or taken out of the shop.
-					writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "This software cannot be downloaded at the moment. No points were charged. Please try again later."})
+					// The code and the reason, never just "unavailable".
+					writeDownloadProblem(w, r, app, points, problemFor(prepareErr), prepareErr)
 					return
 				}
 				app = ready
@@ -445,12 +440,12 @@ func (s *storefront) checkout(w http.ResponseWriter, r *http.Request, app catalo
 		// choice. A WiiWare/VC game must never fall into it unpatched.
 		if isWiimmfiWADGame(app) {
 			log.Printf("channel for %s: no Wiimmfi recipe (title %q version %d)", app.Slug, app.Shop.TitleId, app.Shop.Version)
-			writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "This software is not available. No points were charged."})
+			writeDownloadProblem(w, r, app, points, downloadProblem{Code: "SB-109", Reason: reasonNoCopy}, nil)
 			return
 		}
 		job, err := s.installs.start(app, installOwner(r))
 		if err != nil {
-			writeArchivedCheckout(w, r, archivedCheckoutData{Page: "B_10", Name: app.Name, Balance: points, Back: r.URL.Path, Message: "The package is unavailable. No points were charged."})
+			writeDownloadProblem(w, r, app, points, downloadProblem{Code: "SB-110", Reason: reasonStart}, err)
 			return
 		}
 		if price == 0 { // free or already owned: nothing left to pay

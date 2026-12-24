@@ -687,30 +687,46 @@ var shopChannels = map[string]bool{
 	"wii-speak-channel-2-0": true,
 }
 
+type classicTitleRow struct {
+	app   catalogApp
+	title classicTitle
+	sort  string
+}
+
 func (s *storefront) classicTitles() []classicTitle {
-	titles := make([]classicTitle, 0, len(s.apps)+1)
+	rows := s.titleRows.get(s.sortedTitleRows)
+	titles := make([]classicTitle, 0, len(rows)+1)
 	titles = append(titles, classicTitle{}) // The imported catalog UI begins at index one.
+	for _, row := range rows {
+		title := row.title
+		// Whether a release works can change at any time, so ask now.
+		if !title.NotAvailable && !s.canPrepare(row.app) {
+			// Its own release is out; another region's may still work.
+			title.NotAvailable = !s.canPrepare(s.selectAppForRegion(row.app, "", ""))
+		}
+		titles = append(titles, title)
+	}
+	return titles
+}
+
+// sortedTitleRows is the catalog grouped by section (category) and
+// alphabetical within each section, matching the real Wii Shop ordering.
+func (s *storefront) sortedTitleRows() []classicTitleRow {
+	rows := make([]classicTitleRow, 0, len(s.apps))
 	for _, app := range s.apps {
 		if app.Category == "Channels" && !shopChannels[app.Slug] {
 			continue
 		}
 		title := classicTitleFor(app)
-		if !title.NotAvailable && !s.canPrepare(app) {
-			// Its own release is out; another region's may still work.
-			title.NotAvailable = !s.canPrepare(s.selectAppForRegion(app, "", ""))
-		}
-		titles = append(titles, title)
+		rows = append(rows, classicTitleRow{app, title, strings.ToLower(title.Title1)})
 	}
-	// The shop catalog is grouped by section (category) and alphabetical
-	// within each section, matching the real Wii Shop ordering.
-	sort.SliceStable(titles[1:], func(i, j int) bool {
-		a, b := titles[i+1], titles[j+1]
-		if a.Genre != b.Genre {
-			return a.Genre < b.Genre
+	sort.SliceStable(rows, func(i, j int) bool {
+		if rows[i].title.Genre != rows[j].title.Genre {
+			return rows[i].title.Genre < rows[j].title.Genre
 		}
-		return strings.ToLower(a.Title1) < strings.ToLower(b.Title1)
+		return rows[i].sort < rows[j].sort
 	})
-	return titles
+	return rows
 }
 
 func (s *storefront) classicGamesJS() []byte {
@@ -1146,6 +1162,9 @@ function makeDownloadButton(){
  // this title with a TitleManager of its own.
  try{ if(typeof TitleManager=='function'){ var tm=new TitleManager(selected,game.size||0,0,gver); isOnDevice=!!tm.getIsOnDevice(); isUpdate=!!tm.isUpdate(); titleManager=tm; } else if(typeof titleManager!='undefined'){ isOnDevice=!!titleManager.getIsOnDevice(); isUpdate=!!titleManager.isUpdate(); } }catch(e){}
  try{ if(!isOnDevice){ var st=sessionStorage.getItem('shroomInstalled_'+selected); if(st){ isOnDevice=true; if(parseInt(st,10)!==gver) isUpdate=true; } } }catch(e){}
+ // Saved to the SD Card: the Wii itself no longer holds the title, so ask the
+ // card the way Nintendo's SD check does (-26: the same title is on it).
+ try{ if(!isOnDevice&&typeof isInserted=='function'&&typeof checkValidSD=='function'&&isInserted()==true&&Number(checkValidSD(selected,Math.ceil((game.size||0)/1024)))==-26) isOnDevice=true; }catch(e){}
  var button=document.getElementById('buyButton');
  var downloaded=document.getElementById('downloadedMsg');
  var caption=document.getElementById('text03-01');
@@ -1160,7 +1179,7 @@ function makeDownloadButton(){
   if(downloaded)downloaded.style.display='none';
   if(caption)caption.innerHTML=isUpdate?'Update':(parseInt(game.points,10)===0?'Free':'Download');
   if(price)price.innerHTML=game.points+' Wii Points';
-  if(link){ link.href='/wii-install/title/'+selected; link.target='_self'; link.onclick=function(){try{wiiSelectSound();}catch(e){} try{sessionStorage.setItem('shroomInstalled_'+selected,''+game.titleVersion);}catch(e){} shroomNavigate('/wii-install/title/'+selected);return false;}; }
+  if(link){ link.href='/wii-install/title/'+selected; link.target='_self'; link.onclick=function(){try{wiiSelectSound();}catch(e){} shroomNavigate('/wii-install/title/'+selected);return false;}; }
  }
  if(isUpdate){ var ub=document.getElementById('updatedBadge'); if(!ub){ ub=document.createElement('div'); ub.id='updatedBadge'; ub.style.cssText='position:absolute;left:18px;top:9px;width:60px;height:18px;z-index:13;background:#c00;color:#fff;font-size:11px;font-weight:bold;text-align:center;line-height:18px;border-radius:2px;display:none;'; ub.innerHTML='Updated!'; var t=document.getElementById('Thumbnail'); if(t && t.parentNode) t.parentNode.insertBefore(ub,t); } if(ub)ub.style.display=''; }
  var control=document.getElementById('ControlAnchor');if(control){control.href='/controllers?titleId='+selected;control.onclick=function(){shroomNavigate(control.href);return false;};}
@@ -1179,8 +1198,8 @@ function makeDownloadButton(){
  // Gift: Nintendo's B_05 offers it for software with a price, as a second buy
  // banner (B_05.css has its #giftButtonText and #giftPrice). Buy and Gift sit
  // side by side, Buy at the CSS's 52px and Gift mirrored; either one alone is
- // centred at 189px. Installed software keeps only Gift (statusOfPurchase()
- // gives NULL), and "Downloaded" shows when there is no Gift button either.
+ // centred at 189px. Installed software shows "Downloaded" in place of Buy,
+ // beside the Gift button when there is one: it can still be given to a friend.
  var giftable=!game.demo&&(parseInt(game.points,10)||0)>0;
  var gift=document.getElementById('giftButton');
  if(giftable&&!gift&&button&&button.parentNode){
@@ -1198,8 +1217,8 @@ function makeDownloadButton(){
  }
  var buyShown=!(isOnDevice&&!isUpdate);var giftShown=!!(gift&&giftable);
  if(button)button.style.left=(buyShown&&giftShown)?'52px':'189px';
- if(gift)gift.style.left=buyShown?'326px':'189px';
- if(downloaded)downloaded.style.display=(!buyShown&&!giftShown)?'':'none';
+ if(gift)gift.style.left=buyShown?'326px':'337px';
+ if(downloaded){downloaded.style.position='absolute';downloaded.style.top='0px';downloaded.style.left=giftShown?'-131px':'0px';downloaded.style.display=buyShown?'none':'';}
 }
 
 window.initPage=function(){shroomInstallBridge();if(typeof setUnderButtonL==='function')setUnderButtonL(true,'Back','javascript:showBack()','wiiCancelSound()');makeDownloadButton();};

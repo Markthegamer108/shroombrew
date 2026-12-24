@@ -17,6 +17,10 @@ var archivedShopTemplates = template.Must(template.ParseFS(archivedShopFiles, "s
 
 type archivedCheckoutData struct {
 	Page, Name, Controllers, CSRF, Action, Back, Next, Job, State, Message, Code, Mode string
+	// ErrorCode and ErrorStatus come with a Message that says why a download
+	// could not start (download_errors.go).
+	ErrorCode   string
+	ErrorStatus int
 	// ControllerIcons are B_08's controller images (banner/B_08_<key>.gif)
 	// and ControllerExtra its second note; see controllerIcons.
 	ControllerIcons           []string
@@ -124,6 +128,12 @@ var archiveLiterals = map[string]string{
 	"and install it with Tools > Install WAD.": "x_pc_install",
 	"Now downloading to an SD Card. Do not remove the SD Card.": "x_sd_ing",
 	"SD Card Blocks after Download:":                              "x_sd_blocks_after",
+	// Why a download could not start (download_errors.go)
+	reasonWait: "x_e_wait", reasonNoAnswer: "x_e_noanswer", reasonServerError: "x_e_server",
+	reasonGone: "x_e_gone", reasonDamaged: "x_e_damaged", reasonShopDisk: "x_e_disk",
+	reasonTooBig: "x_e_toobig", reasonNoIOS: "x_e_noios", reasonNoCopy: "x_e_nocopy",
+	reasonStart: "x_e_start", "The software package could not be downloaded or checked.": "x_e_package",
+	"No points were charged.": "x_e_nocharge",
 	"An SD Card process failed. The SD Card may have been removed and reinserted.": "x_sd_failed",
 }
 

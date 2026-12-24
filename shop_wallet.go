@@ -162,16 +162,41 @@ func (s *storefront) pointsPage(w http.ResponseWriter, r *http.Request) {
 	writeShopPage(w, "Add Wii Points", content)
 }
 
-func (s *storefront) balanceJS(w http.ResponseWriter, r *http.Request) {
+// balanceWallet is the wallet whose balance a page shows ("" if there is none
+// to be had), and whether to look it up at all. A console's first pages ask
+// for the balance while its report (/device/register) is still under way. If
+// this answer came last with a wallet cookie of its own, it would replace the
+// console's wallet by a new, empty one, so until the console is known this
+// neither makes a wallet nor touches the cookie.
+func balanceWallet(w http.ResponseWriter, r *http.Request) (string, bool) {
+	if isWiiClient(r) {
+		if reg, err := r.Cookie("shroombrew_reg"); err != nil || reg.Value != "1" {
+			c, err := r.Cookie("shroombrew_wallet")
+			if err != nil || !validWalletID(c.Value) {
+				return "", false
+			}
+			return c.Value, true
+		}
+	}
 	id, err := walletID(w, r)
 	if err != nil {
-		http.Error(w, "Wallet unavailable", 500)
-		return
+		return "", true
 	}
-	balance, err := walletBalance(id)
-	if err != nil {
-		http.Error(w, "Wallet unavailable", 500)
-		return
+	return id, true
+}
+
+func (s *storefront) balanceJS(w http.ResponseWriter, r *http.Request) {
+	balance := 0
+	if id, ask := balanceWallet(w, r); ask {
+		if id == "" {
+			http.Error(w, "Wallet unavailable", 500)
+			return
+		}
+		var err error
+		if balance, err = walletBalance(id); err != nil {
+			http.Error(w, "Wallet unavailable", 500)
+			return
+		}
 	}
 	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 	fmt.Fprintf(w, `var shroombrewPoints=%d;try{if(parent!==window)parent.points=shroombrewPoints;}catch(e){} (function(){var n=document.getElementById('currentBalance');if(n)n.innerHTML=shroombrewPoints;})();`, balance)

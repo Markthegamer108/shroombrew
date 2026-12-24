@@ -18,7 +18,11 @@ import (
 	"time"
 )
 
+// shopFootT is Back, and Shop Home where Back leads somewhere else.
 func shopFootT(lang, back string) string {
+	if back == "/oss/serv/W_03.html" {
+		return `<div class="foot">` + shopLink(back, tl(lang, "w_back")) + `</div>`
+	}
 	return `<div class="foot">` + shopLink(back, tl(lang, "w_back")) + ` &nbsp; ` + shopLink("/oss/serv/W_03.html", tl(lang, "w_home")) + `</div>`
 }
 

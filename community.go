@@ -46,7 +46,6 @@ var (
 	errRefNeedsConsole = &userError{"er_ref_console", "Only a registered Wii can enter a friend code. Open the Wii Shop Channel on your Wii first."}
 	errUnknownApp      = &userError{"er_unknown_app", "Unknown app."}
 	errUnavailable     = &userError{"er_unavailable", "That title is not available."}
-	errAlreadyOwned    = &userError{"er_owned", "They already own that app."}
 	errDupGift         = &userError{"er_dup_gift", "A gift for that app is already waiting for them."}
 	errFreeGift        = &userError{"er_free_gift", "Free software can't be sent as a gift. Your friend can download it for free."}
 	errTooManyGifts    = &userError{"er_too_many_gifts", "They have too many gifts waiting."}
@@ -515,11 +514,8 @@ func (s *storefront) sendGiftFrom(ctx context.Context, from, toCode, slug, messa
 	if sentToday >= giftsPerDay {
 		return "", &waitError{Key: "er_card_daily", Wait: time.Hour, Msg: "Daily limit reached. Come back tomorrow."}
 	}
-	if owned, e := ownsApp(ctx, tx, to, slug); e != nil {
-		return "", e
-	} else if owned {
-		return "", errAlreadyOwned
-	}
+	// A purchase on record does not stop a gift: the friend may have deleted the
+	// software since. Their own Wii checks when the gift is opened (G_02).
 	var pending int
 	if err = tx.QueryRow(ctx, `SELECT count(*) FROM shroombrew_gifts WHERE to_wallet=$1 AND state='pending'`, to).Scan(&pending); err != nil {
 		return "", err
@@ -551,7 +547,7 @@ func (s *storefront) sendGiftFrom(ctx context.Context, from, toCode, slug, messa
 }
 
 // resolveGift applies accept / decline / cancel and refunds the sender when
-// the gift does not go through. Accepting something already owned refunds too.
+// the gift does not go through.
 func (s *storefront) resolveGift(ctx context.Context, wallet, id, action string) error {
 	tx, err := pool.Begin(ctx)
 	if err != nil {
@@ -586,13 +582,6 @@ func (s *storefront) resolveGift(ctx context.Context, wallet, id, action string)
 		return err
 	}
 	final := map[string]string{"accept": "accepted", "decline": "declined", "cancel": "cancelled"}[action]
-	if action == "accept" {
-		if owned, e := ownsApp(ctx, tx, to, slug); e != nil {
-			return e
-		} else if owned {
-			final = "declined" // nothing to give; the sender gets the points back
-		}
-	}
 	if final == "accepted" {
 		version := 0
 		if app, ok := s.bySlug[slug]; ok {

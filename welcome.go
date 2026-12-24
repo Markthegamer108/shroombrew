@@ -60,6 +60,20 @@ var (
 
 // welcomeLists returns the five lists for a console in region.
 func (s *storefront) welcomeLists(region string) []welcomeList {
+	s.welcomeMu.Lock()
+	if s.welcomeKept == nil {
+		s.welcomeKept = map[string]*kept[[]welcomeList]{}
+	}
+	k := s.welcomeKept[region]
+	if k == nil {
+		k = &kept[[]welcomeList]{}
+		s.welcomeKept[region] = k
+	}
+	s.welcomeMu.Unlock()
+	return k.get(func() []welcomeList { return s.makeWelcomeLists(region) })
+}
+
+func (s *storefront) makeWelcomeLists(region string) []welcomeList {
 	used := map[string]bool{}
 	ok := func(app catalogApp) bool {
 		return !used[app.Slug] && availableIn(app, region) && s.hasShopIcon(app)

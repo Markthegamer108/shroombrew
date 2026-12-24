@@ -80,9 +80,9 @@ func TestWiiFXBundlePlaysMusic(t *testing.T) {
 func TestWiiFXBGMRequestGuards(t *testing.T) {
 	js := string(wiifxBuiltin())
 	for _, want := range []string{
-		"setTimeout(function () {", "x.abort();", "x.onerror = function",
-		"x.onabort = function", "x.status === 200 && validBody(x.responseText, next, n)",
-		"Math.ceil(bytes / 3) * 4", "failures++;", "setInterval(pump, 700)",
+		"time - since > 12000", "x.abort();", "x.onerror = x.onabort = function",
+		"ok = x.status === 200", "if (ok && validBody(t, next, n))",
+		"Math.ceil(n * 2 / 3) * 4", "failures++;", "setInterval(pump, 700)", "setInterval(pump, 5000)",
 		"tracks.join(\",\") === \"theme1,theme2\"", "if (!track) return",
 	} {
 		if !strings.Contains(js, want) {

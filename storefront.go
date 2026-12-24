@@ -121,6 +121,10 @@ type storefront struct {
 	// movedTitleIDs maps a homebrew app's catalogue title ID to the SD-safe
 	// one it is offered under; old links still find the app.
 	movedTitleIDs map[string]string
+	// titleRows and welcomeKept keep what every console asks for (keepfresh.go).
+	titleRows   kept[[]classicTitleRow]
+	welcomeMu   sync.Mutex
+	welcomeKept map[string]*kept[[]welcomeList]
 	// ownsTitle replaces the wallet's purchase lookup in tests.
 	ownsTitle func(r *http.Request, slug string) bool
 	// iconMu guards iconCache, the resolved thumbnail for every title seen
