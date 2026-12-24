@@ -1330,14 +1330,15 @@ function render(){
  // A section lists its own licensed titles (the real Wii channels, the real
  // Virtual Console games) before the homebrew that shares it.
  function rank(g){var x=String(g.genre||'').toLowerCase();return x==cat?0:1;}
- function byTitle(a,b){return String(a.title1||'').toLowerCase()<String(b.title1||'').toLowerCase()?-1:1;}
+ function whole(g){return ((g.title1||'')+' '+(g.title2||'')).toLowerCase();}
+ function byTitle(a,b){var x=whole(a),y=whole(b);return x<y?-1:x>y?1:0;}
  // Popular Titles: most downloads first (counts from /shroombrew-popular.js).
  var pop=window.shroomPopular||{};
  function downloads(g){var l=String(g.link||'');return l.indexOf('/download/')==0?(pop[l.substring(10)]||0):0;}
  if(value('popular')=='true')list.sort(function(a,b){return (downloads(b)-downloads(a))||byTitle(a,b);});
  else if(value('order')=='new')list.sort(function(a,b){return (rank(a)-rank(b))||((b.releaseUnix||0)-(a.releaseUnix||0));});
  else if(genre||title)list.sort(byTitle);
- else list.sort(function(a,b){var r=rank(a)-rank(b);if(r)return r;var g=String(a.genre||'').toLowerCase()<String(b.genre||'').toLowerCase()?-1:1;return g?g:(String(a.title1||'').toLowerCase()<String(b.title1||'').toLowerCase()?-1:1);});
+ else list.sort(function(a,b){var r=rank(a)-rank(b);if(r)return r;var g=String(a.genre||'').toLowerCase()<String(b.genre||'').toLowerCase()?-1:1;return g?g:byTitle(a,b);});
  var pages=Math.max(1,Math.ceil(list.length/10));if(page>pages)page=pages;
  var first=(page-1)*10;var html='';
  for(i=0;i<10&&first+i<list.length;i++){

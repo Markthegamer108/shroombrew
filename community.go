@@ -643,7 +643,7 @@ func (s *storefront) listGifts(ctx context.Context, wallet string) (incoming, ou
 			return nil, nil, err
 		}
 		if app, ok := s.bySlug[v.Slug]; ok {
-			v.Name = app.Name
+			v.Name = app.fullName()
 		} else {
 			v.Name = v.Slug
 		}
@@ -691,7 +691,7 @@ func (s *storefront) ownedUpdates(ctx context.Context, wallet string) ([]updateV
 			return nil, err
 		}
 		if app, ok := s.bySlug[slug]; ok && app.Shop.Version > have && !isReleaseVersion(app, have) {
-			out = append(out, updateView{Slug: slug, Name: app.Name, Installed: have, Latest: app.Shop.Version})
+			out = append(out, updateView{Slug: slug, Name: app.fullName(), Installed: have, Latest: app.Shop.Version})
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })

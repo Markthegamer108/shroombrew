@@ -159,7 +159,7 @@ func (s *storefront) nativeECHandler(next http.Handler) http.Handler {
 					}
 					href, sub = href+"?destination=apps", tl(lang, "n_q_apps")
 				}
-				content += uiRow(href, "/icons/"+app.Slug+".png", app.Name, sub)
+				content += uiRow(href, "/icons/"+app.Slug+".png", app.fullName(), sub)
 				count++
 			}
 			if count == 0 {

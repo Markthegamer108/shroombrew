@@ -209,7 +209,7 @@ func (s *storefront) pcCodePage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/octet-stream")
-		w.Header().Set("Content-Disposition", `attachment; filename="`+pcWADName(app.Name)+`"`)
+		w.Header().Set("Content-Disposition", `attachment; filename="`+pcWADName(app.fullName())+`"`)
 		if manifest.Recipe != "" {
 			err = channelpkg.WriteRecipeWAD(s.channelsRoot, manifest.Recipe, w)
 		} else {
@@ -223,12 +223,12 @@ func (s *storefront) pcCodePage(w http.ResponseWriter, r *http.Request) {
 	}
 	body := `<h1>This code has expired</h1><p>Codes last 24 hours. Open the title in the shop on your console and start the download again for a new one.</p>`
 	if ok {
-		body = `<p class="kicker">Install on Dolphin</p><h1>` + html.EscapeString(app.Name) + `</h1>
+		body = `<p class="kicker">Install on Dolphin</p><h1>` + html.EscapeString(app.fullName()) + `</h1>
 <a class="button" href="/d/` + code + `/wad">Download WAD</a>
 <ol>
 <li>Download the WAD above.</li>
 <li>In Dolphin, open <b>Tools</b> &rarr; <b>Install WAD&hellip;</b> and pick the file.</li>
-<li>Open <b>Tools</b> &rarr; <b>Load Wii System Menu</b>. ` + html.EscapeString(app.Name) + ` is on the Wii Menu.</li>
+<li>Open <b>Tools</b> &rarr; <b>Load Wii System Menu</b>. ` + html.EscapeString(app.fullName()) + ` is on the Wii Menu.</li>
 </ol>
 <p class="note">This is the same WAD the shop sent to your console. The code works for 24 hours.</p>`
 	}
@@ -286,7 +286,7 @@ func (s *storefront) patchedWADDownload(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	w.Header().Set("Content-Type", "application/octet-stream")
-	w.Header().Set("Content-Disposition", `attachment; filename="`+pcWADName(app.Name)+`"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="`+pcWADName(app.fullName())+`"`)
 	var streamErr error
 	if manifest.Recipe != "" {
 		streamErr = channelpkg.WriteRecipeWAD(s.channelsRoot, manifest.Recipe, w)

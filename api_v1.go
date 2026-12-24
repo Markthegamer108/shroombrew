@@ -62,7 +62,7 @@ func (s *storefront) apiApps(section, query, category, order string) []catalogAp
 		if category != "" && a.Category != category {
 			continue
 		}
-		if query != "" && !strings.Contains(strings.ToLower(a.Name+" "+a.Author+" "+a.Description.Short), strings.ToLower(query)) {
+		if query != "" && !strings.Contains(strings.ToLower(a.fullName()+" "+a.Author+" "+a.Description.Short), strings.ToLower(query)) {
 			continue
 		}
 		out = append(out, a)
@@ -71,7 +71,7 @@ func (s *storefront) apiApps(section, query, category, order string) []catalogAp
 		if order == "new" && out[i].ReleaseDate != out[j].ReleaseDate {
 			return out[i].ReleaseDate > out[j].ReleaseDate
 		}
-		return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name)
+		return strings.ToLower(out[i].fullName()) < strings.ToLower(out[j].fullName())
 	})
 	return out
 }
@@ -88,7 +88,7 @@ func toAPIApp(a catalogApp) apiApp {
 		short = short[:300]
 	}
 	return apiApp{
-		Slug: a.Slug, Name: a.Name, Author: a.Author, Category: a.Category,
+		Slug: a.Slug, Name: a.fullName(), Author: a.Author, Category: a.Category,
 		Version: a.Version, Short: short, TitleID: apiTitleID(a),
 		Peripherals: a.Peripherals,
 	}

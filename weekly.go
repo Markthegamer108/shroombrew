@@ -41,7 +41,7 @@ func (s *storefront) weeklyTitles(friday time.Time) []catalogApp {
 			list = append(list, app)
 		}
 	}
-	sort.SliceStable(list, func(i, j int) bool { return strings.ToLower(list[i].Name) < strings.ToLower(list[j].Name) })
+	sort.SliceStable(list, func(i, j int) bool { return strings.ToLower(list[i].fullName()) < strings.ToLower(list[j].fullName()) })
 	return list
 }
 
@@ -92,7 +92,7 @@ func (s *storefront) weeklyJSON(w http.ResponseWriter, r *http.Request) {
 	}
 	list := []weeklyTitle{}
 	for _, app := range apps {
-		list = append(list, weeklyTitle{app.Name, app.Category, "https://shop." + publicSite() + "/icons/" + app.Slug + ".png"})
+		list = append(list, weeklyTitle{app.fullName(), app.Category, "https://shop." + publicSite() + "/icons/" + app.Slug + ".png"})
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
@@ -118,7 +118,7 @@ func (s *storefront) weeklyNews(now time.Time) (newsItem, bool) {
 			names = append(names, "...")
 			break
 		}
-		names = append(names, app.Name)
+		names = append(names, app.fullName())
 	}
 	return newsItem{Date: friday.Format("2006-01-02"), Title: newsText{byLang: weeklyHeading}, Body: newsText{plain: strings.Join(names, "\n")}}, true
 }

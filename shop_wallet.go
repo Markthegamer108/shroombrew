@@ -223,7 +223,7 @@ func (s *storefront) simpleInfo(w http.ResponseWriter, r *http.Request) {
 		id := strings.ToUpper(r.URL.Query().Get("titleId"))
 		for _, app := range s.apps {
 			if classicTitleIDForApp(app) == id {
-				text = app.Name + ": " + strings.Join(app.Peripherals, ", ")
+				text = app.fullName() + ": " + strings.Join(app.Peripherals, ", ")
 				break
 			}
 		}

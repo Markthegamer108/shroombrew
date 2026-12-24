@@ -272,7 +272,7 @@ func (s *storefront) ratingPage(w http.ResponseWriter, r *http.Request) {
 	var panel strings.Builder
 	panel.WriteString(`<div style="padding:10px 14px;font-size:14px">`)
 	panel.WriteString(`<div class="titleBlackL" style="font-size:20px;margin-bottom:6px">Rating Information</div>`)
-	panel.WriteString(`<p style="margin:0 0 8px"><b>` + esc(app.Name) + `</b></p>`)
+	panel.WriteString(`<p style="margin:0 0 8px"><b>` + esc(app.fullName()) + `</b></p>`)
 	if rating == "" {
 		panel.WriteString(`<p>No rating information is available for this title.</p>`)
 	} else {
@@ -486,7 +486,7 @@ func (s *storefront) featureInfo(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		panel = `<div class="panel plain">`
-		content = `<p class="blue" style="font-size:18px">` + esc(app.Name) + `</p>`
+		content = `<p class="blue" style="font-size:18px">` + esc(app.fullName()) + `</p>`
 		if icons != "" {
 			content += `<p class="center">` + icons + `</p>`
 		}
@@ -626,9 +626,9 @@ func (s *storefront) activityRows(ctx context.Context, lang, id string, onlyDeli
 		}
 		tid := classicTitleIDForApp(app)
 		if onlyDelivered {
-			out.WriteString(uiRow("/oss/serv/B_05.html?titleId="+tid, "/icons/"+app.Slug+".png", app.Name, tl(lang, "w_again", "n", strconv.Itoa(price))))
+			out.WriteString(uiRow("/oss/serv/B_05.html?titleId="+tid, "/icons/"+app.Slug+".png", app.fullName(), tl(lang, "w_again", "n", strconv.Itoa(price))))
 		} else {
-			fmt.Fprintf(&out, `<tr><td>%s</td><td><a href="/oss/serv/B_05.html?titleId=%s" onclick="shroomNavigate(this.href);return false">%s</a>%s</td><td class="n">%d</td></tr>`, at.UTC().Format("2006/01/02"), tid, esc(app.Name), giftState(gift), price)
+			fmt.Fprintf(&out, `<tr><td>%s</td><td><a href="/oss/serv/B_05.html?titleId=%s" onclick="shroomNavigate(this.href);return false">%s</a>%s</td><td class="n">%d</td></tr>`, at.UTC().Format("2006/01/02"), tid, esc(app.fullName()), giftState(gift), price)
 		}
 		count++
 	}

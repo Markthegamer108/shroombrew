@@ -158,6 +158,14 @@ type shopPage struct {
 var safeSlug = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 var safeAsset = regexp.MustCompile(`^/shop/assets/[A-Za-z0-9_-]+\.(png|gif)$`)
 
+// fullName is the title on one line, for lists. Nintendo set long titles in two
+// lines: "The Legend of Zelda™:" over "Ocarina of Time™". The shop's title
+// pages show them that way; a list with only the first line would show three
+// games of the same name.
+func (a catalogApp) fullName() string {
+	return strings.TrimSpace(a.Name + " " + a.Subtitle)
+}
+
 // displayName repairs catalog entries whose name field holds the short
 // description (OceanPop is listed as "A relaxing match 3 puzzle game"); the
 // slug is the app's real name in those cases. Real names are written in title
@@ -329,7 +337,7 @@ func (s *storefront) handler(soap http.Handler) http.Handler {
 			if a.FileSize.ZipCompressed > 0 {
 				p.DownloadSize = fmt.Sprintf("%.1f MB", float64(a.FileSize.ZipCompressed)/1000000)
 			}
-			p.Title = a.Name + " - Wii Shop Channel"
+			p.Title = a.fullName() + " - Wii Shop Channel"
 			if strings.HasPrefix(r.URL.Path, "/install/") {
 				p.Screen = "install"
 			} else {
@@ -382,7 +390,7 @@ func (s *storefront) handler(soap http.Handler) http.Handler {
 				if p.Category != "" && a.Category != p.Category {
 					continue
 				}
-				if p.Query != "" && !strings.Contains(strings.ToLower(a.Name+" "+a.Author+" "+a.Description.Short), strings.ToLower(p.Query)) {
+				if p.Query != "" && !strings.Contains(strings.ToLower(a.fullName()+" "+a.Author+" "+a.Description.Short), strings.ToLower(p.Query)) {
 					continue
 				}
 				p.Apps = append(p.Apps, a)
@@ -395,7 +403,7 @@ func (s *storefront) handler(soap http.Handler) http.Handler {
 				if p.Order == "new" && p.Apps[i].ReleaseDate != p.Apps[j].ReleaseDate {
 					return p.Apps[i].ReleaseDate > p.Apps[j].ReleaseDate
 				}
-				return strings.ToLower(p.Apps[i].Name) < strings.ToLower(p.Apps[j].Name)
+				return strings.ToLower(p.Apps[i].fullName()) < strings.ToLower(p.Apps[j].fullName())
 			})
 			p.Total = len(p.Apps)
 			if p.Screen == "welcome" {
@@ -586,7 +594,7 @@ func (s *storefront) confirmWiiPurchase(w http.ResponseWriter, r *http.Request, 
 	if balance < price {
 		button = `<p class="center err">You need more Wii Points for this title.</p><p class="center">` + uiButton("/points", "Add Wii Points") + `</p>`
 	}
-	content := fmt.Sprintf(`<div class="panel plain"><p class="center">%s<br><span class="blue" style="font-size:18px">%s</span></p><table class="aa" style="width:auto;margin:0 auto 10px"><tr><td style="border:0;text-align:right">Compatible controllers:</td><td style="border:0">%s</td></tr><tr><td style="border:0;text-align:right">Wii Points to Download:</td><td style="border:0">%d</td></tr><tr><td style="border:0;text-align:right">Current Wii Points:</td><td style="border:0">%d</td></tr></table>%s</div><div class="foot">%s</div>`, html.EscapeString(app.Author), html.EscapeString(app.Name), html.EscapeString(controllers), price, balance, button, uiButton("/oss/serv/B_05.html?titleId="+classicTitleIDForApp(app), "Back"))
+	content := fmt.Sprintf(`<div class="panel plain"><p class="center">%s<br><span class="blue" style="font-size:18px">%s</span></p><table class="aa" style="width:auto;margin:0 auto 10px"><tr><td style="border:0;text-align:right">Compatible controllers:</td><td style="border:0">%s</td></tr><tr><td style="border:0;text-align:right">Wii Points to Download:</td><td style="border:0">%d</td></tr><tr><td style="border:0;text-align:right">Current Wii Points:</td><td style="border:0">%d</td></tr></table>%s</div><div class="foot">%s</div>`, html.EscapeString(app.Author), html.EscapeString(app.fullName()), html.EscapeString(controllers), price, balance, button, uiButton("/oss/serv/B_05.html?titleId="+classicTitleIDForApp(app), "Back"))
 	writeShopPage(w, "Download to SD Card", content)
 }
 

@@ -37,3 +37,11 @@ func TestWeeklyNews(t *testing.T) {
 		t.Error("a week without new titles has no line")
 	}
 }
+
+func TestFullName(t *testing.T) {
+	for _, c := range [][3]string{{"The Legend of Zelda™:", "Ocarina of Time™", "The Legend of Zelda™: Ocarina of Time™"}, {"Tetris", "", "Tetris"}} {
+		if got := (catalogApp{Name: c[0], Subtitle: c[1]}).fullName(); got != c[2] {
+			t.Errorf("%q, want %q", got, c[2])
+		}
+	}
+}
