@@ -66,24 +66,26 @@ func main() {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	minute := time.NewTicker(time.Minute)
-	last := ""
+	last, sent, fresh := "", time.Time{}, false
 	for {
 		select {
 		case <-stop:
 			return
 		case <-shown: // a new connection starts without a status line
-			last = ""
+			last, fresh = "", true
 		case <-minute.C:
 			if err := b.weekly(time.Now()); err != nil {
 				log.Print("weekly: ", err)
 			}
 		}
 		line := presence()
-		if line == last {
+		// Sent again now and then: right after connecting, Discord can lose it.
+		if age := time.Since(sent); line == last && age < 10*time.Minute && !(age > 30*time.Second && fresh) {
 			continue
 		}
 		if err := s.UpdateStatusComplex(discordgo.UpdateStatusData{Status: "online", Activities: []*discordgo.Activity{{Name: "Custom Status", Type: discordgo.ActivityTypeCustom, State: line}}}); err == nil {
-			last = line
+			fresh = fresh && line != last // once more on the next round, then it is settled
+			last, sent = line, time.Now()
 		}
 	}
 }
