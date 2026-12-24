@@ -336,6 +336,9 @@
       }
     },
 
+    // The privacy notice (GDPR Art. 13): plain text, nothing to start.
+    privacy: { title: "pv_title" },
+
     status: {
       title: "st_title",
       // The same data as Alphonse's /status: the uptime monitor on the shop

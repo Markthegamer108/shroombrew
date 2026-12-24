@@ -1,7 +1,11 @@
 {
+"pv_title": "개인정보",
+"i_privacy": "개인정보 - 저장되는 정보와 삭제 방법",
+"c_privacy": "개인정보 및 데이터 요청",
+"w_remove_account": "Wii 쇼핑 채널 계정 삭제",
 "n_shop": "Wii 쇼핑 채널",
 "lang": "언어",
-"n_community": "커뮤니티",
+"n_community": "홈",
 "n_titles": "타이틀",
 "n_support": "지원",
 "n_status": "상태",

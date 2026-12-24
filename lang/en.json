@@ -1,7 +1,11 @@
 {
+"w_remove_account": "Remove Wii Shop Channel Account",
+"pv_title": "Privacy",
+"i_privacy": "Privacy - what is stored and how to delete it",
+"c_privacy": "Privacy and data requests",
 "n_shop": "Wii Shop Channel",
 "lang": "Language",
-"n_community": "Community",
+"n_community": "Home",
 "n_titles": "Titles",
 "n_support": "Support",
 "n_status": "Status",
