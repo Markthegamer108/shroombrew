@@ -59,3 +59,13 @@ func TestTexts(t *testing.T) {
 		}
 	}
 }
+
+func TestGreeting(t *testing.T) {
+	g := greeting("42", "<#7>")
+	if !strings.Contains(g.Content, "<@42>") || !strings.Contains(g.Content, "<#7>") || len(g.AllowedMentions.Users) != 1 || g.AllowedMentions.Parse != nil {
+		t.Fatal(g.Content, g.AllowedMentions)
+	}
+	b := &bot{guild: "1"} // no session: anything but a join must return before using it
+	b.joined(&discordgo.Message{GuildID: "1", Author: &discordgo.User{ID: "42"}})
+	b.joined(&discordgo.Message{GuildID: "1", Type: discordgo.MessageTypeGuildMemberJoin, Author: &discordgo.User{ID: "9", Bot: true}})
+}

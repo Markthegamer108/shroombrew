@@ -1,5 +1,5 @@
 // Shroomba is the bot on Shroombrew's Discord server. It answers /status,
-// lets people pick their roles, copies well-liked messages to #hall-of-fame
+// greets new members, lets people pick their roles, copies well-liked messages to #hall-of-fame
 // and posts the weekly update. It stores nothing: what it has to remember it
 // reads back from its own messages. Outages are posted by the status monitor
 // (status-worker), which still works when this computer does not.
@@ -37,6 +37,7 @@ func main() {
 	s.Identify.Intents = discordgo.IntentsGuilds | discordgo.IntentsGuildMessages | discordgo.IntentsGuildMessageReactions
 	b := &bot{s: s, guild: os.Getenv("SHROOMBA_GUILD")}
 	s.AddHandler(b.interaction)
+	s.AddHandler(func(_ *discordgo.Session, e *discordgo.MessageCreate) { b.joined(e.Message) })
 	s.AddHandler(func(_ *discordgo.Session, e *discordgo.MessageReactionAdd) { b.starred(e.MessageReaction) })
 	s.AddHandler(func(_ *discordgo.Session, e *discordgo.MessageReactionRemove) { b.starred(e.MessageReaction) })
 	s.AddHandler(func(_ *discordgo.Session, e *discordgo.MessageDelete) { b.deleted(e.ID) })
