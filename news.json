@@ -1,6 +1,24 @@
 [
-  {"date": "2026-12-04", "title": "Shorter addresses",
-   "body": "Pages now live at shroombrew.org/cards, /titles, /status and so on. Old links with # in them still work."},
-  {"date": "2026-12-03", "title": "Shroombrew is back",
-   "body": "After the outage in late November the shop moved to a new server. Your Wii doesn't need any changes; just open the Wii Shop Channel as usual."}
+ {
+  "date": "2026-12-04",
+  "title": {
+   "en": "Shorter addresses",
+   "de": "Kürzere Adressen"
+  },
+  "body": {
+   "en": "Pages now live at shroombrew.org/cards, /titles, /status and so on. Old links with # in them still work.",
+   "de": "Die Seiten sind jetzt unter shroombrew.org/cards, /titles, /status usw. erreichbar. Alte Links mit # funktionieren weiterhin."
+  }
+ },
+ {
+  "date": "2026-12-03",
+  "title": {
+   "en": "Shroombrew is back",
+   "de": "Shroombrew ist zurück"
+  },
+  "body": {
+   "en": "After the outage in late November the shop moved to a new server. Your Wii doesn't need any changes; just open the Wii Shop Channel as usual.",
+   "de": "Nach dem Ausfall Ende November ist der Shop auf einen neuen Server umgezogen. An deiner Wii musst du nichts ändern, öffne einfach wie gewohnt den Wii-Shop-Kanal."
+  }
+ }
 ]

@@ -336,8 +336,36 @@
       }
     },
 
-    // The privacy notice (GDPR Art. 13): plain text, nothing to start.
-    privacy: { title: "pv_title" },
+    // The privacy notice (GDPR Art. 13): one whole text per language instead of
+    // strings. English is in the page, the others are lang/privacy-xx.html;
+    // English is shown if that file is missing.
+    privacy: {
+      title: "pv_title",
+      start: function () {
+        var view = $("view"), self = this;
+        function english() {
+          App.clear(view);
+          view.appendChild(document.importNode($("p-privacy").content, true));
+        }
+        function draw() {
+          var lang = I18N.lang();
+          if (lang === "en") return english();
+          App.clear(view);
+          var x = new XMLHttpRequest();
+          App.busy(1);
+          x.open("GET", "/lang/privacy-" + lang + ".html", true);
+          x.onreadystatechange = function () {
+            if (x.readyState !== 4) return;
+            App.busy(-1);
+            if (current !== self || I18N.lang() !== lang) return;
+            if (x.status === 200) view.innerHTML = x.responseText; else english();
+          };
+          x.send();
+        }
+        draw();
+        I18N.onChange = draw;
+      }
+    },
 
     status: {
       title: "st_title",
@@ -349,12 +377,47 @@
         function T(k, v) { return I18N.t(k, v); }
         function day(date) { return date.toLocaleDateString(I18N.lang(), { year: "numeric", month: "short", day: "numeric" }); }
         function time(seconds) { return new Date(seconds * 1000).toLocaleTimeString(I18N.lang(), { hour: "2-digit", minute: "2-digit" }); }
+        function num(value, digits) { return Number(value).toLocaleString(I18N.lang(), { minimumFractionDigits: digits, maximumFractionDigits: 2 }); }
         function state(name) { return el("span", "st-state st-c-" + name, T("st_c_" + name)); }
+
+        // The monitor writes its names and reports in English. A language file
+        // can translate them (st_g_, st_n_, st_h_, st_i_, st_b_, st_w_, see
+        // de.json); anything without a translation is shown as it came.
+        function said(key, original, vars) { var s = T(key, vars); return s === key ? original : s; }
+        function compName(id, original) { return said("st_n_" + id, original); }
+        function why(detail) {
+          var m;
+          if (!detail) return "";
+          if (/no port answers/.test(detail)) detail = said("st_w_ports", detail);
+          else if (/refused/i.test(detail)) detail = said("st_w_refused", detail);
+          else if (/timed out/i.test(detail)) detail = said("st_w_timeout", detail);
+          else if ((m = /^slow \((\d+) ms\)$/.exec(detail))) detail = said("st_w_slow", detail, { n: m[1] });
+          else if (detail === "no answer") detail = said("st_w_answer", detail);
+          else if (detail === "unexpected response") detail = said("st_w_unexpected", detail);
+          else if (/different address/.test(detail)) detail = said("st_w_address", detail);
+          else if (/connection closed/.test(detail)) detail = said("st_w_closed", detail);
+          return " (" + detail + ")";
+        }
+        function incTitle(inc) {
+          var m = /^(.*) (outage|partly unavailable|slow)$/.exec(inc.name);
+          if (!m) return inc.name;
+          var key = { outage: "st_i_down", "partly unavailable": "st_i_partial", slow: "st_i_slow" }[m[2]];
+          return said(key, inc.name, { name: compName(inc.component, m[1]) });
+        }
+        function incText(inc, body) {
+          var m = /^Automatic monitoring noticed that (.*) (is not responding|is partly unavailable|is running slowly)(?: \((.*)\))?\. We are looking into it\.$/.exec(body);
+          if (m) {
+            var key = { "is not responding": "st_b_down", "is partly unavailable": "st_b_partial", "is running slowly": "st_b_slow" }[m[2]];
+            return said(key, body, { name: compName(inc.component, m[1]), why: why(m[3]) });
+          }
+          m = /^(.*) is working normally again\.$/.exec(body);
+          return m ? said("st_b_ok", body, { name: compName(inc.component, m[1]) }) : body;
+        }
 
         function component(c) {
           var status = sim ? "major_outage" : c.status, row = el("div", "st-comp"), top = el("div", "st-ctop");
-          var name = el("span", "st-cname", c.name);
-          if (c.description) name.title = c.description;
+          var name = el("span", "st-cname", compName(c.id, c.name));
+          if (c.description) name.title = said("st_h_" + c.id, c.description);
           top.appendChild(name);
           top.appendChild(state(status));
           row.appendChild(top);
@@ -362,7 +425,7 @@
           for (var i = 0; i < c.days.length; i++) {
             var d = c.days[i], bar = el("span", "st-day st-d-" + (sim && i === c.days.length - 1 ? "outage" : d.status));
             bar.title = day(new Date(d.date + "T12:00:00")) + " · " +
-              (d.status === "nodata" ? T("st_nodata") : T("st_dayup", { n: d.uptime }));
+              (d.status === "nodata" ? T("st_nodata") : T("st_dayup", { n: num(d.uptime, 0) }));
             bars.appendChild(bar);
           }
           row.appendChild(bars);
@@ -372,7 +435,7 @@
           ago.setAttribute("data-d60", T("st_ago", { n: 60 }));
           ago.setAttribute("data-d30", T("st_ago", { n: 30 }));
           legend.appendChild(ago);
-          legend.appendChild(el("span", "st-up", c.uptime_90d === null ? T("st_nodata") : T("st_uptime", { n: c.uptime_90d.toFixed(2) })));
+          legend.appendChild(el("span", "st-up", c.uptime_90d === null ? T("st_nodata") : T("st_uptime", { n: num(c.uptime_90d, 2) })));
           legend.appendChild(el("span", null, T("st_today")));
           row.appendChild(legend);
           return row;
@@ -388,11 +451,11 @@
             if (!found.length) box.appendChild(el("p", "muted", T(i === 0 ? "st_none_today" : "st_none")));
             found.forEach(function (inc) {
               var item = el("div", "st-inc st-i-" + inc.impact);
-              item.appendChild(el("div", "st-iname", inc.name));
+              item.appendChild(el("div", "st-iname", incTitle(inc)));
               (inc.updates || []).forEach(function (u) {
                 var line = el("p", "st-upd");
                 line.appendChild(el("b", null, T("st_u_" + u.status)));
-                line.appendChild(document.createTextNode(" - " + u.body + " "));
+                line.appendChild(document.createTextNode(" - " + incText(inc, u.body) + " "));
                 line.appendChild(el("small", "muted", time(u.at)));
                 item.appendChild(line);
               });
@@ -424,7 +487,7 @@
             var box = el("div", "st-group"), head = el("button", "st-ghead"), worst = "operational";
             head.type = "button";
             g.components.forEach(function (c) { if (RANK[c.status] > RANK[worst]) worst = c.status; });
-            head.appendChild(el("span", "st-gname", g.name));
+            head.appendChild(el("span", "st-gname", said("st_g_" + g.name.toLowerCase().replace(/[^a-z]/g, ""), g.name)));
             head.appendChild(state(sim ? "major_outage" : worst));
             head.onclick = function () { box.className = /closed/.test(box.className) ? "st-group" : "st-group closed"; };
             box.appendChild(head);
@@ -597,6 +660,11 @@
   }
 
   var current = null;
+  // Also called when the language changes (i18n.js apply).
+  function docTitle() {
+    if (current) document.title = "Shroombrew - " + I18N.t(current === PAGES.index ? "i_doc" : current.title);
+  }
+  I18N.onApply = docTitle;
   function route() {
     var here = address(), name = here.name, params = here.params;
     // Unknown names (or a bare #fxdate=... preview) show the start page.
@@ -614,7 +682,7 @@
     $("title").setAttribute("data-i18n", current.title);
     $("msg").className = "";
     I18N.refresh();
-    document.title = name === "index" ? "Shroombrew - Wii Shop Channel community" : "Shroombrew - " + I18N.t(current.title);
+    docTitle();
     if (current.start) current.start(params);
     window.scrollTo(0, 0);
   }

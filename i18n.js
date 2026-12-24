@@ -67,6 +67,7 @@
     }
     var sites = document.querySelectorAll(".site");
     for (i = 0; i < sites.length; i++) sites[i].textContent = location.host;
+    if (I18N.onApply) I18N.onApply();
   }
 
   function buildNav() {
@@ -120,6 +121,7 @@
     lang: function () { return code; },
     ready: function (fn) { if (loaded) fn(); else waiting.push(fn); },
     onChange: null,
+    onApply: null,
     set: function (c) {
       setCookie("shroombrew_lang", c);
       try { localStorage.setItem("shroombrewLang", c); } catch (e) {}

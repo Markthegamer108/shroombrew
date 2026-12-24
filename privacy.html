@@ -62,7 +62,7 @@
 <li><span data-i18n="c_support">Help with the shop, the WAD or an error code</span>: <a href="mailto:support@shroombrew.org?subject=Shroombrew%20support">support@shroombrew.org</a></li>
 <li><span data-i18n="c_suggest">Ideas, game requests and feedback</span>: <a href="mailto:suggestions@shroombrew.org?subject=Shroombrew%20suggestion">suggestions@shroombrew.org</a></li>
 <li><span data-i18n="c_translate">Translations</span>: <a href="mailto:translations@shroombrew.org?subject=Shroombrew%20translation">translations@shroombrew.org</a></li>
-<li><span data-i18n="c_privacy">Privacy and data requests</span>: <a href="mailto:legal@shroombrew.org?subject=Shroombrew%20privacy">legal@shroombrew.org</a> (<a href="/privacy">privacy</a>)</li><li><span data-i18n="c_legal">Legal and takedown requests</span>: <a href="mailto:legal@shroombrew.org">legal@shroombrew.org</a></li></ul>
+<li><span data-i18n="c_privacy">Privacy and data requests</span>: <a href="mailto:legal@shroombrew.org?subject=Shroombrew%20privacy">legal@shroombrew.org</a> (<a href="/privacy" data-i18n="pv_title">Privacy</a>)</li><li><span data-i18n="c_legal">Legal and takedown requests</span>: <a href="mailto:legal@shroombrew.org">legal@shroombrew.org</a></li></ul>
 <p class="muted" data-i18n="i_translate_p">Every language is one plain text file (lang/xx.json). Copy en.json, translate the text on the right of each line and email the file to translations@shroombrew.org. Lines you skip stay in English.</p></div>
 <div class="box" id="about"><h2 data-i18n="a_h">About Shroombrew</h2>
 <p data-i18n="a_p1">Shroombrew is a fan-made revival of the Wii Shop Channel. The patched channel talks to our own server instead of Nintendo's, so a real Wii can browse the catalog and install titles again.</p><p data-i18n="a_p2">Nothing here is sold. Wii Points cards are made on this site and work once, and the catalog has official WiiWare and Virtual Console games, homebrew and Flash games. Your console only changes if you install the WAD yourself.</p><p data-i18n="a_p3">The community pages add a friend code, gifts between players, and a points history. Link your Wii with the code it shows and the points from your cards appear on the console.</p><p data-i18n="a_p4">Shroombrew is free and not affiliated with, endorsed by, or connected to Nintendo.</p>
@@ -97,7 +97,7 @@
 <li><span data-i18n="c_support">Support</span>: <a href="mailto:support@shroombrew.org?subject=Shroombrew%20support">support@shroombrew.org</a></li>
 <li><span data-i18n="c_suggest">Suggestions</span>: <a href="mailto:suggestions@shroombrew.org?subject=Shroombrew%20suggestion">suggestions@shroombrew.org</a></li>
 <li><span data-i18n="c_translate">Translations</span>: <a href="mailto:translations@shroombrew.org?subject=Shroombrew%20translation">translations@shroombrew.org</a></li>
-<li><span data-i18n="c_privacy">Privacy and data requests</span>: <a href="mailto:legal@shroombrew.org?subject=Shroombrew%20privacy">legal@shroombrew.org</a> (<a href="/privacy">privacy</a>)</li><li><span data-i18n="c_legal">Legal and takedown requests</span>: <a href="mailto:legal@shroombrew.org">legal@shroombrew.org</a></li></ul>
+<li><span data-i18n="c_privacy">Privacy and data requests</span>: <a href="mailto:legal@shroombrew.org?subject=Shroombrew%20privacy">legal@shroombrew.org</a> (<a href="/privacy" data-i18n="pv_title">Privacy</a>)</li><li><span data-i18n="c_legal">Legal and takedown requests</span>: <a href="mailto:legal@shroombrew.org">legal@shroombrew.org</a></li></ul>
 <p class="muted" data-i18n="i_translate_p"></p></div>
 <div class="box" id="about"><h2 data-i18n="a_h">About Shroombrew</h2>
 <p data-i18n="a_p1"></p><p data-i18n="a_p2"></p><p data-i18n="a_p3"></p><p data-i18n="a_p4"></p>
@@ -234,7 +234,7 @@
 </template>
 
 <template id="p-privacy">
-<!-- English only on purpose: a legal text should not be machine-translated. -->
+<!-- The other languages are in lang/privacy-xx.html (site.js, PAGES.privacy). Change them together. -->
 <div class="box"><h2>Who we are</h2>
   <p>Shroombrew is a non-commercial fan project operated by Mark Ivanovskyy, Oberhausen, Germany, who is the controller responsible for your personal data under the General Data Protection Regulation (GDPR).</p>
   <p>For any question or request about your data, write to <a href="mailto:legal@shroombrew.org?subject=Shroombrew%20privacy">legal@shroombrew.org</a>.</p>
