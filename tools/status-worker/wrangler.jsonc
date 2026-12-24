@@ -1,0 +1,27 @@
+{
+  "name": "shroombrew-status",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "shop.shroombrew.org/status.json*",
+      "zone_name": "shroombrew.org"
+    }
+  ],
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "STATUS", "class_name": "StatusStore" }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["StatusStore"]
+    }
+  ]
+}
