@@ -62,11 +62,10 @@ func row(buttons ...discordgo.MessageComponent) []discordgo.MessageComponent {
 }
 
 // posts puts the bot's standing posts in place and updates them when their
-// English text has changed.
+// English text or their number of buttons has changed.
 func (b *bot) posts() error {
 	if c := b.channel("welcome"); c != nil {
-		m := &discordgo.MessageSend{Embeds: b.page("welcome", "en"), Components: row(
-			discordgo.Button{Label: "Choose your roles", Style: discordgo.PrimaryButton, CustomID: "roles"}, readButton("welcome"))}
+		m := &discordgo.MessageSend{Embeds: b.page("welcome", "en"), Components: row(readButton("welcome"))}
 		list, err := b.s.ChannelMessages(c.ID, 50, "", "", "")
 		if err != nil {
 			return err
@@ -107,7 +106,7 @@ func (b *bot) keep(channel string, list []*discordgo.Message, want *discordgo.Me
 		if !b.mine(m) || len(m.Embeds) == 0 || len(m.Components) == 0 {
 			continue
 		}
-		if plain(m.Embeds) == plain(want.Embeds) {
+		if plain(m.Embeds) == plain(want.Embeds) && buttons(m.Components) == buttons(want.Components) {
 			return nil
 		}
 		_, err := b.s.ChannelMessageEditComplex(&discordgo.MessageEdit{Channel: channel, ID: m.ID, Embeds: &want.Embeds, Components: &want.Components})
@@ -115,6 +114,18 @@ func (b *bot) keep(channel string, list []*discordgo.Message, want *discordgo.Me
 	}
 	_, err := b.s.ChannelMessageSendComplex(channel, want)
 	return err
+}
+
+func buttons(rows []discordgo.MessageComponent) (n int) {
+	for _, c := range rows {
+		switch r := c.(type) {
+		case discordgo.ActionsRow:
+			n += len(r.Components)
+		case *discordgo.ActionsRow: // as Discord sends it back
+			n += len(r.Components)
+		}
+	}
+	return n
 }
 
 func plain(embeds []*discordgo.MessageEmbed) string {

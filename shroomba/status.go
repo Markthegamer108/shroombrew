@@ -109,10 +109,6 @@ func (b *bot) interaction(s *discordgo.Session, i *discordgo.InteractionCreate) 
 		}
 	case discordgo.InteractionMessageComponent:
 		data := i.MessageComponentData()
-		if data.CustomID == "roles" {
-			answer(reply, b.rolePicker(i.Member.Roles, lang))
-			return
-		}
 		if page, ok := strings.CutPrefix(data.CustomID, "read:"); ok {
 			answer(reply, b.private(page, lang))
 			return
