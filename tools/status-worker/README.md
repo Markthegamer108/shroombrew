@@ -34,6 +34,13 @@ status page shows the outage.
 Two components are checked at a time so the Worker stays under the limit of six
 simultaneous outgoing connections.
 
+## Discord
+
+When a part of the shop goes down or comes back, `src/discord.js` posts in
+#status and pings the "Shop status" role. It needs the bot's token, stored once
+as a secret with `npx wrangler secret put DISCORD_TOKEN`; without it nothing is
+posted.
+
 ## Local development
 
 ```sh

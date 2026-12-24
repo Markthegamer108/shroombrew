@@ -18,6 +18,12 @@
       { "name": "STATUS", "class_name": "StatusStore" }
     ]
   },
+  // Where discord.js posts. The bot's token is the secret DISCORD_TOKEN.
+  "vars": {
+    "DISCORD_GUILD": "1585211735714041909",
+    "DISCORD_CHANNEL": "1585697117220114432",
+    "DISCORD_ROLE": "1585709495877767261"
+  },
   "migrations": [
     {
       "tag": "v1",
