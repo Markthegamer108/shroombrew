@@ -23,6 +23,9 @@
     document.head.appendChild(s);
   }
 
+  // The shop sets long titles in two lines; lists show them in one.
+  function fullTitle(g) { return g.title2 ? g.title1 + " " + g.title2 : g.title1 || ""; }
+
   var PAGES = {
     index: { title: "i_title", start: function () { importantInfo($("info")); } },
 
@@ -191,8 +194,8 @@
         function fillApps() {
           var sel = $("gapp"); if (!sel) return; App.clear(sel);
           var o = document.createElement("option"); o.value = ""; o.textContent = I18N.t("f_choose"); sel.appendChild(o);
-          var list = (window.gameslist || []).filter(function (g) { return g.id && g.link && g.link.indexOf("/download/") === 0; }).sort(function (a, b) { return a.title1.localeCompare(b.title1); });
-          list.forEach(function (g) { var op = document.createElement("option"); op.value = g.link.slice(10); op.textContent = g.title1; sel.appendChild(op); });
+          var list = (window.gameslist || []).filter(function (g) { return g.id && g.link && g.link.indexOf("/download/") === 0; }).sort(function (a, b) { return fullTitle(a).localeCompare(fullTitle(b)); });
+          list.forEach(function (g) { var op = document.createElement("option"); op.value = g.link.slice(10); op.textContent = fullTitle(g); sel.appendChild(op); });
           if (params.gift) sel.value = params.gift;
         }
         $("copy").onclick = function () { App.copyText($("code").textContent, function () { $("copy").textContent = I18N.t("f_copied"); setTimeout(function () { if ($("copy")) $("copy").textContent = I18N.t("f_copy"); }, 1500); }); };
@@ -267,19 +270,19 @@
           var L = G.filter(function (g) {
             if (se && sectionOf(g) !== se) return false;
             if (ge && genresOf(g).indexOf(ge) < 0) return false;
-            return !q || norm(g.title1 + g.title2 + g.publisher + g.console + genreOf(g) + g.description).indexOf(q) > -1;
+            return !q || norm(fullTitle(g) + g.publisher + g.console + genreOf(g) + g.description).indexOf(q) > -1;
           });
           L.sort(function (a, b) {
             if (s === "new") return (b.releaseUnix || 0) - (a.releaseUnix || 0);
             if (s === "old") return (a.releaseUnix || 0) - (b.releaseUnix || 0);
             if (s === "small") return (a.size || 0) - (b.size || 0);
             if (s === "big") return (b.size || 0) - (a.size || 0);
-            return a.title1.localeCompare(b.title1);
+            return fullTitle(a).localeCompare(fullTitle(b));
           });
           var tb = document.querySelector("#t tbody"); tb.innerHTML = "";
           L.slice(0, LIMIT).forEach(function (g) {
             var tr = document.createElement("tr");
-            [g.title1, g.console, genreOf(g), g.publisher, g.points == null ? "" : String(g.points), g.date, mb(g.size)].forEach(function (v) { var td = document.createElement("td"); td.textContent = v || ""; tr.appendChild(td); });
+            [fullTitle(g), g.console, genreOf(g), g.publisher, g.points == null ? "" : String(g.points), g.date, mb(g.size)].forEach(function (v) { var td = document.createElement("td"); td.textContent = v || ""; tr.appendChild(td); });
             var td = document.createElement("td");
             if (g.link) {
               var a = document.createElement("a"); a.href = (g.link.charAt(0) === "/" ? App.base : "") + g.link; a.textContent = I18N.t("t_download"); td.appendChild(a);
