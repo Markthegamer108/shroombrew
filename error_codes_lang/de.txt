@@ -1,0 +1,56 @@
+101 Diese Software ist groß und wird gerade noch in den Shop geladen. Versuche es in einer Minute noch einmal. Du hast keine Punkte verloren.
+102 Der Server, auf dem diese Software liegt, antwortet nicht. Versuche es später noch einmal.
+103 Der Server, auf dem diese Software liegt, hat einen Fehler gemeldet. Versuche es später noch einmal. Die Zahl auf dem Bildschirm ist der Fehler dieses Servers.
+104 Die Datei liegt nicht mehr auf dem Server. Sag Shroombrew, welcher Titel es war, damit sie wieder eingestellt werden kann.
+105 Die Datei ist beschädigt oder nicht die richtige Software. Sag Shroombrew, welcher Titel es war.
+106 Der Shop konnte die Datei nicht auf seinem eigenen Server speichern. Versuche es später noch einmal.
+107 Diese Software ist zu groß für den Wii-Systemspeicher. Lade sie auf einem PC herunter, falls die Seite des Titels das anbietet.
+108 Diese Software braucht Systemsoftware, die es auf der Wii U nicht gibt. Sie läuft nur auf einer Wii.
+109 Der Shop hat gerade keine funktionierende Kopie dieser Software. Sag Shroombrew, welcher Titel es war.
+110 Der Shop konnte den Download nicht starten. Versuche es in einer Minute noch einmal.
+111 Das Softwarepaket konnte nicht geladen oder geprüft werden. Versuche es noch einmal. Passiert es wieder, sag Shroombrew, welcher Titel es war.
+201 Der Wii-Systemspeicher ist voll. Lösche einen Kanal oder verschiebe ihn auf eine SD Card und versuche es noch einmal.
+202 Deine Konsole hat die Installation abgelehnt. Installiere das gepatchte IOS56 von shroombrew.org/wad. In Dolphin installierst du stattdessen die WAD des Titels über das Menü Werkzeuge.
+203 Die Software wurde geladen, konnte aber nicht installiert werden. Schalte deine Wii aus und wieder ein und lade sie noch einmal herunter.
+204 Der Download kam unvollständig oder beschädigt an. Lade die Software noch einmal herunter.
+205 Die Software braucht Systemsoftware, die deiner Wii fehlt. Versuche den Download noch einmal. Der Shop schickt den fehlenden Teil mit.
+206 Der Download wurde abgebrochen. Starte ihn neu, wann du willst.
+207 Diese Software ist schon auf deiner Wii. Schau im Wii-Menü nach oder unter den heruntergeladenen Titeln.
+301 Es steckt keine SD Card im Steckplatz. Setze eine SD Card ein und versuche es noch einmal.
+302 Die SD Card ist gesperrt. Nimm sie heraus, verschiebe den kleinen Riegel an der Seite und setze sie wieder ein.
+303 Die SD Card ist voll. Lösche etwas von der Karte oder nimm eine andere.
+304 Die Wii kann diese SD Card nicht benutzen. Formatiere sie am PC als FAT32 oder probiere eine andere Karte. Beim Formatieren wird alles darauf gelöscht.
+305 Diese Software ist schon auf der SD Card. Öffne sie über das SD-Card-Menü.
+306 Mit der SD Card ist etwas schiefgegangen. Lass die Karte beim Download im Steckplatz und versuche es noch einmal. Passiert es öfter, probiere eine andere Karte.
+401 Der Shop hat nicht rechtzeitig geantwortet. Versuche es noch einmal. Passiert es oft, stelle die Wii näher an den Router. Aktuelle Ausfälle stehen auf shroombrew.org/discord.
+402 Deine Konsole ist nicht mit dem Internet verbunden. Prüfe die Verbindung unter Internet in den Wii-Systemeinstellungen.
+403 Deine Wii konnte die Adresse des Shops nicht finden. Stelle DNS unter Internet in den Wii-Systemeinstellungen auf automatisch und versuche es noch einmal.
+404 Diese Seite oder Datei gibt es nicht. Geh zurück und nimm einen anderen Weg. Führt ein Link im Shop hierher, sag Shroombrew, welcher.
+405 Der Server des Shops hat mit einem Fehler geantwortet. Warte eine Minute und drücke auf Wiederholen.
+406 Die sichere Verbindung kam nicht zustande. Prüfe, ob Datum und Uhrzeit in den Wii-Systemeinstellungen stimmen, und versuche es noch einmal.
+407 Die Verbindung wurde unterbrochen. Versuche es noch einmal. Passiert es oft, stelle die Wii näher an den Router.
+408 Die Seite brauchte mehr Speicher, als die Wii hat. Starte den Wii-Shop-Kanal neu.
+409 Der Wii-Shop-Kanal darf diese Adresse nicht öffnen. Starte den Wii-Shop-Kanal neu. Führt ein Link im Shop hierher, sag Shroombrew, welcher.
+410 Der Shop ist wegen Wartung geschlossen. Versuche es später noch einmal. Aktuelle Ausfälle stehen auf shroombrew.org/discord.
+411 Der Shop konnte diese Liste nicht laden. Geh zurück und öffne sie noch einmal.
+412 WiiConnect24 hat einen Fehler gemeldet. Den Shop kannst du trotzdem benutzen.
+431 Das Update konnte nicht geladen werden, weil deine Wii nicht online ist. Prüfe die Verbindung unter Internet in den Wii-Systemeinstellungen. Dein Shop wurde nicht verändert.
+432 Das Update konnte nicht geladen werden. Versuche es später noch einmal. Dein Shop wurde nicht verändert.
+433 Das Update kam beschädigt an. Versuche es noch einmal. Dein Shop wurde nicht verändert.
+434 Das Update war nicht von Shroombrew signiert und wurde deshalb nicht installiert. Versuche es über eine andere Verbindung und sag Shroombrew Bescheid. Dein Shop wurde nicht verändert.
+435 Für das Update war nicht genug Speicher frei. Schalte deine Wii aus und wieder ein und versuche es noch einmal. Dein Shop wurde nicht verändert.
+436 Das Update konnte nicht installiert werden. Installiere die neueste WAD von shroombrew.org/wad.
+437 Der Shop konnte sein Update nicht starten. Schließe den Kanal, öffne ihn wieder und wähle Aktualisieren. Der Shop wurde nicht verändert.
+501 Der Shop erkennt das Konto dieser Konsole nicht. Starte den Wii-Shop-Kanal neu. Bleibt der Fehler, melde dich bei Shroombrew.
+502 Deine Konsole konnte nicht beim Shop registriert werden. Starte den Wii-Shop-Kanal neu. Bleibt der Fehler, melde dich bei Shroombrew.
+503 Die Vereinbarung zu den Wii-Netzwerkdiensten wurde nicht angenommen. Nimm sie in den Wii-Systemeinstellungen unter Internet, Nutzervereinbarung an.
+504 Die Altersbeschränkung sperrt das. Gib die PIN ein oder ändere die Altersbeschränkung in den Wii-Systemeinstellungen.
+505 Diese Wii-Nummer stimmt nicht. Prüfe die 16 Ziffern des Wii-Freundescodes.
+601 Du hast nicht genug Wii Points. Bei Shroombrew sind Punkte kostenlos. Hol dir welche unter Wii Points hinzufügen.
+602 Die Nummer dieser Wii Points Card oder dieses Download-Tickets wurde nicht angenommen. Prüfe die Nummer. Jede Karte geht nur einmal.
+603 So viele Wii Points kannst du nicht haben. Gib erst welche aus.
+604 Das Geschenk konnte nicht verschickt werden. Prüfe den Wii-Freundescode und versuche es noch einmal.
+605 Shroombrew nimmt keine Kreditkarten. Punkte sind kostenlos. Nimm Wii Points hinzufügen.
+606 Diese Konsole besitzt die Software nicht. Lade sie von ihrer Seite im Shop herunter.
+607 Der Kauf konnte nicht abgeschlossen werden. Schau zuerst unter den heruntergeladenen Titeln nach, ob es doch geklappt hat, und versuche es sonst noch einmal.
+900 Es ist etwas schiefgegangen, das noch keinen eigenen Code hat. Versuche es noch einmal. Bleibt der Fehler, schick Shroombrew die kleine Zahl neben dem Code.

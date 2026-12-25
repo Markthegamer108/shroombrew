@@ -186,7 +186,7 @@ func (s *storefront) classicHomeJSForRegion(r *http.Request, region string) []by
 	sort.Strings(newIDs)
 	b, _ := json.Marshal(data)
 	n, _ := json.Marshal(newIDs)
-	return []byte("// Generated from Shroombrew's catalog.\nvar homedata = " + string(b) + ";\nvar homeNew = " + string(n) + ";")
+	return []byte("// Generated from Shroombrew's catalog.\nvar homedata = " + string(b) + ";\nvar homeNew = " + string(n) + ";" + shopUpdateJS(r))
 }
 
 // featuredTitles is the welcome page's small gameslist: just the titles its

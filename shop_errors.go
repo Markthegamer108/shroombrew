@@ -105,7 +105,7 @@ func writeShopError(w http.ResponseWriter, r *http.Request, code int) {
 	h.Set("Cache-Control", "no-cache")
 	w.WriteHeader(code)
 	content := `<div class="panel plain"><p class="err" style="font-size:22px;line-height:28px;margin-top:6px">` +
-		html.EscapeString(tl(lang, "n_err")) + ` ` + strconv.Itoa(code) + `</p><p class="err">` + html.EscapeString(msg) + `</p></div>` +
+		html.EscapeString(tl(lang, "n_err")) + ` ` + codeForStatus(code) + ` <span style="font-size:14px">(` + strconv.Itoa(code) + `)</span></p><p class="err">` + html.EscapeString(msg) + `</p></div>` +
 		`<div class="foot"><a class="opt" href="javascript:history.back()">` + html.EscapeString(tl(lang, "w_back")) + `</a>` + uiButton("/oss/serv/W_03.html", tl(lang, "w_home")) + `</div>`
 	_, _ = w.Write([]byte(shopShell(tl(lang, "n_shop"), content)))
 }

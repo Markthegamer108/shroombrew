@@ -173,6 +173,10 @@ func (s *storefront) featureHandler(next http.Handler) http.Handler {
 			s.linkPage(w, r)
 		case r.URL.Path == "/notice":
 			s.noticePage(w, r)
+		case r.URL.Path == "/shop-update" && r.Method == http.MethodGet:
+			s.shopUpdatePage(w, r)
+		case strings.HasPrefix(r.URL.Path, "/shroombrew-update/"):
+			shopUpdateFiles(w, r)
 		case r.URL.Path == "/device/register":
 			s.deviceRegister(w, r)
 		case r.URL.Path == "/startup" && r.URL.Query().Get("initpage") == "showManual":

@@ -1,0 +1,56 @@
+101 Deze software is groot en wordt nog naar de winkel gedownload. Probeer het over een minuut opnieuw. Je bent geen punten kwijt.
+102 De server waar deze software staat, antwoordt niet. Probeer het later opnieuw.
+103 De server waar deze software staat, meldde een fout. Probeer het later opnieuw. Het getal op het scherm is de fout van die server.
+104 Het bestand staat niet meer op de server. Zeg tegen Shroombrew welke titel het was, dan kan het worden teruggezet.
+105 Het bestand is beschadigd of is niet de juiste software. Zeg tegen Shroombrew welke titel het was.
+106 De winkel kon het bestand niet op de eigen server opslaan. Probeer het later opnieuw.
+107 Deze software is te groot voor het Wii-systeemgeheugen. Download het op een pc, als de pagina van de titel dat aanbiedt.
+108 Deze software heeft systeemsoftware nodig die niet bestaat op de Wii U. Het werkt alleen op een Wii.
+109 De winkel heeft nu geen werkende kopie van deze software. Zeg tegen Shroombrew welke titel het was.
+110 De winkel kon de download niet starten. Probeer het over een minuut opnieuw.
+111 De software kon niet worden gedownload of gecontroleerd. Probeer het opnieuw. Gebeurt het weer, zeg dan tegen Shroombrew welke titel het was.
+201 Het Wii-systeemgeheugen is vol. Wis een kanaal of zet het op een SD Card en probeer het opnieuw.
+202 Je console weigerde de installatie. Installeer de aangepaste IOS56 van shroombrew.org/wad. Installeer in Dolphin de WAD van de titel via het menu Tools.
+203 De software is gedownload, maar kon niet worden geïnstalleerd. Zet je Wii uit en weer aan en download opnieuw.
+204 De download kwam onvolledig of beschadigd aan. Download opnieuw.
+205 De software heeft systeemsoftware nodig die je Wii niet heeft. Probeer de download opnieuw. De winkel stuurt het ontbrekende deel mee.
+206 De download is geannuleerd. Start hem opnieuw wanneer je wilt.
+207 Deze software staat al op je Wii. Kijk in het Wii-menu of bij de gedownloade titels.
+301 Er zit geen SD Card in de sleuf. Plaats een SD Card en probeer het opnieuw.
+302 De SD Card is vergrendeld. Haal hem eruit, verschuif het kleine schuifje aan de zijkant en plaats hem terug.
+303 De SD Card is vol. Wis iets van de kaart of gebruik een andere.
+304 De Wii kan deze SD Card niet gebruiken. Formatteer de kaart op een pc als FAT32 of probeer een andere. Formatteren wist alles op de kaart.
+305 Deze software staat al op de SD Card. Open het via het SD Card-menu.
+306 Er ging iets mis met de SD Card. Laat de kaart tijdens het downloaden in de sleuf en probeer het opnieuw. Blijft het gebeuren, probeer dan een andere kaart.
+401 De winkel antwoordde niet op tijd. Probeer het opnieuw. Gebeurt het vaak, zet de Wii dan dichter bij je router. Actuele storingen staan op shroombrew.org/discord.
+402 Je console is niet verbonden met internet. Controleer de verbinding bij Internet in de Wii-instellingen.
+403 Je Wii kon het adres van de winkel niet vinden. Zet DNS bij Internet in de Wii-instellingen op automatisch en probeer het opnieuw.
+404 Deze pagina of dit bestand bestaat niet. Ga terug en probeer een andere weg. Leidt een link in de winkel hierheen, zeg dan tegen Shroombrew welke.
+405 De server van de winkel gaf een fout. Wacht een minuut en kies Opnieuw proberen.
+406 De beveiligde verbinding kwam niet tot stand. Controleer datum en tijd in de Wii-instellingen en probeer het opnieuw.
+407 De verbinding werd verbroken. Probeer het opnieuw. Gebeurt het vaak, zet de Wii dan dichter bij je router.
+408 De pagina had meer geheugen nodig dan de Wii heeft. Start het Wii Shop-kanaal opnieuw.
+409 Het Wii Shop-kanaal mag dit adres niet openen. Start het Wii Shop-kanaal opnieuw. Leidt een link in de winkel hierheen, zeg dan tegen Shroombrew welke.
+410 De winkel is gesloten voor onderhoud. Probeer het later opnieuw. Actuele storingen staan op shroombrew.org/discord.
+411 De winkel kon deze lijst niet laden. Ga terug en open hem opnieuw.
+412 WiiConnect24 meldde een fout. Je kunt de winkel gewoon gebruiken.
+431 De update kon niet worden gedownload omdat je Wii niet online is. Controleer de verbinding bij Internet in de Wii-instellingen. Je winkel is niet veranderd.
+432 De update kon niet worden gedownload. Probeer het later opnieuw. Je winkel is niet veranderd.
+433 De update kwam beschadigd aan. Probeer het opnieuw. Je winkel is niet veranderd.
+434 De update was niet door Shroombrew ondertekend en is daarom niet geïnstalleerd. Probeer een andere verbinding en laat het Shroombrew weten. Je winkel is niet veranderd.
+435 Er was niet genoeg geheugen voor de update. Zet je Wii uit en weer aan en probeer het opnieuw. Je winkel is niet veranderd.
+436 De update kon niet worden geïnstalleerd. Installeer de nieuwste WAD van shroombrew.org/wad.
+437 De winkel kon zijn update niet starten. Sluit het kanaal, open het opnieuw en kies Bijwerken. De winkel is niet veranderd.
+501 De winkel herkent het account van deze console niet. Start het Wii Shop-kanaal opnieuw. Blijft de fout, neem dan contact op met Shroombrew.
+502 Je console kon niet bij de winkel worden geregistreerd. Start het Wii Shop-kanaal opnieuw. Blijft de fout, neem dan contact op met Shroombrew.
+503 De overeenkomst voor de Wii-netwerkdiensten is niet geaccepteerd. Accepteer die in de Wii-instellingen bij Internet, Gebruikersovereenkomsten.
+504 Ouderlijk toezicht blokkeert dit. Voer de pincode in of wijzig het ouderlijk toezicht in de Wii-instellingen.
+505 Dit Wii-nummer klopt niet. Controleer de 16 cijfers van de Wii-vriendcode.
+601 Je hebt niet genoeg Wii Points. Punten zijn gratis bij Shroombrew. Haal ze op bij Wii Points toevoegen.
+602 Het nummer van deze Wii Points Card of dit downloadticket is niet geaccepteerd. Controleer het nummer. Elke kaart werkt maar één keer.
+603 Zoveel Wii Points kun je niet hebben. Geef er eerst een paar uit.
+604 Het cadeau kon niet worden verstuurd. Controleer de Wii-vriendcode en probeer het opnieuw.
+605 Shroombrew neemt geen creditcards aan. Punten zijn gratis. Gebruik Wii Points toevoegen.
+606 Deze console bezit de software niet. Download het vanaf de pagina in de winkel.
+607 De aankoop kon niet worden afgerond. Kijk eerst bij de gedownloade titels of het toch gelukt is, en probeer het anders opnieuw.
+900 Er ging iets mis dat nog geen eigen code heeft. Probeer het opnieuw. Blijft de fout, stuur Shroombrew dan het kleine getal naast de code.

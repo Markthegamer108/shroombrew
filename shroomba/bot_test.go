@@ -135,3 +135,16 @@ func TestRank(t *testing.T) {
 		t.Fatal("picked roles and punishments must not count")
 	}
 }
+
+func TestErrorCodes(t *testing.T) {
+	for typed, want := range map[string]string{"SB-405": "SB-405", "sb 201": "SB-201", "405": "SB-405", "209545": "SB-405 (209545)", "SB-405 (209545)": "SB-405", "051330": "SB-402 (051330)", "999": "", "help": "", "": ""} {
+		if got, text := lookUp("en", typed); got != want || (got == "") != (text == "") {
+			t.Errorf("%q: %q %q", typed, got, text)
+		}
+	}
+	for _, l := range languages {
+		if len(codes[l].Text) != len(codes["en"].Text) {
+			t.Errorf("%s has %d codes", l, len(codes[l].Text))
+		}
+	}
+}

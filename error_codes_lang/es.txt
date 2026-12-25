@@ -1,0 +1,56 @@
+101 Este programa es grande y la tienda todavía lo está descargando. Inténtalo otra vez en un minuto. No has perdido puntos.
+102 El servidor que guarda este programa no responde. Inténtalo más tarde.
+103 El servidor que guarda este programa dio un error. Inténtalo más tarde. El número de la pantalla es el error de ese servidor.
+104 El archivo ya no está en el servidor. Dile a Shroombrew qué título era para que se pueda volver a subir.
+105 El archivo está dañado o no es el programa correcto. Dile a Shroombrew qué título era.
+106 La tienda no pudo guardar el archivo en su propio servidor. Inténtalo más tarde.
+107 Este programa es demasiado grande para la memoria de la consola Wii. Descárgalo en un PC si la página del título lo ofrece.
+108 Este programa necesita software del sistema que no existe en la Wii U. Solo funciona en una Wii.
+109 La tienda no tiene ahora una copia de este programa que funcione. Dile a Shroombrew qué título era.
+110 La tienda no pudo empezar la descarga. Inténtalo otra vez en un minuto.
+111 El programa no se pudo descargar o comprobar. Inténtalo otra vez. Si se repite, dile a Shroombrew qué título era.
+201 La memoria de la consola Wii está llena. Borra un canal o pásalo a una tarjeta SD e inténtalo otra vez.
+202 Tu consola rechazó la instalación. Instala el IOS56 modificado desde shroombrew.org/wad. En Dolphin, instala el WAD del título desde el menú Herramientas.
+203 El programa se descargó, pero no se pudo instalar. Apaga y enciende la Wii y descárgalo de nuevo.
+204 La descarga llegó incompleta o dañada. Descárgalo de nuevo.
+205 El programa necesita software del sistema que tu Wii no tiene. Repite la descarga. La tienda envía la parte que falta.
+206 La descarga se canceló. Empiézala de nuevo cuando quieras.
+207 Este programa ya está en tu Wii. Búscalo en el menú de Wii o en los títulos descargados.
+301 No hay ninguna tarjeta SD en la ranura. Mete una tarjeta SD e inténtalo otra vez.
+302 La tarjeta SD está bloqueada. Sácala, mueve la pestaña del lateral y métela de nuevo.
+303 La tarjeta SD está llena. Borra algo o usa otra tarjeta.
+304 La Wii no puede usar esta tarjeta SD. Formatéala en FAT32 en un PC o prueba otra tarjeta. Al formatear se borra todo lo que contiene.
+305 Este programa ya está en la tarjeta SD. Ábrelo desde el menú de la tarjeta SD.
+306 Algo falló con la tarjeta SD. Deja la tarjeta en la ranura durante la descarga e inténtalo otra vez. Si sigue pasando, prueba otra tarjeta.
+401 La tienda no respondió a tiempo. Inténtalo otra vez. Si pasa a menudo, acerca la Wii al router. Los fallos actuales están en shroombrew.org/discord.
+402 Tu consola no está conectada a Internet. Revisa la conexión en Internet, en la configuración de Wii.
+403 Tu Wii no encontró la dirección de la tienda. En Internet, en la configuración de Wii, pon el DNS en automático e inténtalo otra vez.
+404 Esta página o archivo no existe. Vuelve atrás y prueba otro camino. Si un enlace de la tienda lleva aquí, dile a Shroombrew cuál.
+405 El servidor de la tienda respondió con un error. Espera un minuto y elige Reintentar.
+406 No se pudo hacer la conexión segura. Comprueba la fecha y la hora en la configuración de Wii e inténtalo otra vez.
+407 Se perdió la conexión. Inténtalo otra vez. Si pasa a menudo, acerca la Wii al router.
+408 La página necesitaba más memoria de la que tiene la Wii. Abre de nuevo el Canal Tienda Wii.
+409 El Canal Tienda Wii no puede abrir esta dirección. Abre de nuevo el canal. Si un enlace de la tienda lleva aquí, dile a Shroombrew cuál.
+410 La tienda está cerrada por mantenimiento. Inténtalo más tarde. Los fallos actuales están en shroombrew.org/discord.
+411 La tienda no pudo cargar esta lista. Vuelve atrás y ábrela otra vez.
+412 WiiConnect24 dio un error. Puedes usar la tienda igualmente.
+431 La actualización no se pudo descargar porque tu Wii no está en línea. Revisa la conexión en Internet, en la configuración de Wii. Tu tienda no ha cambiado.
+432 No se pudo descargar la actualización. Inténtalo más tarde. Tu tienda no ha cambiado.
+433 La actualización llegó dañada. Inténtalo otra vez. Tu tienda no ha cambiado.
+434 La actualización no estaba firmada por Shroombrew y por eso no se instaló. Prueba con otra conexión y avisa a Shroombrew. Tu tienda no ha cambiado.
+435 No había memoria suficiente para la actualización. Apaga y enciende la Wii e inténtalo otra vez. Tu tienda no ha cambiado.
+436 No se pudo instalar la actualización. Instala el WAD más nuevo desde shroombrew.org/wad.
+437 La tienda no pudo empezar su actualización. Cierra el canal, ábrelo otra vez y elige Actualizar. La tienda no ha cambiado.
+501 La tienda no reconoce la cuenta de esta consola. Abre de nuevo el Canal Tienda Wii. Si el error sigue, contacta con Shroombrew.
+502 Tu consola no se pudo registrar en la tienda. Abre de nuevo el Canal Tienda Wii. Si el error sigue, contacta con Shroombrew.
+503 No se ha aceptado el contrato de los servicios de red de Wii. Acéptalo en la configuración de Wii, en Internet, Contratos de usuario.
+504 El control parental bloquea esto. Introduce el PIN o cambia el control parental en la configuración de Wii.
+505 Este número de Wii no es correcto. Revisa las 16 cifras del código de amigo de Wii.
+601 No tienes suficientes Wii Points. En Shroombrew los puntos son gratis. Añade algunos en Añadir Wii Points.
+602 No se aceptó el número de esta Wii Points Card o de este tique. Revisa el número. Cada tarjeta sirve una sola vez.
+603 No puedes tener tantos Wii Points. Gasta algunos primero.
+604 No se pudo enviar el regalo. Revisa el código de amigo de Wii e inténtalo otra vez.
+605 Shroombrew no acepta tarjetas de crédito. Los puntos son gratis. Usa Añadir Wii Points.
+606 Esta consola no tiene este programa. Descárgalo desde su página en la tienda.
+607 No se pudo terminar la compra. Mira primero en los títulos descargados por si salió bien; si no, inténtalo otra vez.
+900 Pasó algo que todavía no tiene código propio. Inténtalo otra vez. Si sigue, envía a Shroombrew el número pequeño que está junto al código.

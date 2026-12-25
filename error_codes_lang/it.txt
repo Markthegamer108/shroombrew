@@ -1,0 +1,56 @@
+101 Questo software è grande e il negozio lo sta ancora scaricando. Riprova tra un minuto. Non hai perso punti.
+102 Il server che conserva questo software non risponde. Riprova più tardi.
+103 Il server che conserva questo software ha segnalato un errore. Riprova più tardi. Il numero sullo schermo è l'errore di quel server.
+104 Il file non è più sul server. Di' a Shroombrew quale titolo era, così può essere rimesso.
+105 Il file è danneggiato o non è il software giusto. Di' a Shroombrew quale titolo era.
+106 Il negozio non è riuscito a salvare il file sul proprio server. Riprova più tardi.
+107 Questo software è troppo grande per la memoria della console Wii. Scaricalo su un PC, se la pagina del titolo lo permette.
+108 Questo software richiede un software di sistema che su Wii U non esiste. Funziona solo su una Wii.
+109 Al momento il negozio non ha una copia funzionante di questo software. Di' a Shroombrew quale titolo era.
+110 Il negozio non è riuscito ad avviare il download. Riprova tra un minuto.
+111 Non è stato possibile scaricare o controllare il software. Riprova. Se succede ancora, di' a Shroombrew quale titolo era.
+201 La memoria della console Wii è piena. Cancella un canale o spostalo su una SD Card, poi riprova.
+202 La console ha rifiutato l'installazione. Installa l'IOS56 modificato da shroombrew.org/wad. In Dolphin installa invece il WAD del titolo dal menu Strumenti.
+203 Il software è stato scaricato ma non installato. Spegni e riaccendi la Wii, poi scaricalo di nuovo.
+204 Il download è arrivato incompleto o danneggiato. Scaricalo di nuovo.
+205 Il software richiede un software di sistema che la tua Wii non ha. Ripeti il download. Il negozio invia anche la parte mancante.
+206 Il download è stato annullato. Avvialo di nuovo quando vuoi.
+207 Questo software è già sulla tua Wii. Cercalo nel menu Wii o tra i titoli scaricati.
+301 Non c'è nessuna SD Card nello slot. Inserisci una SD Card e riprova.
+302 La SD Card è bloccata. Estraila, sposta la levetta sul lato e inseriscila di nuovo.
+303 La SD Card è piena. Cancella qualcosa o usa un'altra scheda.
+304 La Wii non può usare questa SD Card. Formattala in FAT32 su un PC o prova un'altra scheda. La formattazione cancella tutto.
+305 Questo software è già sulla SD Card. Aprilo dal menu SD Card.
+306 Qualcosa è andato storto con la SD Card. Lascia la scheda nello slot durante il download e riprova. Se continua, prova un'altra scheda.
+401 Il negozio non ha risposto in tempo. Riprova. Se succede spesso, avvicina la Wii al router. I guasti in corso sono su shroombrew.org/discord.
+402 La console non è connessa a Internet. Controlla la connessione in Internet, nelle impostazioni Wii.
+403 La Wii non ha trovato l'indirizzo del negozio. In Internet, nelle impostazioni Wii, imposta il DNS su automatico e riprova.
+404 Questa pagina o questo file non esiste. Torna indietro e prova un'altra strada. Se un link del negozio porta qui, di' a Shroombrew quale.
+405 Il server del negozio ha risposto con un errore. Aspetta un minuto e scegli Riprova.
+406 Non è stato possibile stabilire la connessione sicura. Controlla data e ora nelle impostazioni Wii, poi riprova.
+407 La connessione si è interrotta. Riprova. Se succede spesso, avvicina la Wii al router.
+408 La pagina richiedeva più memoria di quella della Wii. Riapri il Canale Wii Shop.
+409 Il Canale Wii Shop non può aprire questo indirizzo. Riapri il canale. Se un link del negozio porta qui, di' a Shroombrew quale.
+410 Il negozio è chiuso per manutenzione. Riprova più tardi. I guasti in corso sono su shroombrew.org/discord.
+411 Il negozio non è riuscito a caricare questo elenco. Torna indietro e aprilo di nuovo.
+412 WiiConnect24 ha segnalato un errore. Puoi usare il negozio lo stesso.
+431 Non è stato possibile scaricare l'aggiornamento perché la Wii non è online. Controlla la connessione in Internet, nelle impostazioni Wii. Il tuo negozio non è stato modificato.
+432 Non è stato possibile scaricare l'aggiornamento. Riprova più tardi. Il tuo negozio non è stato modificato.
+433 L'aggiornamento è arrivato danneggiato. Riprova. Il tuo negozio non è stato modificato.
+434 L'aggiornamento non era firmato da Shroombrew, quindi non è stato installato. Riprova con un'altra connessione e avvisa Shroombrew. Il tuo negozio non è stato modificato.
+435 Non c'era abbastanza memoria per l'aggiornamento. Spegni e riaccendi la Wii, poi riprova. Il tuo negozio non è stato modificato.
+436 Non è stato possibile installare l'aggiornamento. Installa il WAD più recente da shroombrew.org/wad.
+437 Il negozio non è riuscito ad avviare l'aggiornamento. Chiudi il canale, riaprilo e scegli Aggiorna. Il negozio non è stato modificato.
+501 Il negozio non riconosce l'account di questa console. Riapri il Canale Wii Shop. Se l'errore resta, contatta Shroombrew.
+502 Non è stato possibile registrare la console nel negozio. Riapri il Canale Wii Shop. Se l'errore resta, contatta Shroombrew.
+503 Il contratto dei servizi di rete Wii non è stato accettato. Accettalo nelle impostazioni Wii, in Internet, Contratti per l'utente.
+504 Il filtro famiglia blocca questa azione. Inserisci il PIN o cambia il filtro famiglia nelle impostazioni Wii.
+505 Questo numero Wii non è corretto. Controlla le 16 cifre del codice amico Wii.
+601 Non hai abbastanza Wii Points. Su Shroombrew i punti sono gratuiti. Aggiungili in Aggiungi Wii Points.
+602 Il numero di questa Wii Points Card o di questo ticket non è stato accettato. Controlla il numero. Ogni scheda vale una volta sola.
+603 Non puoi avere così tanti Wii Points. Prima spendine alcuni.
+604 Non è stato possibile inviare il regalo. Controlla il codice amico Wii e riprova.
+605 Shroombrew non accetta carte di credito. I punti sono gratuiti. Usa Aggiungi Wii Points.
+606 Questa console non possiede il software. Scaricalo dalla sua pagina nel negozio.
+607 Non è stato possibile completare l'acquisto. Guarda prima tra i titoli scaricati se è andato a buon fine, altrimenti riprova.
+900 È successo qualcosa che non ha ancora un codice. Riprova. Se l'errore resta, invia a Shroombrew il numero piccolo accanto al codice.

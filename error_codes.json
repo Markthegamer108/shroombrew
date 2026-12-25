@@ -1,0 +1,338 @@
+[
+ {
+  "code": "SB-101",
+  "nintendo": "",
+  "what": "This software is large and is still being downloaded to the shop.",
+  "fix": "Try again in a minute. You have not lost any points."
+ },
+ {
+  "code": "SB-102",
+  "nintendo": "",
+  "what": "The server that stores this software is not answering.",
+  "fix": "Try again later."
+ },
+ {
+  "code": "SB-103",
+  "nintendo": "",
+  "what": "The server that stores this software reported an error.",
+  "fix": "Try again later. The number on the screen is that server's own error."
+ },
+ {
+  "code": "SB-104",
+  "nintendo": "",
+  "what": "The file is no longer on the server that stores this software.",
+  "fix": "Tell Shroombrew which title it was, so it can be put back."
+ },
+ {
+  "code": "SB-105",
+  "nintendo": "",
+  "what": "The file is damaged or is not the software it should be.",
+  "fix": "Tell Shroombrew which title it was."
+ },
+ {
+  "code": "SB-106",
+  "nintendo": "",
+  "what": "The shop could not save the file on its own server.",
+  "fix": "Try again later."
+ },
+ {
+  "code": "SB-107",
+  "nintendo": "",
+  "what": "This software is too large for the Wii System Memory.",
+  "fix": "Download it on a PC instead, if the title's page offers that."
+ },
+ {
+  "code": "SB-108",
+  "nintendo": "",
+  "what": "This software needs system software that does not exist on the Wii U.",
+  "fix": "It only works on a Wii."
+ },
+ {
+  "code": "SB-109",
+  "nintendo": "",
+  "what": "The shop has no working copy of this software at the moment.",
+  "fix": "Tell Shroombrew which title it was."
+ },
+ {
+  "code": "SB-110",
+  "nintendo": "",
+  "what": "The shop could not start the download.",
+  "fix": "Try again in a minute."
+ },
+ {
+  "code": "SB-111",
+  "nintendo": "",
+  "what": "The software package could not be downloaded or checked.",
+  "fix": "Try again. If it happens again, tell Shroombrew which title it was."
+ },
+ {
+  "code": "SB-201",
+  "nintendo": "204055-204058 209663 209666 209667",
+  "what": "The Wii System Memory is full.",
+  "fix": "Delete a channel or move it to an SD Card, then try again."
+ },
+ {
+  "code": "SB-202",
+  "nintendo": "204035",
+  "what": "Your console refused to install the software.",
+  "fix": "Install the patched IOS56 from shroombrew.org/wad. In Dolphin, install the title's WAD from the Tools menu instead."
+ },
+ {
+  "code": "SB-203",
+  "nintendo": "204001-204012 204036 204037 204045 204046 204051 204070 204082-204086",
+  "what": "The software was downloaded, but could not be installed.",
+  "fix": "Turn your Wii off and on, then download it again."
+ },
+ {
+  "code": "SB-204",
+  "nintendo": "204020",
+  "what": "The download arrived incomplete or damaged.",
+  "fix": "Download it again."
+ },
+ {
+  "code": "SB-205",
+  "nintendo": "204071",
+  "what": "The software needs system software your Wii does not have.",
+  "fix": "Try the download again. The shop sends the missing part with it."
+ },
+ {
+  "code": "SB-206",
+  "nintendo": "204038 204054 204908 209639",
+  "what": "The download was canceled.",
+  "fix": "Start it again when you want to."
+ },
+ {
+  "code": "SB-207",
+  "nintendo": "204039 204079 209661",
+  "what": "This software is already on your Wii.",
+  "fix": "Look for it on the Wii Menu, or under Titles You've Downloaded."
+ },
+ {
+  "code": "SB-301",
+  "nintendo": "209648",
+  "what": "There is no SD Card in the slot.",
+  "fix": "Insert an SD Card and try again."
+ },
+ {
+  "code": "SB-302",
+  "nintendo": "209651",
+  "what": "The SD Card is locked.",
+  "fix": "Take it out, slide the small lock on its side, and insert it again."
+ },
+ {
+  "code": "SB-303",
+  "nintendo": "209642 209652 209655",
+  "what": "The SD Card is full.",
+  "fix": "Delete something from the card, or use another one."
+ },
+ {
+  "code": "SB-304",
+  "nintendo": "209634 209649 209650",
+  "what": "The Wii can't use this SD Card.",
+  "fix": "Format the card as FAT32 on a PC, or try another card. Formatting deletes everything on it."
+ },
+ {
+  "code": "SB-305",
+  "nintendo": "209632 209656",
+  "what": "This software is already on the SD Card.",
+  "fix": "Open it from the SD Card Menu."
+ },
+ {
+  "code": "SB-306",
+  "nintendo": "209631-209669",
+  "what": "Something went wrong with the SD Card.",
+  "fix": "Leave the card in the slot during the download and try again. If it keeps happening, try another card."
+ },
+ {
+  "code": "SB-401",
+  "nintendo": "209600 209601 209552-209557 209815 204708 204804",
+  "what": "The shop did not answer in time.",
+  "fix": "Try again. If it happens often, move the Wii closer to your router. Current outages are on shroombrew.org/discord."
+ },
+ {
+  "code": "SB-402",
+  "nintendo": "50000-59999 204013 204910",
+  "what": "Your console is not connected to the internet.",
+  "fix": "Check the connection under Internet in the Wii Settings."
+ },
+ {
+  "code": "SB-403",
+  "nintendo": "209800 204904 204912",
+  "what": "Your Wii could not find the shop's address.",
+  "fix": "Set the DNS under Internet in the Wii Settings to Auto-Obtain, then try again."
+ },
+ {
+  "code": "SB-404",
+  "nintendo": "209531 204704 204710",
+  "what": "This page or file does not exist.",
+  "fix": "Go back and try another way. If a link in the shop leads here, tell Shroombrew which one."
+ },
+ {
+  "code": "SB-405",
+  "nintendo": "209500-209551 209558-209568 209570-209590 209594-209599 209602-209621 209623-209630 209700-209799 204034 204043 204052 204501-204899",
+  "what": "The shop's server answered with an error.",
+  "fix": "Wait a minute and press Try Again."
+ },
+ {
+  "code": "SB-406",
+  "nintendo": "209622 204914 204916 204917 204961-204972",
+  "what": "The secure connection could not be made.",
+  "fix": "Check that the date and time in the Wii Settings are right, then try again."
+ },
+ {
+  "code": "SB-407",
+  "nintendo": "209801-209899 204019 204900-204999",
+  "what": "The connection was lost.",
+  "fix": "Try again. If it happens often, move the Wii closer to your router."
+ },
+ {
+  "code": "SB-408",
+  "nintendo": "209592",
+  "what": "The page needed more memory than the Wii has.",
+  "fix": "Start the Wii Shop Channel again."
+ },
+ {
+  "code": "SB-409",
+  "nintendo": "209591 209593",
+  "what": "The Wii Shop Channel is not allowed to open this address.",
+  "fix": "Start the Wii Shop Channel again. If a link in the shop leads here, tell Shroombrew which one."
+ },
+ {
+  "code": "SB-410",
+  "nintendo": "209569 205942",
+  "what": "The shop is closed for maintenance.",
+  "fix": "Try again later. Current outages are on shroombrew.org/discord."
+ },
+ {
+  "code": "SB-411",
+  "nintendo": "205000-205199",
+  "what": "The shop could not load this list.",
+  "fix": "Go back and open it again."
+ },
+ {
+  "code": "SB-412",
+  "nintendo": "100000-119999",
+  "what": "WiiConnect24 reported an error.",
+  "fix": "This does not stop you from using the shop."
+ },
+ {
+  "code": "SB-431",
+  "nintendo": "",
+  "what": "The update could not be downloaded because your Wii is not online.",
+  "fix": "Check the connection under Internet in the Wii Settings. Your shop has not been changed."
+ },
+ {
+  "code": "SB-432",
+  "nintendo": "",
+  "what": "The update could not be downloaded.",
+  "fix": "Try again later. Your shop has not been changed."
+ },
+ {
+  "code": "SB-433",
+  "nintendo": "",
+  "what": "The update arrived damaged.",
+  "fix": "Try again. Your shop has not been changed."
+ },
+ {
+  "code": "SB-434",
+  "nintendo": "",
+  "what": "The update was not signed by Shroombrew, so it was not installed.",
+  "fix": "Try again on another connection, and tell Shroombrew about it. Your shop has not been changed."
+ },
+ {
+  "code": "SB-435",
+  "nintendo": "",
+  "what": "There was not enough memory to load the update.",
+  "fix": "Turn your Wii off and on, then try again. Your shop has not been changed."
+ },
+ {
+  "code": "SB-436",
+  "nintendo": "",
+  "what": "The update could not be installed.",
+  "fix": "Install the newest WAD from shroombrew.org/wad."
+ },
+ {
+  "code": "SB-437",
+  "nintendo": "",
+  "what": "The shop could not start its update.",
+  "fix": "Close the channel, open it again and choose Update. The shop has not been changed."
+ },
+ {
+  "code": "SB-501",
+  "nintendo": "205901 205672",
+  "what": "The shop does not recognize this console's account.",
+  "fix": "Start the Wii Shop Channel again. If it stays, contact Shroombrew."
+ },
+ {
+  "code": "SB-502",
+  "nintendo": "205900-205999 204041 204042 204065-204069 204072 204073 204080 206671-206674",
+  "what": "Your console could not be registered with the shop.",
+  "fix": "Start the Wii Shop Channel again. If it stays, contact Shroombrew."
+ },
+ {
+  "code": "SB-503",
+  "nintendo": "204076",
+  "what": "The Wii Network Services agreement has not been accepted.",
+  "fix": "Accept it under Internet, then User Agreements, in the Wii Settings."
+ },
+ {
+  "code": "SB-504",
+  "nintendo": "204074 204075 204077 204078",
+  "what": "Parental Controls are blocking this.",
+  "fix": "Enter the PIN, or change the Parental Controls in the Wii Settings."
+ },
+ {
+  "code": "SB-505",
+  "nintendo": "206670",
+  "what": "This Wii number is not right.",
+  "fix": "Check the 16 digits of the Wii Friend Code."
+ },
+ {
+  "code": "SB-601",
+  "nintendo": "204081",
+  "what": "You don't have enough Wii Points.",
+  "fix": "Points are free on Shroombrew. Add some under Add Wii Points."
+ },
+ {
+  "code": "SB-602",
+  "nintendo": "205800-205899 206602 206607-206613 206650-206652 206667 206669 206699 204017",
+  "what": "This Wii Points Card or download ticket number was not accepted.",
+  "fix": "Check the number. Each card can only be used once."
+ },
+ {
+  "code": "SB-603",
+  "nintendo": "206668",
+  "what": "You can't hold that many Wii Points.",
+  "fix": "Use some points first."
+ },
+ {
+  "code": "SB-604",
+  "nintendo": "205625-205627",
+  "what": "The gift could not be sent.",
+  "fix": "Check the friend's Wii Friend Code and try again."
+ },
+ {
+  "code": "SB-605",
+  "nintendo": "205644 206661 206662 206664",
+  "what": "Shroombrew does not take credit cards.",
+  "fix": "Points are free. Use Add Wii Points."
+ },
+ {
+  "code": "SB-606",
+  "nintendo": "204050",
+  "what": "This console does not own the software.",
+  "fix": "Download it from its page in the shop."
+ },
+ {
+  "code": "SB-607",
+  "nintendo": "205600-205699",
+  "what": "The purchase could not be finished.",
+  "fix": "Try again. Look under Titles You've Downloaded first, in case it went through."
+ },
+ {
+  "code": "SB-900",
+  "nintendo": "",
+  "what": "Something went wrong that has no code of its own yet.",
+  "fix": "Try again. If it stays, send Shroombrew the small number next to the code."
+ }
+]

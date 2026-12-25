@@ -79,6 +79,8 @@ var commands = []*discordgo.ApplicationCommand{
 	{Name: "status", Description: tr("en", "cmd_status"), DescriptionLocalizations: inAll("cmd_status")},
 	{Name: "roles", Description: tr("en", "cmd_roles"), DescriptionLocalizations: inAll("cmd_roles")},
 	{Name: "rules", Description: tr("en", "cmd_rules"), DescriptionLocalizations: inAll("cmd_rules")},
+	{Name: "error", Description: tr("en", "cmd_error"), DescriptionLocalizations: inAll("cmd_error"), Options: []*discordgo.ApplicationCommandOption{
+		{Type: discordgo.ApplicationCommandOptionString, Name: "code", Description: tr("en", "cmd_error_code"), DescriptionLocalizations: *inAll("cmd_error_code"), Required: true, MaxLength: 40}}},
 }
 
 func (b *bot) interaction(s *discordgo.Session, i *discordgo.InteractionCreate) {
@@ -99,6 +101,8 @@ func (b *bot) interaction(s *discordgo.Session, i *discordgo.InteractionCreate) 
 			answer(reply, b.rolePicker(i.Member.Roles, lang))
 		case "restrict", "unrestrict":
 			answer(reply, &discordgo.InteractionResponseData{Content: b.restrict(i.Member, i.ApplicationCommandData()), Flags: discordgo.MessageFlagsEphemeral, AllowedMentions: &discordgo.MessageAllowedMentions{}})
+		case "error":
+			answer(reply, errorAnswer(lang, i.ApplicationCommandData().Options[0].StringValue()))
 		case "rules":
 			answer(reply, b.private("rules", lang))
 		case "status":

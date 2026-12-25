@@ -47,6 +47,8 @@ function ShroombrewNativeDownload(d) {
   if((s===-4019||s===-4001||s===-4043)&&c<0)return Math.min(200000-c,204999);
   return Math.min(200000-s,204999);
  }
+ // Shroombrew's own error codes, with Nintendo's number after them (tools/errorcodes.py)
+ function sbCode(n){var r=[201,204055,204058,201,209663,209663,201,209666,209666,201,209667,209667,202,204035,204035,203,204001,204012,203,204036,204036,203,204037,204037,203,204045,204045,203,204046,204046,203,204051,204051,203,204070,204070,203,204082,204086,204,204020,204020,205,204071,204071,206,204038,204038,206,204054,204054,206,204908,204908,206,209639,209639,207,204039,204039,207,204079,204079,207,209661,209661,301,209648,209648,302,209651,209651,303,209642,209642,303,209652,209652,303,209655,209655,304,209634,209634,304,209649,209649,304,209650,209650,305,209632,209632,305,209656,209656,306,209631,209669,401,209600,209600,401,209601,209601,401,209552,209557,401,209815,209815,401,204708,204708,401,204804,204804,402,50000,59999,402,204013,204013,402,204910,204910,403,209800,209800,403,204904,204904,403,204912,204912,404,209531,209531,404,204704,204704,404,204710,204710,405,209500,209551,405,209558,209568,405,209570,209590,405,209594,209599,405,209602,209621,405,209623,209630,405,209700,209799,405,204034,204034,405,204043,204043,405,204052,204052,405,204501,204899,406,209622,209622,406,204914,204914,406,204916,204916,406,204917,204917,406,204961,204972,407,209801,209899,407,204019,204019,407,204900,204999,408,209592,209592,409,209591,209591,409,209593,209593,410,209569,209569,410,205942,205942,411,205000,205199,412,100000,119999,501,205901,205901,501,205672,205672,502,205900,205999,502,204041,204041,502,204042,204042,502,204065,204069,502,204072,204072,502,204073,204073,502,204080,204080,502,206671,206674,503,204076,204076,504,204074,204074,504,204075,204075,504,204077,204077,504,204078,204078,505,206670,206670,601,204081,204081,602,205800,205899,602,206602,206602,602,206607,206613,602,206650,206652,602,206667,206667,602,206669,206669,602,206699,206699,602,204017,204017,603,206668,206668,604,205625,205627,605,205644,205644,605,206661,206661,605,206662,206662,605,206664,206664,606,204050,204050,607,205600,205699],i,c=900;if(!/^\d+$/.test(n))return n;for(i=0;i<r.length;i+=3){if(+n>=r[i+1]&&+n<=r[i+2]){c=r[i];break;}}return "SB-"+c+' <span style="font-size:14px">('+n+")</span>";}
  // handleError(): "Transaction failure.", the red error code, and Retry.
  function fail(code,message,p){
   // EC_ERROR_USER_INODES to EC_ERROR_SYS_BLOCKS (ec.js): the memory is full.
@@ -54,7 +56,7 @@ function ShroombrewNativeDownload(d) {
   wait(false);
   if(journal&&sd){try{sd.setCancelJournal();journal=false;}catch(e){}}
   text('rcvHead',L('Transaction failure.'));show('details',false);
-  status(162,'<div align="center"><span class="contentsRedM">'+(code?esc(L('Error Code:'))+' <span id="errorCode">'+code+'</span><br>':'')+esc(message||L('Please wait a moment and try again.'))+'</span></div>');
+  status(162,'<div align="center"><span class="contentsRedM">'+(code?esc(L('Error Code:'))+' <span id="errorCode">'+sbCode(code)+'</span><br>':'')+esc(message||L('Please wait a moment and try again.'))+'</span></div>');
   if(started)show('text05-01',true);
   centre((shop&&shop.retryBtn)||L('Try Again'),function(){location.reload();});
   under('L',L('Back'),function(){location.href=d.Back;});
@@ -86,7 +88,7 @@ function ShroombrewNativeDownload(d) {
     var c=x.status===200?String(x.responseText):'';
     if(!/^[A-Z2-9]{6}$/.test(c)||!installRefused(p))return;
     show('text05-01',false);
-    status(150,'<div align="center"><span class="contentsRedM">'+esc(L('Error Code:'))+' <span id="errorCode">'+code+'</span><br>'+esc(L('This software could not be installed.'))+'</span><br>'+
+    status(150,'<div align="center"><span class="contentsRedM">'+esc(L('Error Code:'))+' <span id="errorCode">'+sbCode(code)+'</span><br>'+esc(L('This software could not be installed.'))+'</span><br>'+
      '<span class="contentsBlueM">'+esc(L('Playing in Dolphin? On your PC, open'))+'<br><b>'+PC_HOST+'/d/'+c+'</b><br>'+esc(L('and install it with Tools > Install WAD.'))+'</span></div>');
    };
    x.send(null);
