@@ -9,7 +9,7 @@ import { GROUPS } from "./components.js";
 import { DOWN, PARTIAL } from "./checks.js";
 
 const API = "https://discord.com/api/v10";
-const COMPONENTS = GROUPS[0].components; // the shop, not WiiWave
+const COMPONENTS = GROUPS.flatMap((g) => g.components);
 
 export function changes(announced, states) {
   const down = COMPONENTS.map((c) => c.id).filter((id) => states[id] === DOWN || states[id] === PARTIAL);

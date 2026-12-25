@@ -10,15 +10,8 @@
 //    address answers on port 443 and that the shop program is healthy.
 //  - catalog-db: was "is postgresql running" on the server; now the shop's
 //    /healthz/db, which answers ok only when the database responds.
-//  - Wii DNS: was one UDP query; Workers have no UDP, so it asks over TCP.
-//  - wwfc.duckdns.org: was asked at 1.1.1.1 over UDP; now Cloudflare's
-//    DNS-over-HTTPS (the same resolver).
-//  - Login: was HTTP to the bare IP; Workers' fetch() refuses bare IPs, so it
-//    sends the same request over a raw TCP socket.
 
 export const PAGE = { name: "Shroombrew Status", url: "https://shroombrew.org/status" };
-
-const WFC = "92.5.103.45";
 
 export const GROUPS = [
   {
@@ -44,28 +37,6 @@ export const GROUPS = [
       {
         id: "catalog-db", name: "Catalog database", description: "Titles, prices and downloads.",
         check: { type: "http", url: "https://shop.shroombrew.org/healthz/db", expect_body: "ok" },
-      },
-    ],
-  },
-  {
-    name: "WiiWave",
-    description: "Online play for Mario Kart Wii and other Nintendo WFC games.",
-    components: [
-      {
-        id: "wfc-dns", name: "Wii DNS", description: "The DNS server Wiis are pointed at.",
-        check: { type: "dns_tcp", server: WFC, name: "nas.wwfc.duckdns.org", expect: WFC },
-      },
-      {
-        id: "wfc-address", name: "wwfc.duckdns.org", description: "The public name patched games look up.",
-        check: { type: "doh", name: "wwfc.duckdns.org", expect: WFC },
-      },
-      {
-        id: "wfc-login", name: "Login", description: "Nintendo WFC account and profile server.",
-        check: { type: "raw_http", host: WFC, port: 80, path: "/ac", host_header: "naswii.nintendowifi.net" },
-      },
-      {
-        id: "wfc-match", name: "Matchmaking", description: "GameSpy-style lobby and race servers.",
-        check: { type: "tcp", host: WFC, ports: [29900, 29901, 28910, 29920] },
       },
     ],
   },

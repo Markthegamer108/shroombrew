@@ -121,6 +121,8 @@ export class StatusStore extends DurableObject {
         this.sql.exec("INSERT INTO meta(key,value) VALUES('seed_version', ?)", String(SEED.version));
       });
     }
+    // Old incidents were written as "we"; one person runs Shroombrew.
+    this.sql.exec("UPDATE incidents SET updates=replace(updates,'We are ','M is ') WHERE updates LIKE '%We are %'");
     this.initialized = true;
   }
 
@@ -143,8 +145,7 @@ export class StatusStore extends DurableObject {
           }
         }
       }
-      // Two components at a time: the most sockets any one check opens is four
-      // (Matchmaking), so this stays below the six-connection limit.
+      // Two components at a time, to stay below the limit of six connections.
       await Promise.all([worker(this), worker(this)]);
       this.ctx.storage.transactionSync(() => {
         for (const component of components) {
@@ -330,8 +331,9 @@ export class StatusStore extends DurableObject {
       "Major System Outage",
     ][worst];
     const cutoff = now - 15 * 86400;
+    // "wfc-" rows belong to another project that was once shown here.
     const incidents = this.sql.exec(
-      "SELECT id, component, title, impact, status, created, resolved, updates FROM incidents WHERE created>=? OR resolved IS NULL ORDER BY created DESC LIMIT 50",
+      "SELECT id, component, title, impact, status, created, resolved, updates FROM incidents WHERE component NOT LIKE 'wfc-%' AND (created>=? OR resolved IS NULL) ORDER BY created DESC LIMIT 50",
       cutoff
     ).toArray().map((row) => ({
       id: row.id,

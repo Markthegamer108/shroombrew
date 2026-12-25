@@ -26,10 +26,6 @@ status page shows the outage.
 | `shop-web` | HTTPS `https://shop.shroombrew.org/` |
 | `website` | HTTPS `https://shroombrew.org/` |
 | `catalog-db` | HTTPS `https://shop.shroombrew.org/healthz/db` (database round trip) |
-| `wfc-dns` | DNS over TCP to `92.5.103.45:53` (`nas.wwfc.duckdns.org` → `92.5.103.45`) |
-| `wfc-address` | DNS over HTTPS, Cloudflare resolver (`wwfc.duckdns.org` → `92.5.103.45`) |
-| `wfc-login` | Raw HTTP to `92.5.103.45:80`, `Host: naswii.nintendowifi.net`, path `/ac` |
-| `wfc-match` | TCP to the matchmaking ports |
 
 Two components are checked at a time so the Worker stays under the limit of six
 simultaneous outgoing connections.
