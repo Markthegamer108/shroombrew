@@ -33,22 +33,58 @@
   "date": "2026-12-04",
   "title": {
    "en": "Shorter addresses",
-   "de": "Kürzere Adressen"
+   "de": "Kürzere Adressen",
+   "fr": "Adresses plus courtes",
+   "es": "Direcciones más cortas",
+   "it": "Indirizzi più brevi",
+   "pt": "Endereços mais curtos",
+   "nl": "Kortere adressen",
+   "ja": "アドレスが短くなりました",
+   "ko": "더 짧아진 주소",
+   "zh-cn": "更短的网址",
+   "zh-tw": "更短的網址"
   },
   "body": {
    "en": "Pages now live at shroombrew.org/cards, /titles, /status and so on. Old links with # in them still work.",
-   "de": "Die Seiten sind jetzt unter shroombrew.org/cards, /titles, /status usw. erreichbar. Alte Links mit # funktionieren weiterhin."
+   "de": "Die Seiten sind jetzt unter shroombrew.org/cards, /titles, /status usw. erreichbar. Alte Links mit # funktionieren weiterhin.",
+   "fr": "Les pages se trouvent maintenant sur shroombrew.org/cards, /titles, /status, etc. Les anciens liens avec # fonctionnent toujours.",
+   "es": "Ahora las páginas están en shroombrew.org/cards, /titles, /status, etc. Los enlaces antiguos con # siguen funcionando.",
+   "it": "Ora le pagine si trovano su shroombrew.org/cards, /titles, /status e così via. I vecchi link con # funzionano ancora.",
+   "pt": "As páginas agora ficam em shroombrew.org/cards, /titles, /status etc. Os links antigos com # continuam funcionando.",
+   "nl": "De pagina's staan nu op shroombrew.org/cards, /titles, /status enzovoort. Oude links met # werken nog steeds.",
+   "ja": "ページは shroombrew.org/cards、/titles、/status などで開けます。# の付いた古いリンクも引き続き使えます。",
+   "ko": "이제 shroombrew.org/cards, /titles, /status 등에서 페이지를 볼 수 있습니다. #이 들어간 예전 링크도 계속 사용할 수 있습니다.",
+   "zh-cn": "现在可以通过 shroombrew.org/cards、/titles、/status 等网址打开页面。带 # 的旧链接仍然有效。",
+   "zh-tw": "現在可以透過 shroombrew.org/cards、/titles、/status 等網址開啟頁面。帶 # 的舊連結仍然有效。"
   }
  },
  {
   "date": "2026-12-03",
   "title": {
    "en": "Shroombrew is back",
-   "de": "Shroombrew ist zurück"
+   "de": "Shroombrew ist zurück",
+   "fr": "Shroombrew est de retour",
+   "es": "Shroombrew ha vuelto",
+   "it": "Shroombrew è tornato",
+   "pt": "O Shroombrew voltou",
+   "nl": "Shroombrew is terug",
+   "ja": "Shroombrewが再開しました",
+   "ko": "Shroombrew가 돌아왔습니다",
+   "zh-cn": "Shroombrew 恢复了",
+   "zh-tw": "Shroombrew 恢復了"
   },
   "body": {
    "en": "After the outage in late November the shop moved to a new server. Your Wii doesn't need any changes; just open the Wii Shop Channel as usual.",
-   "de": "Nach dem Ausfall Ende November ist der Shop auf einen neuen Server umgezogen. An deiner Wii musst du nichts ändern, öffne einfach wie gewohnt den Wii-Shop-Kanal."
+   "de": "Nach dem Ausfall Ende November ist der Shop auf einen neuen Server umgezogen. An deiner Wii musst du nichts ändern, öffne einfach wie gewohnt den Wii-Shop-Kanal.",
+   "fr": "Après la panne de fin novembre, la boutique a été installée sur un nouveau serveur. Rien à changer sur votre Wii : ouvrez la chaîne boutique Wii comme d'habitude.",
+   "es": "Tras la avería de finales de noviembre, la tienda se trasladó a un servidor nuevo. No hace falta cambiar nada en tu Wii: abre el Canal Tienda Wii como siempre.",
+   "it": "Dopo il guasto di fine novembre il negozio si è spostato su un nuovo server. Sulla tua Wii non devi cambiare nulla: apri il Canale Wii Shop come al solito.",
+   "pt": "Depois da queda no fim de novembro, a loja foi para um novo servidor. Não é preciso mudar nada no seu Wii: abra o Canal Wii Shop como sempre.",
+   "nl": "Na de storing eind november is de winkel verhuisd naar een nieuwe server. Je hoeft niets aan je Wii te veranderen: open gewoon het Wii-winkelkanaal.",
+   "ja": "11月下旬の障害のあと、ショップは新しいサーバーに移りました。Wiiの設定を変える必要はありません。いつもどおりWiiショッピングチャンネルを開いてください。",
+   "ko": "11월 말 장애 이후 새 서버로 옮겼습니다. Wii에서 바꿀 것은 없습니다. 평소처럼 Wii 쇼핑 채널을 열면 됩니다.",
+   "zh-cn": "11 月下旬的故障之后，商店已迁移到新服务器。你的 Wii 无需任何更改，像往常一样打开 Wii 购物频道即可。",
+   "zh-tw": "11 月下旬的故障之後，商店已搬到新伺服器。你的 Wii 無需任何變更，像平常一樣開啟 Wii 購物頻道即可。"
   }
  }
 ]
