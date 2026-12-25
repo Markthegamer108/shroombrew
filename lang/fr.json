@@ -37,7 +37,7 @@
 "t_gift": "Offrir",
 "s_title": "Aide",
 "s_checker": "Vérificateur de codes d'erreur",
-"s_ph": "ex. 209601",
+"s_ph": "ex. SB-405",
 "s_check": "Vérifier",
 "s_hint": "Consultez d'abord la page d'état : la plupart des erreurs 2096xx signifient simplement que le serveur est injoignable.",
 "s_install": "Liste d'installation",
@@ -495,5 +495,12 @@
 "st_w_answer": "aucune réponse",
 "st_w_unexpected": "réponse inattendue",
 "st_w_address": "répond avec une autre adresse",
-"st_w_closed": "connexion fermée"
+"st_w_closed": "connexion fermée",
+"u_title": "Une mise à jour est disponible",
+"u_body": "Une nouvelle version de la chaîne boutique Wii est disponible. L'installation prend environ une minute.",
+"u_keep": "Vos logiciels, sauvegardes et Wii Points sont conservés. N'éteignez pas votre Wii pendant la mise à jour.",
+"u_now": "Mettre à jour",
+"u_later": "Plus tard",
+"u_fail": "La mise à jour n'a pas pu démarrer. Votre boutique n'a pas été modifiée.",
+"s_all": "Tous les codes d'erreur"
 }

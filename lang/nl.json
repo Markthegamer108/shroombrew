@@ -35,7 +35,7 @@
 "t_gift": "Cadeau doen",
 "s_title": "Hulp",
 "s_checker": "Foutcodecontrole",
-"s_ph": "bijv. 209601",
+"s_ph": "bijv. SB-405",
 "s_check": "Controleren",
 "s_clean": "Opschonen",
 "s_card_err": "16 tekens verwacht, {n} gekregen",
@@ -495,5 +495,12 @@
 "st_w_answer": "geen antwoord",
 "st_w_unexpected": "onverwacht antwoord",
 "st_w_address": "antwoordt met een ander adres",
-"st_w_closed": "verbinding gesloten"
+"st_w_closed": "verbinding gesloten",
+"u_title": "Er is een update beschikbaar",
+"u_body": "Er is een nieuwe versie van het Wii Shop-kanaal. Installeren duurt ongeveer een minuut.",
+"u_keep": "Je software, opgeslagen games en Wii Points blijven behouden. Zet je Wii niet uit tijdens de update.",
+"u_now": "Bijwerken",
+"u_later": "Later",
+"u_fail": "De update kon niet worden gestart. Je winkel is niet veranderd.",
+"s_all": "Alle foutcodes"
 }

@@ -210,10 +210,11 @@
 
 <template id="p-support">
 <div class="box"><h2 data-i18n="s_checker">Error code checker</h2>
-  <input id="code" inputmode="numeric" maxlength="6" data-i18n-ph="s_ph" placeholder="e.g. 209601">
+  <input id="code" maxlength="16" autocomplete="off" autocapitalize="characters" data-i18n-ph="s_ph" placeholder="e.g. SB-405">
   <button id="go" data-i18n="s_check">Check</button>
   <div id="res" style="margin-top:10px"></div>
   <p class="muted"><a href="/status" data-i18n="s_hint">Check the status page first.</a></p>
+  <details id="codes"><summary data-i18n="s_all">All error codes</summary><dl></dl></details>
 </div>
 <div class="box"><h2 data-i18n="s_install">Install checklist</h2><ol>
   <li data-i18n="s_i1"></li><li data-i18n="s_i2"></li><li data-i18n="s_i3"></li>

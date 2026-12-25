@@ -172,3 +172,7 @@ a,nav a,select,input,label{touch-action:manipulation;-webkit-tap-highlight-color
 .wz-card span{font-size:15px;color:var(--mute)}
 .wz-card:hover{background:var(--pale)}
 @media(max-width:600px){.wz-pick{grid-template-columns:1fr}.wz-card{min-height:80px}}
+#codes summary{cursor:pointer}
+#codes dl{margin:10px 0 0}
+#codes dt{font-weight:bold;margin-top:10px}
+#codes dd{margin:2px 0 0}

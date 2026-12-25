@@ -65,7 +65,7 @@
 "t_gift": "Gift",
 "s_title": "Support",
 "s_checker": "Error code checker",
-"s_ph": "e.g. 209601",
+"s_ph": "e.g. SB-405",
 "s_check": "Check",
 "s_hint": "Check the status page first - most 2096xx errors just mean the server is unreachable.",
 "s_install": "Install checklist",
@@ -473,5 +473,12 @@
 "w_need_ios80": "Please install the patched IOS80 listed in the Shroombrew install process to install homebrew content.",
 "w_home_q": "Would you also like to add this software to the Wii Menu, so it appears there like any other channel?",
 "w_yes": "Yes",
-"w_no": "No"
+"w_no": "No",
+"u_title": "An update is available",
+"u_body": "There is a new version of the Wii Shop Channel. Installing it takes about a minute.",
+"u_keep": "Your software, saves and Wii Points stay as they are. Please do not turn off your Wii during the update.",
+"u_now": "Update",
+"u_later": "Later",
+"u_fail": "The update could not be started. Your shop has not been changed.",
+"s_all": "All error codes"
 }

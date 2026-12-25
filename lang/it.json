@@ -35,7 +35,7 @@
 "t_gift": "Regala",
 "s_title": "Assistenza",
 "s_checker": "Verifica codici di errore",
-"s_ph": "es. 209601",
+"s_ph": "es. SB-405",
 "s_check": "Verifica",
 "s_clean": "Pulisci",
 "s_card_err": "Attesi 16 caratteri, trovati {n}",
@@ -495,5 +495,12 @@
 "st_w_answer": "nessuna risposta",
 "st_w_unexpected": "risposta imprevista",
 "st_w_address": "risponde con un indirizzo diverso",
-"st_w_closed": "connessione chiusa"
+"st_w_closed": "connessione chiusa",
+"u_title": "È disponibile un aggiornamento",
+"u_body": "C'è una nuova versione del Canale Wii Shop. L'installazione richiede circa un minuto.",
+"u_keep": "Software, salvataggi e Wii Points restano come sono. Non spegnere la Wii durante l'aggiornamento.",
+"u_now": "Aggiorna",
+"u_later": "Più tardi",
+"u_fail": "Non è stato possibile avviare l'aggiornamento. Il tuo negozio non è stato modificato.",
+"s_all": "Tutti i codici di errore"
 }

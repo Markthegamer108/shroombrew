@@ -37,7 +37,7 @@
 "t_gift": "Verschenken",
 "s_title": "Hilfe",
 "s_checker": "Fehlercode-Prüfer",
-"s_ph": "z. B. 209601",
+"s_ph": "z. B. SB-405",
 "s_check": "Prüfen",
 "s_hint": "Schau zuerst auf die Statusseite - die meisten 2096xx-Fehler bedeuten nur, dass der Server nicht erreichbar ist.",
 "s_install": "Installations-Checkliste",
@@ -495,5 +495,12 @@
 "st_w_answer": "keine Antwort",
 "st_w_unexpected": "unerwartete Antwort",
 "st_w_address": "antwortet mit einer anderen Adresse",
-"st_w_closed": "Verbindung geschlossen"
+"st_w_closed": "Verbindung geschlossen",
+"u_title": "Ein Update ist verfügbar",
+"u_body": "Es gibt eine neue Version des Wii-Shop-Kanals. Die Installation dauert etwa eine Minute.",
+"u_keep": "Deine Software, Spielstände und Wii Points bleiben erhalten. Bitte schalte deine Wii während des Updates nicht aus.",
+"u_now": "Aktualisieren",
+"u_later": "Später",
+"u_fail": "Das Update konnte nicht gestartet werden. Dein Shop wurde nicht verändert.",
+"s_all": "Alle Fehlercodes"
 }

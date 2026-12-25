@@ -37,7 +37,7 @@
 "t_gift": "Regalar",
 "s_title": "Ayuda",
 "s_checker": "Comprobador de códigos de error",
-"s_ph": "p. ej. 209601",
+"s_ph": "p. ej. SB-405",
 "s_check": "Comprobar",
 "s_hint": "Mira primero la página de estado: la mayoría de errores 2096xx solo significan que el servidor no responde.",
 "s_install": "Lista de instalación",
@@ -495,5 +495,12 @@
 "st_w_answer": "sin respuesta",
 "st_w_unexpected": "respuesta inesperada",
 "st_w_address": "responde con otra dirección",
-"st_w_closed": "conexión cerrada"
+"st_w_closed": "conexión cerrada",
+"u_title": "Hay una actualización disponible",
+"u_body": "Hay una versión nueva del Canal Tienda Wii. La instalación tarda más o menos un minuto.",
+"u_keep": "Tus programas, partidas guardadas y Wii Points no cambian. No apagues la Wii durante la actualización.",
+"u_now": "Actualizar",
+"u_later": "Más tarde",
+"u_fail": "No se pudo iniciar la actualización. Tu tienda no ha cambiado.",
+"s_all": "Todos los códigos de error"
 }

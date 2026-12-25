@@ -313,29 +313,64 @@
       title: "s_title",
       start: function () {
         var SPECIFIC = { 204034: 1, 204035: 1, 204036: 1, 204058: 1, 201022: 1, 205100: 1, 205502: 1, 205151: 1, 205958: 1, 209600: 1, 209601: 1, 209557: 1, 109139: 1, 51330: 1, 51331: 1 };
-        var last = null;
+        var last = null, sb = null, sbLang = "";
+        // Shroombrew's own codes (lang/codes-xx.json): which of Nintendo's numbers each stands for, and its text.
+        function sbFor(n) {
+          for (var i = 0; sb && i < sb.rules.length; i += 3) if (n >= sb.rules[i + 1] && n <= sb.rules[i + 2]) return String(sb.rules[i]);
+          return "";
+        }
+        function loadCodes(lang) {
+          var x = new XMLHttpRequest();
+          x.open("GET", "/lang/codes-" + lang + ".json", true);
+          x.onreadystatechange = function () {
+            if (x.readyState !== 4) return;
+            var d = null;
+            try { d = x.status === 200 ? JSON.parse(x.responseText) : null; } catch (e) {}
+            if (!d) { if (lang !== "en") loadCodes("en"); return; }
+            sb = d;
+            list();
+            show();
+          };
+          x.send();
+        }
+        function list() {
+          var dl = $("codes") && $("codes").querySelector("dl");
+          if (!dl) return;
+          dl.innerHTML = "";
+          Object.keys(sb.text).forEach(function (c) {
+            var t = document.createElement("dt"), d = document.createElement("dd");
+            t.textContent = "SB-" + c; d.textContent = sb.text[c];
+            dl.appendChild(t); dl.appendChild(d);
+          });
+        }
         function explain(c) {
-          var n = parseInt(c, 10);
-          if (SPECIFIC[n]) return ["bad", I18N.t("e_" + n)];
-          if (n >= 204700 && n <= 204800) return ["bad", I18N.t("e_http", { n: n - 204300 })];
-          if ([209622, 209569, 209531, 209577].indexOf(n) > -1) return ["bad", I18N.t("e_server")];
-          if (c.length === 5 && c.charAt(0) === "5") return ["bad", I18N.t("e_conn")];
-          if (n >= 205000 && n <= 205999) return ["bad", I18N.t("e_backend")];
-          return ["muted", I18N.t("e_unknown")];
+          var n = parseInt(c, 10), own = /^\d{3}$/.test(c) ? c : sbFor(n), more = "";
+          if (/^\d{3}$/.test(c)) return sb && sb.text[c] ? ["bad", sb.text[c], "SB-" + c] : ["muted", I18N.t("e_unknown"), "SB-" + c];
+          if (SPECIFIC[n]) more = I18N.t("e_" + n);
+          else if (n >= 204700 && n <= 204800) more = I18N.t("e_http", { n: n - 204300 });
+          else if (own) more = sb.text[own];
+          else if (n >= 205000 && n <= 205999) more = I18N.t("e_backend");
+          if (more) return ["bad", more, own ? "SB-" + own + " (" + c + ")" : c];
+          return ["muted", I18N.t("e_unknown"), c];
         }
         function show() {
           if (last === null || !$("res")) return;
           var e = explain(last), b = document.createElement("b"), s = document.createElement("span");
-          b.textContent = last; s.className = e[0]; s.textContent = e[1];
-          var r = $("res"); r.innerHTML = ""; r.appendChild(b); r.appendChild(document.createTextNode(" - ")); r.appendChild(s);
+          b.textContent = e[2]; s.className = e[0]; s.textContent = e[1];
+          var r = $("res"); r.innerHTML = ""; r.appendChild(b); r.appendChild(document.createTextNode(": ")); r.appendChild(s);
         }
-        $("go").onclick = function () { var c = $("code").value.replace(/\D/g, ""); if (!c) { last = null; $("res").innerHTML = ""; return; } last = c; show(); };
+        function redraw() {
+          if (sbLang !== I18N.lang()) { sbLang = I18N.lang(); loadCodes(sbLang); }
+          show();
+        }
+        $("go").onclick = function () { var c = $("code").value.replace(/\(.*/, "").replace(/\D/g, ""); if (!c) { last = null; $("res").innerHTML = ""; return; } last = c; show(); };
         $("code").onkeydown = function (e) { if (e.keyCode === 13) $("go").onclick(); };
+        redraw();
         $("clean").onclick = function () {
           var v = $("card").value.replace(/[^A-Za-z0-9]/g, "");
           $("cardout").textContent = v.length === 16 ? v : I18N.t("s_card_err", { n: v.length });
         };
-        I18N.onChange = show;
+        I18N.onChange = redraw;
       }
     },
 
