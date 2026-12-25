@@ -254,6 +254,9 @@ func cardJanitor() {
 		_, _ = pool.Exec(c, `DELETE FROM shroombrew_cards WHERE (redeemed_at IS NULL AND created_at < now() - interval '`+cardTTL+`') OR (redeemed_at IS NOT NULL AND redeemed_at < now() - interval '`+cardUsedKeep+`')`)
 		_, _ = pool.Exec(c, `DELETE FROM shroombrew_attempts WHERE at < now() - interval '1 day'`)
 		_, _ = pool.Exec(c, `DELETE FROM shroombrew_links WHERE expires_at < now()`)
+		_, _ = pool.Exec(c, `DELETE FROM shroombrew_bans WHERE until < now()`)
+		// Made on first use, so this fails harmlessly until then.
+		_, _ = pool.Exec(c, `DELETE FROM shroombrew_pc_codes WHERE created < now() - interval '24 hours'`)
 		_, _ = pool.Exec(c, `DELETE FROM shroombrew_remote WHERE last_seen < now() - interval '90 days'`)
 		time.Sleep(time.Hour)
 	}

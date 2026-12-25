@@ -11,12 +11,15 @@ import (
 )
 
 // Every download started from the shop is logged; Popular Titles sorts by
-// these counts.
+// these counts. Only the day is kept: an exact time could be matched to the web
+// server's log, and the privacy notice says the counts cannot be linked to anyone.
 
 func initDownloadLog() error {
 	_, err := pool.Exec(context.Background(), `
 	 CREATE TABLE IF NOT EXISTS shroombrew_downloads (
-	  slug text NOT NULL, kind text NOT NULL, at timestamptz NOT NULL DEFAULT now());
+	  slug text NOT NULL, kind text NOT NULL, at timestamptz NOT NULL DEFAULT date_trunc('day', now()));
+	 ALTER TABLE shroombrew_downloads ALTER COLUMN at SET DEFAULT date_trunc('day', now());
+	 UPDATE shroombrew_downloads SET at = date_trunc('day', at) WHERE at <> date_trunc('day', at);
 	 CREATE INDEX IF NOT EXISTS shroombrew_downloads_slug ON shroombrew_downloads(slug);`)
 	return err
 }
