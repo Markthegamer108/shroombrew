@@ -122,3 +122,17 @@ func TestSynthesizeRejectsBadInput(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSynthesizeGrantsHardwareAccess(t *testing.T) {
+	wad, err := Synthesize(SynthOptions{TitleID: 0x000100014E303031, Version: 1, Program: []byte("p"), Payload: []byte("z")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w, err := wadlib.LoadWAD(wad)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w.TMD.AccessRightsFlags != 3 {
+		t.Fatalf("access rights are %d, want 3 as in the Homebrew Channel", w.TMD.AccessRightsFlags)
+	}
+}

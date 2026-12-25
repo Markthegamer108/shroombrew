@@ -1,4 +1,4 @@
-// from fab8b29f43f55841ed6657cd92bdbae300416d3b
+// from 4d46392f0e83cf58bac5c522366d05b17844e6b9
 (function(){window.shroomWii=true
 if(!window.shroomNativeAPI){try{window.shroomNativeAPI={shop:typeof wiiShop!=="undefined"?wiiShop:null,ec:typeof ECommerceInterface!=="undefined"?ECommerceInterface:null}}catch(e){}}try{if(!document.head){document.head=document.getElementsByTagName("head")[0]}}catch(e){}if(!Array.from){Array.from=function(s){var out=[],i=0,c
 s=String(s)
@@ -123,7 +123,7 @@ ctx.fill()}else if(mode==="speed"){ctx.strokeStyle=dark?"rgba(255,255,255,0.35)"
 ctx.beginPath()
 ctx.moveTo(x,y)
 ctx.lineTo(x+f.r,y)
-ctx.stroke()}else{ctx.fillStyle=dark?"rgba(255,255,255,0.9)":wii?"rgba(0,0,0,0.75)":"rgba(125,200,235,0.9)"
+ctx.stroke()}else{ctx.fillStyle=dark?"rgba(255,255,255,0.9)":"rgba(125,200,235,0.9)"
 ctx.beginPath()
 ctx.arc(x+Math.sin(f.d)*.01*w,y,f.r,0,6.283)
 ctx.fill()}}function startParticles(mode){if(pCanvas&&pCanvas.parentNode){return}if(pCanvas){stopParticles()}if(!document.body){return}var kind=KINDS[mode]
@@ -546,16 +546,18 @@ setBg("sbg",isWhite(c)?"":css(c))}}}}})();(function(){if(window.shroomFXMusic){r
 var S=window.shroomNativeAPI&&shroomNativeAPI.shop,shop=null
 try{if(S){shop=new S
 if(shop.setWallpaper("?V")!==3){shop=null}}}catch(e){shop=null}if(!shop||!window.shroomFXTracks){return}function q(s){try{return shop.setWallpaper(s)}catch(e){return-1}}var tracks=shroomFXTracks()
-if(!tracks||!tracks.length||tracks.join(",")==="theme1,theme2"){return}var choices=tracks.length>1?["album1119"]:shroomFXTrackChoices()
+if(!tracks||!tracks.length||tracks.join(",")==="theme1,theme2"){return}if(document.cookie.indexOf("shroombrew_slow=1")!==-1){return}var choices=tracks.length>1?["album1119"]:shroomFXTrackChoices()
 if(choices.length>1&&Math.random()<.5){choices=[choices[1],choices[0]]}var track=null,i
-for(i=0;i<choices.length&&!track;i++){if(q("M|"+choices[i])===1){track=choices[i]}}if(!track){return}var rate=q("?F"),busy=false,since=0,failures=0,wait=0,request=null,stopped=false
+for(i=0;i<choices.length&&!track;i++){if(q("M|"+choices[i])===1){track=choices[i]}}if(!track){return}var rate=q("?F"),busy=false,since=0,failures=0,wait=0,request=null,stopped=false,loaded=false,slow=0
 var LOW=8*rate
 var CALM=4e3
 var born=(new Date).getTime(),quietUntil=born+15e3
 function now(){return(new Date).getTime()}function drop(){var x=request
 request=null
 busy=false
-if(x){try{x.onreadystatechange=x.onerror=x.onabort=null}catch(e){}try{x.abort()}catch(e){}}}function fail(){drop()
+if(x){try{x.onreadystatechange=x.onerror=x.onabort=null}catch(e){}try{x.abort()}catch(e){}}}function tooSlow(){stopped=true
+drop()
+try{document.cookie="shroombrew_slow=1; path=/; max-age=3600; expires="+new Date(now()+36e5).toUTCString()}catch(e){}}function fail(){drop()
 failures++
 wait=now()+Math.min(15e3,500*Math.pow(2,Math.min(failures-1,5)))}function validBody(t,next,n){var prefix="A|"+next+"|"
 if(typeof t!=="string"||t.length!==prefix.length+Math.ceil(n*2/3)*4){return false}return t.substring(0,prefix.length)===prefix&&/^[A-Za-z0-9+\/=]{8}$/.test(t.substring(t.length-8))}function arrived(x,next,n){if(request!==x||x.readyState!==4){return}var ok=false,t=""
@@ -563,9 +565,11 @@ request=null
 busy=false
 try{ok=x.status===200
 if(ok){t=x.responseText}}catch(e){ok=false}try{x.onreadystatechange=x.onerror=x.onabort=null}catch(e){}if(ok&&validBody(t,next,n)){failures=wait=0
+slow=now()-since>4e3?slow+1:0
 q(t)
-if(q("?N")-q("?P")<LOW){pump()}}else{fail()}}function pump(){var time=now(),play,next,room,origin,n,x
-if(stopped){return}if(busy){if(time-since>12e3||time<since){fail()}return}if(time<wait&&wait-time<2e4){return}next=q("?N")
+if(slow>1){tooSlow()}else if(q("?N")-q("?P")<LOW){pump()}}else{fail()}}function pump(){var time=now(),play,next,room,origin,n,x
+if(stopped){return}if(busy){if(!loaded&&time-since>3500){tooSlow()}else if(time-since>12e3||time<since){slow++
+if(slow>1){tooSlow()}else{fail()}}return}if(time<wait&&wait-time<2e4){return}next=q("?N")
 play=q("?P")
 room=play+q("?R")-next
 if(next<0||room<rate){return}if(time<quietUntil&&next-play>LOW){return}origin=q("?O")
@@ -581,6 +585,7 @@ x.onerror=x.onabort=function(){if(request===x){fail()}}
 x.send(null)}catch(e){fail()}}pump()
 setInterval(pump,700)
 setInterval(pump,5e3)
-if(window.addEventListener){window.addEventListener("load",function(){quietUntil=now()+CALM},false)
+if(window.addEventListener){window.addEventListener("load",function(){loaded=true
+quietUntil=now()+CALM},false)
 window.addEventListener("unload",function(){stopped=true
 drop()},false)}})()

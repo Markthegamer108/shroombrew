@@ -601,7 +601,7 @@ func (s *storefront) activityRows(ctx context.Context, lang, id string, onlyDeli
 	 SELECT slug, price, delivered_at IS NOT NULL, created_at, '' FROM shroombrew_purchases WHERE wallet=$1
 	 UNION ALL
 	 SELECT slug, price, false, created_at, state FROM shroombrew_gifts WHERE from_wallet=$1 AND NOT $2
-	 ORDER BY 4 DESC LIMIT 30`, id, onlyDelivered)
+	 ORDER BY 4 DESC LIMIT 100`, id, onlyDelivered)
 	if err != nil {
 		return `<p class="err">` + esc(tl(lang, "er_generic")) + "</p>"
 	}
@@ -628,7 +628,7 @@ func (s *storefront) activityRows(ctx context.Context, lang, id string, onlyDeli
 		if onlyDelivered {
 			out.WriteString(uiRow("/oss/serv/B_05.html?titleId="+tid, "/icons/"+app.Slug+".png", app.fullName(), tl(lang, "w_again", "n", strconv.Itoa(price))))
 		} else {
-			fmt.Fprintf(&out, `<tr><td>%s</td><td><a href="/oss/serv/B_05.html?titleId=%s" onclick="shroomNavigate(this.href);return false">%s</a>%s</td><td class="n">%d</td></tr>`, at.UTC().Format("2006/01/02"), tid, esc(app.fullName()), giftState(gift), price)
+			fmt.Fprintf(&out, `<tr><td nowrap>%s</td><td><a href="/oss/serv/B_05.html?titleId=%s" onclick="shroomNavigate(this.href);return false">%s</a>%s</td><td class="n">%d</td></tr>`, at.UTC().Format("2006/01/02"), tid, esc(app.fullName()), giftState(gift), price)
 		}
 		count++
 	}

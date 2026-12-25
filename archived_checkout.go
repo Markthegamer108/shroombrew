@@ -103,7 +103,7 @@ var archiveLiterals = map[string]string{
 	"Please note that Wii Points will not be deducted from your account until the transaction is successful.": "x_note",
 	"Visit support.nintendo.com for assistance.":                                                              "x_support",
 	"You can download this software again without using any Wii Points.":                                      "x_again",
-	"This offer has expired.":                                                                                 "x_offer_exp", "You may no longer download a title for free.": "x_nofree",
+	"This offer has expired.": "x_offer_exp", "You may no longer download a title for free.": "x_nofree",
 	// native (on-console) download flow and the confirmation labels
 	"Waiting for native EC progress...": "n_wait", "Native SD interface unavailable.": "n_nosd",
 	"Insert an SD card before downloading.": "n_insert", "Install this app to SD Card?": "n_q_apps",
@@ -123,11 +123,11 @@ var archiveLiterals = map[string]string{
 	"Transaction failure.": "x_tx_fail", "Please wait a moment and try again.": "x_try_msg",
 	"Try Again": "x_retry",
 	// Dolphin: a refused install points to the PC code (pc_install.go)
-	"This software could not be installed.": "x_pc_fail",
-	"Playing in Dolphin? On your PC, open": "x_pc_dolphin",
-	"and install it with Tools > Install WAD.": "x_pc_install",
+	"This software could not be installed.":                     "x_pc_fail",
+	"Playing in Dolphin? On your PC, open":                      "x_pc_dolphin",
+	"and install it with Tools > Install WAD.":                  "x_pc_install",
 	"Now downloading to an SD Card. Do not remove the SD Card.": "x_sd_ing",
-	"SD Card Blocks after Download:":                              "x_sd_blocks_after",
+	"SD Card Blocks after Download:":                            "x_sd_blocks_after",
 	// Why a download could not start (download_errors.go)
 	reasonWait: "x_e_wait", reasonNoAnswer: "x_e_noanswer", reasonServerError: "x_e_server",
 	reasonGone: "x_e_gone", reasonDamaged: "x_e_damaged", reasonShopDisk: "x_e_disk",
@@ -135,6 +135,10 @@ var archiveLiterals = map[string]string{
 	reasonStart: "x_e_start", "The software package could not be downloaded or checked.": "x_e_package",
 	"No points were charged.": "x_e_nocharge",
 	"An SD Card process failed. The SD Card may have been removed and reinserted.": "x_sd_failed",
+	"There is not enough space on the SD Card.":                                    "x_sd_full",
+	"The card in the SD Card slot can't be used.":                                  "x_sd_bad",
+	"The SD Card is locked. Please unlock it.":                                     "x_sd_locked",
+	"This software is already on the SD Card.":                                     "x_sd_exists",
 }
 
 // archiveDictionary builds the English-to-translation table for one language.

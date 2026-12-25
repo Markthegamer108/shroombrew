@@ -84,7 +84,7 @@ test('SD numeric pending and zero success preserve the operation order',()=>{
 });
 test('negative SD status fails before native purchase',()=>{
  const r=run({destination:'sd',sdResults:[-22],search:'?anim=0'});
- assert.equal(r.head,'Transaction failure.');assert.match(strip(r.status),/209652/);assert.ok(!r.calls.includes('purchase'));
+ assert.equal(r.head,'Transaction failure.');assert.match(strip(r.status),/209652.*There is not enough space on the SD Card/);assert.ok(!r.calls.includes('purchase'));
 });
 test('invalid SD status fails instead of reporting completion',()=>{
  const r=run({destination:'sd',sdResults:[undefined]});

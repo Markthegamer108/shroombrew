@@ -26,4 +26,7 @@ void payload_close(void);
 
 const char *payload_error_text(int code);
 
+/* The entry payload_extract was working on, for error messages. */
+const char *payload_last_name(void);
+
 #endif

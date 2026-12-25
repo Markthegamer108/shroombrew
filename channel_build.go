@@ -3,12 +3,12 @@ package main
 // Building an app's Wii Menu channel the first time somebody downloads it.
 
 import (
-	"io"
 	"archive/zip"
 	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -31,7 +31,8 @@ const flashFetchLimit = 512 << 20
 // that already has the old Open Shop Channel release downloads the new one.
 // Raise it by 1000 when the forwarder changes: stored channels are then rebuilt.
 // 21000: the forwarder got its Wii Menu entry point (earlier channels crashed).
-const channelVersionBase = 21000
+// 22000: whole packages, boot.elf, and meta.xml's options and hardware access.
+const channelVersionBase = 22000
 
 // maxInstallBytes is all the room a Wii has: 2163 blocks of 128 KiB. The song
 // packs of the Just Dance games are up to four times that and fit no console.
@@ -270,6 +271,7 @@ func (s *storefront) buildChannel(ctx context.Context, app catalogApp) error {
 		Payload:      payload,
 		TitleID:      mustTitleID(id),
 		TitleVersion: version,
+		Banner:       officialBanner(app.Slug),
 	})
 	if err != nil {
 		return fmt.Errorf("build channel: %w", err)

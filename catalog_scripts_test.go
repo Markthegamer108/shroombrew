@@ -1,10 +1,11 @@
 package main
 
 import (
-	"fmt"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -336,5 +337,13 @@ func TestClassicCatalogFallbackScrollsWithRemote(t *testing.T) {
 		if !strings.Contains(js, want) {
 			t.Errorf("catalog renderer lacks %q", want)
 		}
+	}
+}
+
+func TestDLCTileOpensTheDLCList(t *testing.T) {
+	q := url.Values{"vc": {"true"}, "platform": {"DLC"}, "p": {"1"}}
+	f := newClassicB04Filter(q, nil)
+	if !f.match(classicTitle{ID: "1", Genre: "DLC", Console: "DLC"}) || f.match(classicTitle{ID: "2", Genre: "Virtual Console", Console: "NES"}) {
+		t.Error("B_03's DLC tile does not list the add-ons")
 	}
 }

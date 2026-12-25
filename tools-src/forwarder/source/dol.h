@@ -21,11 +21,27 @@ typedef struct {
 } dol_header;
 
 /* Where the position-independent stub runs from. Programs load low in MEM1, so
- * this sits near the top, clear of everything a normal program touches. */
+ * this sits near the top, clear of everything a normal program touches. The
+ * copy list and the stub's stack live in the same 64 KB. */
 #define STUB_ADDR 0x81780000u
+#define STUB_END (STUB_ADDR + 0x10000u)
 
-int dol_validate(const dol_header *h, u32 fileSize, u32 reservedLo, u32 reservedHi);
-void dol_set_argv(const char *path);
-void dol_launch(const dol_header *h) __attribute__((noreturn));
+/* What the stub does: copy these pieces, clear the tails, jump to entry. */
+#define MAX_PIECES 40
+typedef struct {
+	u32 src, dst, size, clear; /* clear: bytes to zero after the copied ones */
+} piece;
+typedef struct {
+	u32 entry, count;
+	piece p[MAX_PIECES];
+} load_plan;
+
+/* Reads a DOL or an ELF at file (fileSize bytes, which stay in place until the
+ * program starts) into plan. Returns 0 when it is not a program we can start. */
+int program_plan(const u8 *file, u32 fileSize, load_plan *plan);
+
+/* argv[0] is the program's own path; more come from meta.xml. */
+void program_set_argv(int argc, const char *const *argv);
+void program_launch(const load_plan *plan) __attribute__((noreturn));
 
 #endif

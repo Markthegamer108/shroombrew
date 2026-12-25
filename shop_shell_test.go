@@ -166,7 +166,7 @@ func TestSettingsUsesBannersAndDestinationChoice(t *testing.T) {
 		t.Error("the language dropdown was replaced by the tile page")
 	}
 	w = httptest.NewRecorder()
-	writeDestinationChoice(w, httptest.NewRequest("GET", "/native-ec/title/0001000154455354", nil), catalogApp{Name: "Demo", Licensed: true}, "0001000154455354")
+	writeDestinationChoice(w, httptest.NewRequest("GET", "/native-ec/title/0001000154455354", nil), catalogApp{Name: "Demo", Licensed: true}, "0001000154455354", 1)
 	body = w.Body.String()
 	// B_09's Download Location step shows only its prompt and the two
 	// pictures, not the title's name.

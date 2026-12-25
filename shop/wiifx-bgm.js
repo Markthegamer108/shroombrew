@@ -21,6 +21,9 @@
 
   var tracks = shroomFXTracks();
   if (!tracks || !tracks.length || tracks.join(",") === "theme1,theme2") return;
+  // This console's connection was too slow for the song a moment ago: the
+  // shop's own theme is on the console already and needs no connection.
+  if (document.cookie.indexOf("shroombrew_slow=1") !== -1) return;
   // Nov 19 plays every remix in order: the server joins them into one song.
   var choices = tracks.length > 1 ? ["album1119"] : shroomFXTrackChoices();
   if (choices.length > 1 && Math.random() < 0.5) choices = [choices[1], choices[0]];
@@ -33,7 +36,7 @@
   // browser runs out of memory it drops the running function halfway, so all
   // state is cleared before the work and the clock below notices a request
   // that never came back.
-  var rate = q("?F"), busy = false, since = 0, failures = 0, wait = 0, request = null, stopped = false;
+  var rate = q("?F"), busy = false, since = 0, failures = 0, wait = 0, request = null, stopped = false, loaded = false, slow = 0;
   var LOW = 8 * rate;   // below this much music, pieces come before anything else
   var CALM = 4000;      // otherwise a new page loads its pictures first
   var born = new Date().getTime(), quietUntil = born + 15000;
@@ -46,6 +49,15 @@
       try { x.onreadystatechange = x.onerror = x.onabort = null; } catch (e) {}
       try { x.abort(); } catch (e) {}
     }
+  }
+  // A weak connection has to carry the pages first: a piece (59 KB) that isn't
+  // there after 3.5 seconds while the page still loads, or two slow ones in a
+  // row later on, end the song for an hour. Otherwise the shop ends in 209600
+  // (timeout).
+  function tooSlow() {
+    stopped = true;
+    drop();
+    try { document.cookie = "shroombrew_slow=1; path=/; max-age=3600; expires=" + new Date(now() + 3600000).toUTCString(); } catch (e) {}
   }
   function fail() {
     drop();
@@ -69,15 +81,18 @@
     try { x.onreadystatechange = x.onerror = x.onabort = null; } catch (e) {}
     if (ok && validBody(t, next, n)) {
       failures = wait = 0;
+      slow = now() - since > 4000 ? slow + 1 : 0;
       q(t);
-      if (q("?N") - q("?P") < LOW) pump(); // catching up
+      if (slow > 1) tooSlow();
+      else if (q("?N") - q("?P") < LOW) pump(); // catching up
     } else fail();
   }
   function pump() {
     var time = now(), play, next, room, origin, n, x;
     if (stopped) return;
     if (busy) {
-      if (time - since > 12000 || time < since) fail();
+      if (!loaded && time - since > 3500) tooSlow();
+      else if (time - since > 12000 || time < since) { slow++; if (slow > 1) tooSlow(); else fail(); }
       return;
     }
     if (time < wait && wait - time < 20000) return;
@@ -110,7 +125,7 @@
   // A second clock, in case the browser gave up on the first one.
   setInterval(pump, 5000);
   if (window.addEventListener) {
-    window.addEventListener("load", function () { quietUntil = now() + CALM; }, false);
+    window.addEventListener("load", function () { loaded = true; quietUntil = now() + CALM; }, false);
     window.addEventListener("unload", function () { stopped = true; drop(); }, false);
   }
 })();

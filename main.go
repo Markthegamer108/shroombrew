@@ -189,9 +189,10 @@ func main() {
 	}
 	// Browsers receive the permissioned reference snapshot. Native Wii clients
 	// use the existing compatibility frontend and Shroombrew services.
-	contentHandler := publicSiteFresh(previewPages(wiiDelivery(store.siteHandler(r.Handle()))))
+	contentHandler := publicSiteFresh(previewPages(wiiDelivery(translatePages(store.siteHandler(r.Handle())))))
 	server := &http.Server{Addr: address, Handler: contentHandler, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 10 * time.Minute, IdleTimeout: 60 * time.Second}
 	warmBGM() // the console's special-day songs (bgm.go)
+	go newSystemIOSStore("./channels").warm()
 	log.Fatal(server.ListenAndServe())
 
 	// From here on out, all special cool things should go into their respective handler function.

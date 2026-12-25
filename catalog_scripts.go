@@ -238,6 +238,9 @@ func classicB04Section(q url.Values) string {
 	if c := classicB04Value(q, "category"); c != "" {
 		return c
 	}
+	if strings.EqualFold(classicB04Value(q, "platform"), "dlc") {
+		return "DLC" // B_03's tile sends vc=true along
+	}
 	if classicB04Value(q, "vc") == "true" {
 		return "Virtual Console"
 	}

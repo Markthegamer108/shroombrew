@@ -185,6 +185,13 @@ func displayName(a catalogApp) string {
 	return a.Name
 }
 
+// missingDescriptions: homebrew apps whose Open Shop Channel entry has no
+// description. The daily update takes that list as it is, so they live here.
+var missingDescriptions = map[string]string{
+	"wiiflow_start_configurator": "Changes the settings WiiFlow starts with.",
+	"cert_sys_extractor":         "Copies the Wii's cert.sys file to the SD card.",
+}
+
 func newStorefront(path string) (*storefront, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -200,6 +207,10 @@ func newStorefront(path string) (*storefront, error) {
 			continue
 		}
 		a.Name = displayName(a)
+		if a.Description.Long == "" && a.Description.Short == "" {
+			a.Description.Short = missingDescriptions[a.Slug]
+			a.Description.Long = a.Description.Short
+		}
 		s.apps = append(s.apps, a)
 		s.bySlug[a.Slug] = a
 	}

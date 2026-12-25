@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 )
@@ -62,4 +63,27 @@ func popularScript(w http.ResponseWriter, r *http.Request) {
 		popular.at = time.Now()
 	}
 	jsReply(w, r, popular.body)
+}
+
+// titleDownloaded takes a console's report that a download is complete
+// (native-download.js) and marks the title in this wallet's purchases, which
+// is what Titles You've Downloaded lists.
+func (s *storefront) titleDownloaded(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 1024)
+	c, err := r.Cookie("shroombrew_wallet")
+	if err != nil || !validWalletID(c.Value) || r.ParseForm() != nil {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+	app, ok := s.appForRelease(strings.ToUpper(r.PostForm.Get("title")))
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	if _, err := pool.Exec(r.Context(), `UPDATE shroombrew_purchases SET delivered_at=now() WHERE wallet=$1 AND slug=$2`, c.Value, app.Slug); err != nil {
+		log.Printf("downloaded %s: %v", app.Slug, err)
+		http.Error(w, "Not saved", http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }

@@ -16,7 +16,7 @@ import (
 // stays live, and its page script grays it out without IOS80 or a card.
 func TestHomebrewDestinationGraysOutSystemMemory(t *testing.T) {
 	w := httptest.NewRecorder()
-	writeDestinationChoice(w, httptest.NewRequest("GET", "/native-ec/title/0001000154455354", nil), catalogApp{Name: "Demo"}, "0001000154455354")
+	writeDestinationChoice(w, httptest.NewRequest("GET", "/native-ec/title/0001000154455354", nil), catalogApp{Name: "Demo"}, "0001000154455354", 1)
 	body := w.Body.String()
 	for _, want := range []string{`id="dlNandGray"`, "point_gray.png", `id="dlSdA"`, "?destination=sd", `id="reasonText"`,
 		"getTitleInfo('0000000100000050')", "new wiiSDCard()", tl("en", "w_need_ios80")} {
@@ -33,7 +33,7 @@ func TestHomebrewDestinationGraysOutSystemMemory(t *testing.T) {
 
 	// Licensed software keeps both choices; only the SD check applies.
 	w = httptest.NewRecorder()
-	writeDestinationChoice(w, httptest.NewRequest("GET", "/native-ec/title/0001000154455354", nil), catalogApp{Name: "Demo", Licensed: true}, "0001000154455354")
+	writeDestinationChoice(w, httptest.NewRequest("GET", "/native-ec/title/0001000154455354", nil), catalogApp{Name: "Demo", Licensed: true}, "0001000154455354", 1)
 	body = w.Body.String()
 	for _, want := range []string{`id="dlNandA"`, "?destination=nand", `id="dlSdA"`, "?destination=sd"} {
 		if !strings.Contains(body, want) {

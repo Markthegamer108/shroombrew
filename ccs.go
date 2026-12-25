@@ -11,7 +11,9 @@ import (
 // nativeContentHandler exposes only validated package contents, never tickets or arbitrary files.
 // Recipe packages (titles that share a title ID across region/language
 // releases) live under /ccs/download/recipe/<recipeID>/<titleID>/<file>.
+// The system software a title needs is served from both places (system_software.go).
 func nativeContentHandler(root string, next http.Handler) http.Handler {
+	ios := newSystemIOSStore(root)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !strings.HasPrefix(r.URL.Path, "/ccs/download/") {
 			next.ServeHTTP(w, r)
@@ -24,6 +26,12 @@ func nativeContentHandler(root string, next http.Handler) http.Handler {
 			return
 		}
 		parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/ccs/download/"), "/")
+		if n := len(parts); n == 2 || (n == 4 && parts[0] == "recipe" && channelpkg.RecipePattern.MatchString(parts[1])) {
+			if titleID := strings.ToLower(parts[n-2]); systemIOSPattern.MatchString(titleID) {
+				ios.ServeHTTP(w, r, titleID, parts[n-1])
+				return
+			}
+		}
 		var m channelpkg.Manifest
 		var dir, name string
 		var err error

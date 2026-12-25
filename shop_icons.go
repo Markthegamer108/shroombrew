@@ -16,10 +16,13 @@ import (
 	"image/draw"
 	"image/png"
 	"io"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	drawx "golang.org/x/image/draw"
 	"golang.org/x/image/font"
@@ -70,7 +73,7 @@ func (s *storefront) resolveShopIcon(app catalogApp) (shopIcon, bool) {
 		return ic, true
 	}
 	if !app.Licensed {
-		return shopIcon{}, false
+		return s.fetchHomebrewIcon(app)
 	}
 	for _, v := range app.Variants {
 		if ic, ok := ccsShopIcon(v.TitleID); ok {
@@ -256,11 +259,11 @@ func iconNameKey(name string) string {
 // ---- generated placeholder tiles ----
 
 var (
-	placeholderFaceOnce sync.Once
-	placeholderFace     font.Face
-	placeholderCache    sync.Map // slug -> []byte
-	flashLogoOnce       sync.Once
-	flashLogo           image.Image
+	placeholderMu    sync.Mutex
+	placeholderFaces = map[float64]font.Face{}
+	placeholderCache sync.Map // slug -> []byte
+	flashLogoOnce    sync.Once
+	flashLogo        image.Image
 )
 
 func placeholderIcon(app catalogApp) []byte {
@@ -272,73 +275,47 @@ func placeholderIcon(app catalogApp) []byte {
 	return data
 }
 
-// drawPlaceholder paints a Wii-shop-blue tile with the title's initial, so a
-// title without archived art still looks deliberate rather than broken.
+// drawPlaceholder is the tile of a title without a picture: its name in the
+// shop's blue on white, like the shop's own buttons. Flash games get the Flash
+// logo.
 func drawPlaceholder(app catalogApp) []byte {
+	placeholderMu.Lock() // a font.Face cannot be shared
+	defer placeholderMu.Unlock()
 	const w, h = 192, 144
+	blue := color.RGBA{0x34, 0xBE, 0xED, 255}
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
-	top, bottom := placeholderColors(app)
-	for y := 0; y < h; y++ {
-		t := float64(y) / float64(h-1)
-		c := color.RGBA{
-			R: uint8(float64(top.R)*(1-t) + float64(bottom.R)*t),
-			G: uint8(float64(top.G)*(1-t) + float64(bottom.G)*t),
-			B: uint8(float64(top.B)*(1-t) + float64(bottom.B)*t),
-			A: 255,
-		}
-		draw.Draw(img, image.Rect(0, y, w, y+1), &image.Uniform{c}, image.Point{}, draw.Src)
-	}
-	frame := color.RGBA{255, 255, 255, 72}
-	for _, r := range []image.Rectangle{
-		image.Rect(4, 4, w-4, 6),
-		image.Rect(4, h-6, w-4, h-4),
-		image.Rect(4, 4, 6, h-4),
-		image.Rect(w-6, 4, w-4, h-4),
-	} {
-		draw.Draw(img, r, &image.Uniform{frame}, image.Point{}, draw.Over)
-	}
-	// Flash games get the Flash logo instead of a letter.
-	if strings.ToLower(app.Category) == "flash" {
+	draw.Draw(img, img.Bounds(), &image.Uniform{blue}, image.Point{}, draw.Src)
+	draw.Draw(img, image.Rect(3, 3, w-3, h-3), image.White, image.Point{}, draw.Src)
+	if strings.EqualFold(app.Category, "flash") {
 		loadFlashLogo()
-		if flashLogo != nil {
-			// centred, at most 80% of the tile
-			maxW := w * 8 / 10
-			maxH := h * 8 / 10
-			logoW := flashLogo.Bounds().Dx()
-			logoH := flashLogo.Bounds().Dy()
-			scale := 1.0
-			if logoW > maxW {
-				scale = float64(maxW) / float64(logoW)
-			}
-			if float64(logoH)*scale > float64(maxH) {
-				scale = float64(maxH) / float64(logoH)
-			}
-			dstW := int(float64(logoW) * scale)
-			dstH := int(float64(logoH) * scale)
-			dstX := (w - dstW) / 2
-			dstY := (h - dstH) / 2
-			drawx.CatmullRom.Scale(img, image.Rect(dstX, dstY, dstX+dstW, dstY+dstH), flashLogo, flashLogo.Bounds(), draw.Over, nil)
-			var buf bytes.Buffer
-			if err := png.Encode(&buf, img); err != nil {
-				return nil
-			}
-			return buf.Bytes()
-		}
 	}
-	if face := placeholderFaceFor(); face != nil {
-		if letter := iconLetter(app); letter != "" {
-			drawer := &font.Drawer{Dst: img, Src: image.NewUniform(color.NRGBA{0, 0, 0, 90})}
-			drawer.Face = face
-			width := drawer.MeasureString(letter).Ceil()
-			ascent := face.Metrics().Ascent.Ceil()
-			descent := face.Metrics().Descent.Ceil()
-			x := (w - width) / 2
-			y := (h-(ascent+descent))/2 + ascent
-			drawer.Dot = fixed.P(x+2, y+2)
-			drawer.DrawString(letter)
-			drawer.Src = image.NewUniform(color.White)
-			drawer.Dot = fixed.P(x, y)
-			drawer.DrawString(letter)
+	if strings.EqualFold(app.Category, "flash") && flashLogo != nil {
+		b := flashLogo.Bounds()
+		scale := min(float64(w)*0.8/float64(b.Dx()), float64(h)*0.8/float64(b.Dy()), 1)
+		dw, dh := int(float64(b.Dx())*scale), int(float64(b.Dy())*scale)
+		drawx.CatmullRom.Scale(img, image.Rect((w-dw)/2, (h-dh)/2, (w+dw)/2, (h+dh)/2), flashLogo, b, draw.Over, nil)
+	} else {
+		for _, size := range []float64{30, 24, 19, 15} {
+			face := placeholderFaceFor(size)
+			if face == nil {
+				break
+			}
+			lines, fits := wrapName(app.Name, face, w-24)
+			lineH := face.Metrics().Height.Ceil()
+			if size > 15 && (!fits || len(lines)*lineH > h-20) {
+				continue
+			}
+			if most := (h - 20) / lineH; len(lines) > most {
+				lines = lines[:most]
+			}
+			drawer := &font.Drawer{Dst: img, Src: image.NewUniform(blue), Face: face}
+			y := (h-len(lines)*lineH)/2 + face.Metrics().Ascent.Ceil()
+			for _, line := range lines {
+				drawer.Dot = fixed.P((w-drawer.MeasureString(line).Ceil())/2, y)
+				drawer.DrawString(line)
+				y += lineH
+			}
+			break
 		}
 	}
 	var buf bytes.Buffer
@@ -346,6 +323,28 @@ func drawPlaceholder(app catalogApp) []byte {
 		return nil
 	}
 	return buf.Bytes()
+}
+
+// wrapName breaks a name into lines of at most width pixels. fits is false
+// when a single word is wider than that.
+func wrapName(name string, face font.Face, width int) (lines []string, fits bool) {
+	fits = true
+	line := ""
+	for _, word := range strings.Fields(name) {
+		if font.MeasureString(face, word).Ceil() > width {
+			fits = false
+		}
+		next := strings.TrimSpace(line + " " + word)
+		if line != "" && font.MeasureString(face, next).Ceil() > width {
+			lines = append(lines, line)
+			next = word
+		}
+		line = next
+	}
+	if line != "" {
+		lines = append(lines, line)
+	}
+	return lines, fits
 }
 
 func loadFlashLogo() {
@@ -367,45 +366,55 @@ func loadFlashLogo() {
 	})
 }
 
-func placeholderFaceFor() font.Face {
-	placeholderFaceOnce.Do(func() {
-		f, err := opentype.Parse(gobold.TTF)
-		if err != nil {
-			return
-		}
-		placeholderFace, _ = opentype.NewFace(f, &opentype.FaceOptions{Size: 80, DPI: 72, Hinting: font.HintingFull})
-	})
-	return placeholderFace
+func placeholderFaceFor(size float64) font.Face {
+	if face, ok := placeholderFaces[size]; ok {
+		return face
+	}
+	f, err := opentype.Parse(gobold.TTF)
+	if err != nil {
+		return nil
+	}
+	face, err := opentype.NewFace(f, &opentype.FaceOptions{Size: size, DPI: 72, Hinting: font.HintingFull})
+	if err != nil {
+		return nil
+	}
+	placeholderFaces[size] = face
+	return face
 }
 
-// iconLetter is the first ASCII letter or digit of the title, the mark the
-// placeholder shows.
-func iconLetter(app catalogApp) string {
-	for _, r := range strings.ToUpper(app.Name) {
-		if (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
-			return string(r)
-		}
+// fetchHomebrewIcon gets a homebrew app's picture from the Open Shop Channel.
+// The daily update adds new apps to the catalogue without one, so it is
+// fetched the first time it is needed and kept.
+func (s *storefront) fetchHomebrewIcon(app catalogApp) (shopIcon, bool) {
+	u, err := url.Parse(app.URL.Icon)
+	if err != nil || u.Scheme != "https" || u.Host != "hbb1.oscwii.org" || u.User != nil || !safeSlug.MatchString(app.Slug) {
+		return shopIcon{}, false
 	}
-	for _, r := range strings.ToUpper(app.Category) {
-		if (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
-			return string(r)
-		}
+	root := s.channelsRoot
+	if root == "" {
+		root = "./channels"
 	}
-	return "?"
+	file := filepath.Join(root, ".icons", app.Slug+".png")
+	icon := shopIcon{path: file, mime: "image/png"}
+	if info, err := os.Stat(file); err == nil && info.Size() > 0 {
+		return icon, true
+	}
+	res, err := homebrewIconClient.Get(u.String())
+	if err != nil {
+		return shopIcon{}, false
+	}
+	defer res.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(res.Body, 512<<10))
+	if err != nil || res.StatusCode != http.StatusOK {
+		return shopIcon{}, false
+	}
+	if cfg, err := png.DecodeConfig(bytes.NewReader(data)); err != nil || cfg.Width > 1024 || cfg.Height > 1024 {
+		return shopIcon{}, false
+	}
+	if os.MkdirAll(filepath.Dir(file), 0o755) != nil || os.WriteFile(file+".new", data, 0o644) != nil || os.Rename(file+".new", file) != nil {
+		return shopIcon{}, false
+	}
+	return icon, true
 }
 
-func placeholderColors(app catalogApp) (color.RGBA, color.RGBA) {
-	switch strings.ToLower(app.Category) {
-	case "wiiware":
-		return color.RGBA{0xE8, 0x7D, 0x2E, 255}, color.RGBA{0x8A, 0x40, 0x12, 255}
-	case "virtual console":
-		return color.RGBA{0x3D, 0x8F, 0xD1, 255}, color.RGBA{0x1B, 0x4F, 0x72, 255}
-	case "channels":
-		return color.RGBA{0x35, 0xA8, 0x5C, 255}, color.RGBA{0x17, 0x5A, 0x32, 255}
-	case "dlc":
-		return color.RGBA{0x8E, 0x5B, 0xB8, 255}, color.RGBA{0x4A, 0x2B, 0x63, 255}
-	case "flash":
-		return color.RGBA{0xE8, 0x3E, 0x3E, 255}, color.RGBA{0x8B, 0x1A, 0x1A, 255}
-	}
-	return color.RGBA{0x4A, 0x90, 0xC4, 255}, color.RGBA{0x1F, 0x3F, 0x5E, 255}
-}
+var homebrewIconClient = &http.Client{Timeout: 8 * time.Second}

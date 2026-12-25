@@ -310,8 +310,8 @@
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + f.r, y); ctx.stroke();
     } else {
       // Snow: white flakes in dark mode, pale blue ones on the white pages
-      // (black ones looked like stray dots). The console keeps its own look.
-      ctx.fillStyle = dark ? "rgba(255,255,255,0.9)" : wii ? "rgba(0,0,0,0.75)" : "rgba(125,200,235,0.9)";
+      // (black ones looked like stray dots).
+      ctx.fillStyle = dark ? "rgba(255,255,255,0.9)" : "rgba(125,200,235,0.9)";
       ctx.beginPath(); ctx.arc(x + Math.sin(f.d) * 0.01 * w, y, f.r, 0, 6.283); ctx.fill();
     }
   }

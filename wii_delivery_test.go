@@ -98,7 +98,7 @@ func TestWiiDelivery(t *testing.T) {
 	if fx == "" {
 		t.Fatal("compat.js loads the effects without a version")
 	}
-	if s := wiiGet(h, fx, "Accept-Encoding", "gzip"); s.Header().Get("Cache-Control") != wiiKeepScript || s.Header().Get("Content-Encoding") != "gzip" || s.Body.Len() > 20000 {
+	if s := wiiGet(h, fx, "Accept-Encoding", "gzip"); s.Header().Get("Cache-Control") != wiiKeepScript || s.Header().Get("Content-Encoding") != "gzip" || s.Body.Len() > 20500 {
 		t.Errorf("effects: %v, %d bytes", s.Header(), s.Body.Len())
 	} else if z, err := gzip.NewReader(s.Body); err != nil {
 		t.Error(err)

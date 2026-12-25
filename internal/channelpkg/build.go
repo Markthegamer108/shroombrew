@@ -25,7 +25,13 @@ type Channel struct {
 	TitleID      uint64 // 00010001xxxxxxxx
 	TitleVersion uint16
 	IOS          uint32
+	Banner       []byte // the app's own channel art (a whole first content); nil draws one
 }
+
+// forwarderUnpack is part of the marker the forwarder leaves on the SD card.
+// Change it when the forwarder unpacks packages differently, so a card set up
+// by an older channel is done again. r2: files outside apps/ are written too.
+const forwarderUnpack = "-r2"
 
 // BuildChannel returns a complete, fakesigned WAD.
 func BuildChannel(c Channel) ([]byte, error) {
@@ -47,23 +53,26 @@ func BuildChannel(c Channel) ([]byte, error) {
 		marker = "1.0.0"
 	}
 	sum := sha256.Sum256(c.Payload)
-	marker += "+" + hex.EncodeToString(sum[:4])
+	marker += "+" + hex.EncodeToString(sum[:4]) + forwarderUnpack
 
 	program, err := ForwarderDOL("sd:/apps/"+c.Slug+"/boot.dol", marker)
 	if err != nil {
 		return nil, err
 	}
-	banner, err := BuildBanner(BannerInfo{
-		Title:       c.Name,
-		Author:      c.Author,
-		Version:     c.Version,
-		Description: c.Description,
-		Category:    c.Category,
-		ReleaseDate: c.ReleaseDate,
-		IconPNG:     c.IconPNG,
-	})
-	if err != nil {
-		return nil, err
+	banner := c.Banner
+	if banner == nil {
+		banner, err = BuildBanner(BannerInfo{
+			Title:       c.Name,
+			Author:      c.Author,
+			Version:     c.Version,
+			Description: c.Description,
+			Category:    c.Category,
+			ReleaseDate: c.ReleaseDate,
+			IconPNG:     c.IconPNG,
+		})
+		if err != nil {
+			return nil, err
+		}
 	}
 	return Synthesize(SynthOptions{
 		TitleID: c.TitleID,

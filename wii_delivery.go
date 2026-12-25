@@ -391,6 +391,11 @@ func (i *wiiImages) WriteHeader(code int) {
 		if code == http.StatusOK && h.Get("Cache-Control") == "public, max-age=3600" && strings.HasPrefix(h.Get("Content-Type"), "image/") {
 			h.Set("Cache-Control", wiiKeepImage)
 		}
+		// The console follows Pragma first, and would load the start page's
+		// pictures again at every turn of the carousel.
+		if strings.Contains(h.Get("Cache-Control"), "max-age") && strings.HasPrefix(h.Get("Content-Type"), "image/") {
+			h.Del("Pragma")
+		}
 	}
 	i.ResponseWriter.WriteHeader(code)
 }

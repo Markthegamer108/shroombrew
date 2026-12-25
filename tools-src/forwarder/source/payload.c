@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <zlib.h>
 
@@ -135,18 +136,44 @@ void payload_close(void) {
 
 /* ---- unpacking ---- */
 
-/* Only plain relative names under apps/ are allowed. */
-static int safe_name(const char *n, u32 len) {
-	u32 i;
-	if (len == 0 || len > 180) return 0;
-	if (n[0] == '/') return 0;
+/* What happens to an entry: -1 the name leaves the card's own folders and the
+ * whole package is refused, 0 it is skipped, 1 it is written. A package is laid
+ * out like the SD card, and many apps keep their data beside apps/. */
+static int entry_action(const char *n, u32 len) {
+	u32 i, part = 0;
+	if (len == 0 || n[0] == '/') return -1;
+	for (i = 0; i <= len; i++) {
+		unsigned char c = i < len ? (unsigned char)n[i] : '/';
+		if (c == '\\' || c == ':') return -1;
+		if (c == '/') {
+			if (i - part == 2 && n[part] == '.' && n[part + 1] == '.') return -1;
+			part = i + 1;
+		}
+	}
+	if (len > 180) return 0;
 	for (i = 0; i < len; i++) {
 		unsigned char c = (unsigned char)n[i];
-		if (c < 0x20 || c == 0x7f || c == '\\' || c == ':' || c == '*' || c == '?' || c == '"' || c == '<' || c == '>' || c == '|') return 0;
-		if (c == '.' && (i == 0 || n[i - 1] == '/') && (i + 1 == len || n[i + 1] == '/' || (n[i + 1] == '.' && (i + 2 == len || n[i + 2] == '/')))) return 0; /* "." and ".." parts */
+		if (c < 0x20 || c == 0x7f || strchr("*?\"<>|", c)) return 0; /* FAT cannot hold it */
+		if ((i == 0 || n[i - 1] == '/') && n[i] == '.' && (n[i + 1] == '_' || strcmp(n + i, ".DS_Store") == 0)) return 0;
 	}
-	return len >= 5 && strncmp(n, "apps/", 5) == 0;
+	if (strncmp(n, "__MACOSX/", 9) == 0) return 0;
+	if (strncasecmp(n, "private/", 8) == 0) return 0; /* saves and the SD Card Menu's channels */
+	return 1;
 }
+
+/* An update must not undo what someone has set up. */
+static int keep_existing(const char *path) {
+	static const char *const ext[] = {".ini", ".cfg", ".conf", ".sav", ".srm"};
+	const char *dot = strrchr(path, '.');
+	struct stat st;
+	u32 i;
+	for (i = 0; dot && i < sizeof(ext) / sizeof(ext[0]); i++)
+		if (strcasecmp(dot, ext[i]) == 0) return stat(path, &st) == 0 && st.st_size > 0;
+	return 0;
+}
+
+static char last_name[MAX_NAME + 8];
+const char *payload_last_name(void) { return last_name; }
 
 static void make_dirs(char *path) { /* path = "sd:/a/b/c" ; creates every level */
 	char *p;
@@ -216,6 +243,7 @@ static int inflate_entry(FILE *f, u32 comp, u32 uncomp, void (*progress)(u32, u3
 
 int payload_extract(void (*progress)(u32, u32)) {
 	u32 files = 0, lastReport = 0;
+	last_name[0] = 0;
 	u64 total = 0;
 	for (;;) {
 		u8 h[30];
@@ -244,12 +272,10 @@ int payload_extract(void (*progress)(u32, u32)) {
 		name[nl] = 0;
 		if (el && !take(NULL, el)) return E_BADZIP;
 
-		if (!safe_name(name, nl)) {
-			/* entries outside apps/ (such as a top-level README) are ignored, but unsafe ones are fatal */
-			u32 k;
-			int dotdot = 0;
-			for (k = 0; k + 1 < nl; k++) if (name[k] == '.' && name[k + 1] == '.') dotdot = 1;
-			if (dotdot || name[0] == '/' || memchr(name, '\\', nl) || memchr(name, ':', nl)) return E_UNSAFE;
+		strcpy(last_name, name);
+		rc = entry_action(name, nl);
+		if (rc < 0) return E_UNSAFE;
+		if (rc == 0) {
 			if (!take(NULL, comp)) return E_BADZIP;
 			continue;
 		}
@@ -269,6 +295,10 @@ int payload_extract(void (*progress)(u32, u32)) {
 		if (total > MAX_TOTAL) return E_TOOBIG;
 		if (method == 0 && uncomp != comp) return E_BADZIP;
 
+		if (keep_existing(path)) {
+			if (!take(NULL, comp)) return E_BADZIP;
+			continue;
+		}
 		make_dirs(path);
 		f = fopen(path, "wb");
 		if (!f) return E_WRITE;

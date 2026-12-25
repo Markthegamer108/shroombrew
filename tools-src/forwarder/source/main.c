@@ -8,7 +8,9 @@
  * On launch it
  *   1. makes sure the app is on the SD card: if the files are missing, or an
  *      older version is there, it unpacks the package it carries;
- *   2. loads the app's boot.dol from the SD card and runs it.
+ *   2. loads the app's boot.dol (or boot.elf) from the SD card and runs it the
+ *      way the Homebrew Channel does: with the options and hardware access its
+ *      meta.xml asks for.
  *
  * Started as a plain DOL (development) there is no package, and it simply runs
  * what is already on the card.
@@ -22,6 +24,7 @@
 #include <gccore.h>
 #include <fat.h>
 #include <malloc.h>
+#include <sdcard/wiisd_io.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -148,13 +151,102 @@ static void log_file_size(const char *p) {
 	log_add("%s: %ld bytes", p, n);
 }
 
+/* What the Homebrew Channel reads from meta.xml besides the name. */
+typedef struct {
+	int keep_ios;           /* <ahb_access/> or its older name <no_ios_reload/> */
+	int argc;               /* argv[0] is the program itself */
+	const char *argv[32];
+	char text[0x1400];
+} meta_info;
+
+/* Turns &amp; &lt; &gt; &quot; &apos; back into characters, in place. */
+static void unescape(char *s) {
+	static const struct { const char *name; char c; } e[] = {{"&amp;", '&'}, {"&lt;", '<'}, {"&gt;", '>'}, {"&quot;", '"'}, {"&apos;", '\''}};
+	char *out = s;
+	while (*s) {
+		size_t i, n = 0;
+		for (i = 0; *s == '&' && i < 5; i++)
+			if (strncmp(s, e[i].name, strlen(e[i].name)) == 0) { n = strlen(e[i].name); *out++ = e[i].c; break; }
+		if (n) s += n;
+		else *out++ = *s++;
+	}
+	*out = 0;
+}
+
+static int has_tag(const char *xml, const char *name) {
+	const char *p = xml;
+	size_t n = strlen(name);
+	while ((p = strchr(p, '<')) != NULL) {
+		p++;
+		if (strncmp(p, name, n) == 0 && strchr(" \t\r\n/>", p[n])) return 1;
+	}
+	return 0;
+}
+
+static void read_meta(const char *program, meta_info *m) {
+	char path[CFG_AREA + 16], *xml, *p, *q, *out = m->text, *end = m->text + sizeof(m->text);
+	long size;
+	FILE *f;
+
+	memset(m, 0, sizeof(*m));
+	m->argv[m->argc++] = program;
+	strcpy(path, program);
+	strcpy(strrchr(path, '/'), "/meta.xml");
+	f = fopen(path, "rb");
+	if (!f) return;
+	fseek(f, 0, SEEK_END);
+	size = ftell(f);
+	fseek(f, 0, SEEK_SET);
+	xml = (size > 0 && size < 0x40000) ? malloc((size_t)size + 1) : NULL;
+	if (!xml || fread(xml, 1, (size_t)size, f) != (size_t)size) {
+		free(xml);
+		fclose(f);
+		return;
+	}
+	fclose(f);
+	xml[size] = 0;
+	/* comments often hold example options: blank them */
+	for (p = xml; (p = strstr(p, "<!--")) != NULL; p = q) {
+		q = strstr(p, "-->");
+		q = q ? q + 3 : p + strlen(p);
+		memset(p, ' ', (size_t)(q - p));
+	}
+	m->keep_ios = has_tag(xml, "ahb_access") || has_tag(xml, "no_ios_reload");
+	for (p = xml; m->argc < 32 && (p = strstr(p, "<arg>")) != NULL; p = q) {
+		p += 5;
+		q = strstr(p, "</arg>");
+		if (!q || out + (q - p) + 1 > end) break;
+		memcpy(out, p, (size_t)(q - p));
+		out[q - p] = 0;
+		unescape(out);
+		m->argv[m->argc++] = out;
+		out += (q - p) + 1;
+	}
+	free(xml);
+}
+
+/* A few apps come with boot.elf instead of boot.dol. */
+static int find_program(char *path) {
+	size_t n = strlen(path);
+	if (file_exists(path)) return 1;
+	if (n > 4 && strcmp(path + n - 4, ".dol") == 0) {
+		strcpy(path + n - 4, ".elf");
+		if (file_exists(path)) return 1;
+		strcpy(path + n - 4, ".dol");
+	}
+	return 0;
+}
+
 int main(void) {
+	static meta_info meta;
+	static load_plan plan;
 	const char *cfg = (const char *)config + sizeof(CFG_MAGIC) - 1;
 	char path[CFG_AREA + 1], version[64], marker[CFG_AREA + 32];
 	const char *v;
 	long size;
 	FILE *f;
 	u32 base, top;
+	int i;
 
 	strncpy(path, cfg, CFG_AREA);
 	path[CFG_AREA] = 0;
@@ -162,14 +254,15 @@ int main(void) {
 	strncpy(version, (v < cfg + CFG_AREA) ? v : "", sizeof(version) - 1);
 	version[sizeof(version) - 1] = 0;
 
-	if (!fatInitDefault()) fail("Could not read the SD card.", path);
+	/* only the SD slot: an attached USB drive must not hide a missing card */
+	if (!fatMountSimple("sd", &__io_wiisd)) fail("Could not read the SD card.", "Is it inserted, and formatted as FAT32?");
 	log_open();
 	log_add("Shroombrew channel %s", version);
 	log_add("app: %s", path);
 
 	marker_path(path, marker, sizeof(marker));
 	{
-		int present = file_exists(path);
+		int present = find_program(path);
 		int current = marker_matches(marker, version);
 		log_add("app present: %s, version marker: %s", present ? "yes" : "no", current ? "match" : "stale");
 		if (!present || !current) {
@@ -188,7 +281,7 @@ int main(void) {
 				printf("\n\n  Shroombrew\n\n  Setting up the app on your SD card.\n  Please do not remove the card.\n\n");
 				rc = payload_extract(show_progress);
 				payload_close();
-				if (rc < 0) fail(payload_error_text(rc), path);
+				if (rc < 0) fail(payload_error_text(rc), payload_last_name());
 				log_add("extracted %d files", rc);
 				f = fopen(marker, "wb");
 				if (f) {
@@ -205,13 +298,16 @@ int main(void) {
 		}
 	}
 
+	if (!find_program(path)) fail("Could not find the app on the SD card:", path);
+	read_meta(path, &meta);
+	for (i = 1; i < meta.argc; i++) log_add("option: %s", meta.argv[i]);
 	f = fopen(path, "rb");
 	if (!f) fail("Could not find the app on the SD card:", path);
 	fseek(f, 0, SEEK_END);
 	size = ftell(f);
 	fseek(f, 0, SEEK_SET);
-	log_add("program: %ld bytes", size);
-	if (size < (long)sizeof(dol_header) || size > 24 * 1024 * 1024) {
+	log_add("program: %s, %ld bytes", path, size);
+	if (size < 52 || size > 24 * 1024 * 1024) {
 		fclose(f);
 		fail("That file is not a usable program:", path);
 	}
@@ -229,19 +325,28 @@ int main(void) {
 	}
 	fclose(f);
 
-	if (!dol_validate((const dol_header *)base, (u32)size, base, base + (u32)size))
+	if (!program_plan((const u8 *)base, (u32)size, &plan))
 		fail("That file is not a valid Wii program:", path);
 
 	/* Programs find their own folder from argv[0], exactly as under the Homebrew Channel. */
-	dol_set_argv(path);
-	log_add("argv: system=%p magic=%08x block=%08x", __system_argv, (unsigned)__system_argv->argvMagic, *(volatile u32 *)0x80001800);
+	program_set_argv(meta.argc, meta.argv);
+	log_add("hardware access: %s", !meta.keep_ios ? "not asked for" : *(vu32 *)0xCD800064 == 0xFFFFFFFFu ? "yes" : "asked for, not granted");
 	log_add("launching");
 	log_close();
 
+	/* The app is about to load over the picture on screen. */
+	if (video_ready) {
+		VIDEO_SetBlack(TRUE);
+		VIDEO_Flush();
+		VIDEO_WaitVSync();
+	}
 	fatUnmount("sd");
-	/* Restart IOS so the program starts from a clean slate instead of inheriting our open handles. */
-	IOS_ReloadIOS(IOS_GetVersion());
+	__io_wiisd.shutdown();
+	/* Restart IOS so the program starts from a clean slate instead of inheriting
+	 * our open handles. That also takes the hardware access away, so apps that
+	 * ask for it start on the running IOS, as under the Homebrew Channel. */
+	if (!meta.keep_ios) IOS_ReloadIOS(IOS_GetVersion());
 
-	dol_launch((const dol_header *)base);
+	program_launch(&plan);
 	return 0; /* not reached */
 }

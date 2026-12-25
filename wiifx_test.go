@@ -204,7 +204,7 @@ func TestArchivedShopPagesLoadEffects(t *testing.T) {
 func TestDestinationChoiceSideBySide(t *testing.T) {
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("GET", "/native-ec/title/0001000148435845", nil)
-	writeDestinationChoice(rec, req, catalogApp{Name: "YouTube", Licensed: true}, "0001000148435845")
+	writeDestinationChoice(rec, req, catalogApp{Name: "YouTube", Licensed: true}, "0001000148435845", 1)
 	body := rec.Body.String()
 	for _, want := range []string{`id="dlNand"`, `id="dlSd"`, "#dlNand{left:46px}#dlSd{left:326px}", "destination=nand", "destination=sd", "B_05.html?titleId=0001000148435845"} {
 		if !strings.Contains(body, want) {

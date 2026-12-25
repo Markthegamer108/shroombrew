@@ -49,6 +49,8 @@ function ShroombrewNativeDownload(d) {
  }
  // handleError(): "Transaction failure.", the red error code, and Retry.
  function fail(code,message,p){
+  // EC_ERROR_USER_INODES to EC_ERROR_SYS_BLOCKS (ec.js): the memory is full.
+  if(!message&&p&&Number(p.status)<=-4055&&Number(p.status)>=-4058)message=L('There is not enough space in the Wii System Memory.');
   wait(false);
   if(journal&&sd){try{sd.setCancelJournal();journal=false;}catch(e){}}
   text('rcvHead',L('Transaction failure.'));show('details',false);
@@ -57,6 +59,18 @@ function ShroombrewNativeDownload(d) {
   centre((shop&&shop.retryBtn)||L('Try Again'),function(){location.reload();});
   under('L',L('Back'),function(){location.href=d.Back;});
   if(p&&phase==='Downloading software'&&(d.Destination==='nand'||d.Destination==='sd'))pcHint(code,p);
+ }
+ // setSDErrorHtmlMsg(): SD failures are 209630 + |code|. B_05's sdErrorMessage
+ // has the reasons, shopsd.js the list of codes.
+ function sdFail(result){
+  var n=Math.abs(Number(result)),m='An SD Card process failed. The SD Card may have been removed and reinserted.';
+  if(n===22||n===25)m='There is not enough space on the SD Card.';
+  else if(n===18)m='Insert an SD card before downloading.';
+  else if(n===4||n===19||n===20)m="The card in the SD Card slot can't be used.";
+  else if(n===21)m='The SD Card is locked. Please unlock it.';
+  else if(n===26)m='This software is already on the SD Card.';
+  else if(n===36||n===37)m='There is not enough space in the Wii System Memory.';
+  fail(209630+n,L(m));
  }
  // Dolphin only installs Nintendo-signed titles from inside the emulator, so
  // the download stops here. Its own Tools > Install WAD installs any WAD:
@@ -135,8 +149,7 @@ function ShroombrewNativeDownload(d) {
    // community documentation describing this method as a boolean.
    var result=Number(sd.hasProgressFinished());
    if(result===0){done();return;}
-   // setSDErrorHtmlMsg(): SD failures are 209630 + |code|.
-   if(result<0){fail(209630-result,L('An SD Card process failed. The SD Card may have been removed and reinserted.'));return;}
+   if(result<0){sdFail(result);return;}
    if(!isFinite(result)){fail(0,'Invalid SD operation status.');return;}
    setTimeout(function(){pollSD(done);},1000);
   }catch(e){fail(0,'SD operation: '+String(e&&e.message||e));}
@@ -147,7 +160,7 @@ function ShroombrewNativeDownload(d) {
     if(!sd.isInserted()){fail(0,L('The SD card was removed.'));return;}
     ec.setParameter('SPACE_CHECK_POLICY','SPACE_CHECK_ENTIRE_FS');
     var ret=sd.setJournalFlag(d.TitleID);
-    if(ret!==0){fail(209630+Math.abs(ret),L('An SD Card process failed. The SD Card may have been removed and reinserted.'));return;}
+    if(ret!==0){sdFail(ret);return;}
     journal=true;pollSD(download);
    }catch(e){fail(0,String(e&&e.message||e));}
   }else download();
@@ -173,8 +186,8 @@ function ShroombrewNativeDownload(d) {
   try{
    ec.setParameter('SPACE_CHECK_POLICY','SPACE_CHECK_USER_ONLY');
    var ret=sd.backupToSDCard(d.TitleID);
-   if(ret!==0){fail(209630+Math.abs(ret),L('An SD Card process failed. The SD Card may have been removed and reinserted.'));return;}
-   pollSD(function(){var r=sd.setCancelJournal();if(r!==0){fail(209630+Math.abs(r),L('An SD Card process failed. The SD Card may have been removed and reinserted.'));return;}journal=false;pollSD(homeMenu);});
+   if(ret!==0){sdFail(ret);return;}
+   pollSD(function(){var r=sd.setCancelJournal();if(r!==0){sdFail(r);return;}journal=false;pollSD(homeMenu);});
   }catch(e){fail(0,'SD transfer: '+String(e&&e.message||e));}
  }
  // Homebrew answered Yes to the Wii Menu question: the SD Card Menu copy is
@@ -200,7 +213,10 @@ function ShroombrewNativeDownload(d) {
  }
  // handleReportDownloadDone(): header, blue message at 226px, actual points
  // and open blocks, and the centred OK.
+ var report=null;
  function success(){
+  // The shop lists the title under Titles You've Downloaded.
+  try{report=new XMLHttpRequest();report.open('POST','/api/downloaded',true);report.setRequestHeader('Content-Type','application/x-www-form-urlencoded');report.send('title='+encodeURIComponent(d.TitleID));}catch(e){}
   text('rcvHead',L('You downloaded'));
   text('pointCost',d.Balance||0);
   var open=freeBlocks();if(open!==null){show('blockcost03',true);text('blockCost',open);}

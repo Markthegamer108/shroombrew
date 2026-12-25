@@ -1,0 +1,140 @@
+{
+ "BounceWii": {
+  "sha256": "c60a77e6366e6c4b3b5b8f27bd04e50a3f57f983e8e79b2a0145bb5ddc09f5df",
+  "size": 544160,
+  "source": "https://github.com/Greeg0/BounceWii/releases/download/v0.2.1/Gabubu-BounceWii-Forwarder.wad",
+  "wad_sha256": "5e23c425c5f9e16484a3fd8fa8deac625eb0b028f5800dec4f2348939b940c9e"
+ },
+ "HomebrewFilter": {
+  "sha256": "ef5ab2dbed9edde2ae95178bcfc33d6774b8e68b4b5e8cece4527d23e8ab69ff",
+  "size": 789808,
+  "source": "https://nanolx.org/hbf/DOL.st/HBF0.wad",
+  "wad_sha256": "5c712ad40bafba0b0d5c25b4a6eac1190ac2c0b9a4f7aa70c1738545ad2f806c"
+ },
+ "SaveGame_Manager_GX": {
+  "sha256": "18cd2fef5460a15dcb6d6e272dd65e1dc329529e58641985f8efca557ae11bbd",
+  "size": 830704,
+  "source": "https://downloads.sourceforge.net/project/savegame-manager-gx/Wii_Official_Channel_%2817blocks_forwarder_rev09_SMGX%29.rar",
+  "wad_sha256": "1889ecdc2e1155e0656b1249608360165547b4827eec3b1e2d7fd8ae96caeb1f"
+ },
+ "Snes9xRX": {
+  "sha256": "b3c9bcd8312f4786c36a1710a7ae4f2f4437e252ef1aab6cf1251db04e7932a2",
+  "size": 459232,
+  "source": "https://github.com/niuus/Snes9xRX/releases/download/v5.5.0/Snes9x-RX-Wii_vWiiChannel-SNRX.zip",
+  "wad_sha256": "259c027b96063841b43e8b0815dbda1703c7be643d16403a1eb1a423ddfdee86"
+ },
+ "TwitchWii": {
+  "sha256": "79a0186febfe3800703fbf33a2e735cf4f7b3611bd3fbee08264add565f48e4c",
+  "size": 636352,
+  "source": "https://github.com/tobais200/twitchwii-project/releases/download/v1.8.4/twitchwii.wad",
+  "wad_sha256": "2f2b561276dcf6c6f5c341faa6f0cfa0fb03d0b84441f1077aa5f56b93167415"
+ },
+ "WiiFin": {
+  "sha256": "ce645bcf33ce2736eb614d793ee36265339546e3b5e2a77d8fd7e6bf2efdf694",
+  "size": 279920,
+  "source": "https://github.com/fabienmillet/WiiFin/releases/download/v1.1.0/WiiFin.wad",
+  "wad_sha256": "e68e21b42df0574716310e534168dbbd99206b819f6e7318b907076e501aad39"
+ },
+ "WiiSXRX": {
+  "sha256": "c0b9fcd6fdbba5200b6f9b1a57878f1005e69ff626efad03dbec938f07110fe8",
+  "size": 3247920,
+  "source": "https://github.com/niuus/WiiSXRX/releases/download/v3.3/WiiSXRX_Wii-vWii_ChannelFWD_model1.zip",
+  "wad_sha256": "655fc67a636b047776f2c3586be7a33e93136b599e3b40f4d41314655d20f802"
+ },
+ "dkjunior": {
+  "sha256": "3dcb514159cdd2ba8e1ffa059707005df2c5208fd3f8484d5d95bc2ecd04da14",
+  "size": 140720,
+  "source": "https://github.com/PaulGoes/Wii-Donkey-Kong-Jr/raw/master/wad/Donkey%20Kong%20Jr%20-%20DKJR.wad",
+  "wad_sha256": "a738dd61fd278ae974ccb234970cc3e8de3f676844388bfc2e8386c93618acba"
+ },
+ "fceugx": {
+  "sha256": "7a1852171b16d50596fa9d92bb1bc4dddcaf17be46257063ee54397396a6f1b1",
+  "size": 745312,
+  "source": "https://github.com/dborth/fceugx/releases/download/4.1.0/FCEUltraGX-Wii-Channel-Installer.zip",
+  "wad_sha256": "eb94bf8aa89e080e7769ef05aea2ae63fbc6de5dc1b76787e82fbc7d04e59922"
+ },
+ "fceuxtx": {
+  "sha256": "224d7c952a0cd25bbe28301a83126274604c38c8302a7b68d3669840ab1d59c5",
+  "size": 1624992,
+  "source": "https://github.com/saulfabregwiivc/FCEUXTX/releases/download/1.1.7/FCEUXTX-Channel-1.5.zip",
+  "wad_sha256": "c9c4ff9e589bd524a17000c2e412b022690d74495fd2b7f07bd3902375eb4e32"
+ },
+ "lilyskate": {
+  "sha256": "79976c866dffe248ee991087707f0eb7ea0ee356eb949987b8b04a349799a440",
+  "size": 821120,
+  "source": "https://github.com/xOx-Liy-Codez-XD-oXo/lilyskate/releases/download/1.0/Lily.Skate.-.LYSK.wad",
+  "wad_sha256": "db00ef2b88605b93d612f6ae0378bd97b7d70ec3b2cfc40d22e9e909c9e26296"
+ },
+ "postloader": {
+  "sha256": "17980103d301e289f5792ab1da6f5377a298d5b25931bf505c1febfc5449419c",
+  "size": 542432,
+  "source": "https://github.com/thedax/postloader/releases/download/4.7.96/postLoader.4.7.96.zip",
+  "wad_sha256": "38de08562c2f490f78080e630a94dc907b786da5858682a621d1b37814eeafe4"
+ },
+ "retro_tennis_2": {
+  "sha256": "a1cf792ff801bb4be1e794a3434d73227937274a98de7f25b3863838ea646aa6",
+  "size": 513856,
+  "source": "https://github.com/ZombieNW/Retro-Tennis-2/releases/download/1.0/Retro.Tennis.2.RR2E.wad",
+  "wad_sha256": "93bcdf10c2d7d49e8b33cbbfa005a0947b9eb52da0e2e9847139ce00c0c9efde"
+ },
+ "snes9xgx": {
+  "sha256": "40132f072ee217bd9145a6350f33a49392f3a5e201bf6968677a332afe07d436",
+  "size": 1103872,
+  "source": "https://github.com/dborth/snes9xgx/releases/download/5.1.0/Snes9xGX-Wii-Channel-Installer.zip",
+  "wad_sha256": "a44afd6815e42da374b20d43820b951457ba3a62439c0c5d00da10b50c4347d8"
+ },
+ "snes9xtx": {
+  "sha256": "dbbda1c64515c0ab522b600aebf15e3c8976acaddc316e7038ef9348c70025e5",
+  "size": 412480,
+  "source": "https://github.com/saulfabregwiivc/Snes9xTX/releases/download/1.1.3/Snes9xTX-Channel-1.3.zip",
+  "wad_sha256": "80a91290df5a61a2c2f613e0f715e2f17bdd708e6d1cbb4e677bbf3cac6a2f70"
+ },
+ "usb-loader": {
+  "sha256": "9efdaca935375ce11ec2adf57fe42212b9d2a4841bcaf3f516f6fa63ca8e3b45",
+  "size": 197328,
+  "source": "https://www.mediafire.com/?zm3dqkvniz9b4p0",
+  "wad_sha256": "a49e1f1120b45b4bf4c0e14cc431c92621dca602a55aac1cf651759fd00ed15f"
+ },
+ "usbloader_gx": {
+  "sha256": "a3cd56120f9c5c3cc30a60188a522c4f271bfc73957188bd9a9d9f7cd718f117",
+  "size": 1980208,
+  "source": "https://github.com/wiidev/usbloadergx/raw/updates/USBLoaderGX_forwarder%5BUNEO%5D.wad",
+  "wad_sha256": "ee85207439047c7d279dc58a9410193714a8dfebf7693fad6f3982b3a6ee394a"
+ },
+ "vbagx": {
+  "sha256": "7ea83aaa0fb4f169220959f3bc9a2ba5577581c5a28a2385f98ac7da69f6bc8f",
+  "size": 729088,
+  "source": "https://github.com/dborth/vbagx/releases/download/3.1.0/VisualBoyAdvanceGX-Wii-Channel-Installer.zip",
+  "wad_sha256": "98faa3c902ea07dc28596f28628a5b1aa84588f93bc3286959a8a6613aa8e837"
+ },
+ "vbcgx": {
+  "sha256": "7ea6592d42d06489343a7c6a6b11b5754a1a713ae685fe0aa9e2e82761f14ac3",
+  "size": 656672,
+  "source": "https://github.com/cmyksoda/vboy-color-gx-forwarder-channel/releases/download/v1.0.1/Wii-ONLY-VBCG-v1.zip",
+  "wad_sha256": "e4329d18b222872390313d62d01cd01390e102febb7835f0a170fff936e00d35"
+ },
+ "wiiflow": {
+  "sha256": "28e5162c7cde46f2dcb1e1c9757bb1bf7156e3fbd397117905f731d7d863ca09",
+  "size": 718032,
+  "source": "https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/wiiflow/Default-FIX94v14b-forwarder-DWFA.wad",
+  "wad_sha256": "361f0ba11a22b0ad503819df3c1fe69dedd77fed5f93e3573dc7f7a04136bf56"
+ },
+ "wiimc": {
+  "sha256": "d7926b5760458bbde9e1b820ead6a132701dc915d2ca5d93362a6c6106b4ea4e",
+  "size": 820912,
+  "source": "https://github.com/dborth/wiimc/releases/download/1.3.4/WiiMC.Channel.Installer.2.0.zip",
+  "wad_sha256": "ce5c945658240ce7a3073823d630ed84ed84c3e343a9cadca9e7867e06e632a7"
+ },
+ "wiimednafen": {
+  "sha256": "db800dab5bde76e573f61eedd8a078d3a1bacc637f40c1c52d784b511056f95d",
+  "size": 670304,
+  "source": "https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/wii-mednafen/WiiMednafen%20-%20DMFA%20v11b%20%280.1%20update%29.zip",
+  "wad_sha256": "750f6b8f8e6d9db77505901bf92849abe314f23d1987b40cbf3de220b4068ef1"
+ },
+ "wiixplorer": {
+  "sha256": "21843f81c92ea2322e0bbd69ce1ce2c4edbdb3c1c711a6c9b985b1b38d02cf7b",
+  "size": 440496,
+  "source": "https://downloads.sourceforge.net/project/wiixplorer/WiiXplorer%20Channel%20v12%20%28v5%20Design%29%20-%20WIIX.zip",
+  "wad_sha256": "e2fc87ebc32e633214b6a368f797cf82fc0d6fcfea69fe369a2619d44667705a"
+ }
+}

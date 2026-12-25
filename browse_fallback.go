@@ -15,6 +15,7 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function enc(s){return encodeURIComponent(s).replace(/'/g,'%27');}
 function section(){
  var c=value('category');if(c)return c;
+ if(value('platform').toLowerCase()=='dlc')return 'DLC';
  if(value('vc')=='true')return 'Virtual Console';
  var p=value('platform').toLowerCase();
  if(p.indexOf('wiiware')>=0)return 'WiiWare';

@@ -1269,7 +1269,7 @@ function ratingAge(r){r=String(r||'').toUpperCase();if(r=='E'||r=='EC')return 6;
 function pcAllowed(g){var a=pcAge();if(!a)return true;var r=ratingAge(g.rating);return !r||r<=a;}
 // The main menu's tiles link with the archived parameters (vc=true,
 // platform=WiiWare, platform=Wii Channels in each language); map them to sections.
-function section(){var c=value('category');if(c)return c;if(value('vc')=='true')return 'Virtual Console';var p=value('platform').toLowerCase();if(p.indexOf('wiiware')>=0)return 'WiiWare';if(p.indexOf('virtual')>=0)return 'Virtual Console';if(/channel|kanal|cha.ne|canal/.test(p))return 'Channels';return '';}
+function section(){var c=value('category');if(c)return c;if(value('platform').toLowerCase()=='dlc')return 'DLC';if(value('vc')=='true')return 'Virtual Console';var p=value('platform').toLowerCase();if(p.indexOf('wiiware')>=0)return 'WiiWare';if(p.indexOf('virtual')>=0)return 'Virtual Console';if(/channel|kanal|cha.ne|canal/.test(p))return 'Channels';return '';}
 // B_03's console banners pass a specific platform name (NES, Nintendo 64,
 // ...), not a section. Keep those lists on that console instead of falling
 // back to the whole catalogue.

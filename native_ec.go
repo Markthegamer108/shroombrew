@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/Markthegamer108/wii-shroombrew-channel/internal/channelpkg"
@@ -22,7 +23,7 @@ const ios80TitleID = "0000000100000050"
 // cancel or select sound when that changes. It also keeps the button off, and
 // says why, while IOS80 is missing. Outside the Wii Shop Channel there is no
 // ec or wiiSDCard object and both checks pass. ES3: the console's Opera.
-func sdCheckScript(ios80Message string) string {
+func sdCheckScript(ios80Message string, needBlocks int, spaceMessage string) string {
 	return `<script type="text/JavaScript">(function(){` +
 		`function node(i){return document.getElementById(i);}` +
 		// ec.getTitleInfo answers an ECTitleInfo object for an installed
@@ -34,7 +35,11 @@ func sdCheckScript(ios80Message string) string {
 		`if(!hasIOS){var r=node('reasonText');if(r)r.innerHTML=` + jsString(html.EscapeString(ios80Message)) + `;}` +
 		`function check(){var on=hasIOS&&inserted();var g=node('dlSdGray'),a=node('dlSdA');if(g)g.style.display=on?'none':'';if(a)a.style.display=on?'':'none';` +
 		`if(was!==null&&was!==on&&hasIOS){try{if(on)wiiSelectSound();else wiiCancelSound();}catch(e){}}was=on;}` +
-		`check();setInterval(check,1000);})();</script>`
+		`check();setInterval(check,1000);` +
+		// Wii System Memory without enough open blocks (128 KB) is grayed out.
+		`try{var a=node('dlNandA'),r=ec.getDeviceInfo(),b=Math.floor((r.totalBlocks-r.usedBlocks)*r.blockSize/131072);` +
+		`if(a&&b>=0&&b<` + strconv.Itoa(needBlocks) + `){a.style.display='none';node('dlNandGray').style.display='';if(hasIOS)node('reasonText').innerHTML=` + jsString(html.EscapeString(spaceMessage)) + `;}}catch(e){}` +
+		`})();</script>`
 }
 
 // jsString quotes s as a JavaScript string literal.
@@ -50,7 +55,7 @@ func jsString(s string) string {
 // label inside the picture; only Back underneath. A disabled choice gets the
 // original's point_gray.png laid over it (#sdDisable). Homebrew always goes
 // to the SD Card, so its Wii System Memory button is never available.
-func writeDestinationChoice(w http.ResponseWriter, r *http.Request, app catalogApp, id string) {
+func writeDestinationChoice(w http.ResponseWriter, r *http.Request, app catalogApp, id string, needBlocks int) {
 	lang := langFor(r)
 	esc := html.EscapeString
 	gray := func(box string, hidden bool) string {
@@ -73,7 +78,7 @@ func writeDestinationChoice(w http.ResponseWriter, r *http.Request, app catalogA
 	homebrew := !app.Licensed
 	content := `<div class="panel dl"><div id="dlMsg"><table width="100%" height="100%" cellpadding="0" cellspacing="0"><tr><td align="left" valign="middle"><span id="reasonText" class="buttonTextBlackM">` + esc(tl(lang, "w_dest_q")) + `</span></td></tr></table></div>` +
 		choice("dlNand", "nand", "sdToNAND", tl(lang, "w_nand"), !homebrew) + choice("dlSd", "sd", "sdToSD", tl(lang, "w_sd"), true) +
-		sdCheckScript(tl(lang, "w_need_ios80")) + `</div>` +
+		sdCheckScript(tl(lang, "w_need_ios80"), needBlocks, tl(lang, "x_nospace")) + `</div>` +
 		`<div class="foot">` + shopLink("/oss/serv/B_05.html?titleId="+id, tl(lang, "w_back")) + `</div>`
 	writeShopPage(w, tl(lang, "w_dest_title"), content)
 }
@@ -222,7 +227,7 @@ func (s *storefront) nativeECHandler(next http.Handler) http.Handler {
 				return
 			}
 		} else if destination == "" {
-			writeDestinationChoice(w, r, *app, packageID)
+			writeDestinationChoice(w, r, *app, packageID, (s.channelFSBlocks(*app)+7)/8)
 			return
 		} else if destination != "sd" && destination != "nand" {
 			http.Error(w, "Choose nand or sd", http.StatusBadRequest)

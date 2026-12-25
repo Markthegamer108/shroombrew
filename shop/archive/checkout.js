@@ -38,6 +38,12 @@
  for(var i=0;i<imgs.length;i++){
   if(imgs[i].src.indexOf('/spacer.gif')!==-1)imgs[i].style.cursor='pointer';
  }
+ // The console's open blocks (128 KB); null outside the Wii Shop Channel.
+ function consoleBlocks(){
+  try{var e=typeof ec!=='undefined'&&ec&&ec.getDeviceInfo?ec:new ECommerceInterface(),r=e.getDeviceInfo(),b=Math.floor(((r.totalBlocks-r.usedBlocks)*r.blockSize)/1024/128);return b>=0?b:null;}catch(x){return null;}
+ }
+ // A download to the SD Card doesn't need open blocks in the console.
+ function cardHasRoom(n){try{var c=new wiiSDCard();return c.isInserted()==true&&Number(c.getFreeKBytes())/128>=n;}catch(x){return false;}}
  if(d.Page==='B_08'){
   text('B08headingMessage',L('Selection Confirmation'));
   var controllers=el('controller'),icons={'Wii Remote':'Rvl','Classic Controller':'Classic','Nunchuk':'Nunchuk','GameCube Controller':'Gc','USB Keyboard':'Keyboard','Wii Balance Board':'Balance'};
@@ -47,14 +53,14 @@
  if(d.Page==='B_09'){
   text('pointcost01',d.Balance);text('pointword02',d.Price);text('pointword03',d.Remaining);
   var needBlocks=Math.ceil((d.FSBlocks||0)/8);
-  var openBlocks=parseInt(d.FreeBlocks,10);if(!(openBlocks>=0))openBlocks=2163;
+  var openBlocks=consoleBlocks();if(openBlocks===null)openBlocks=parseInt(d.FreeBlocks,10);if(!(openBlocks>=0))openBlocks=2163;
   var afterBlocks=Math.max(openBlocks-needBlocks,0);
   text('blockcost01',openBlocks);text('blockcost02',needBlocks);text('blockcost03',afterBlocks);
   text('BuyMsg',L(d.Licensed?'Download this software for {n} Wii Points.':'Download this homebrew package for {n} Wii Points.',{n:d.Price}));
   if(d.Balance<d.Price){
    text('confirmationMsg',L('You need more Wii Points.'));
    button('R',L('Add Wii Points'),points);
-  }else if(needBlocks>openBlocks){
+  }else if(needBlocks>openBlocks&&!cardHasRoom(needBlocks)){
    text('confirmationMsg',L('There is not enough space in the Wii System Memory.'));
    button('R',L('Back'),function(){go(d.Back);});
   }else{

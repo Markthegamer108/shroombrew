@@ -107,6 +107,8 @@ func (s *storefront) featureHandler(next http.Handler) http.Handler {
 				}
 			}
 			next.ServeHTTP(w, r)
+		case r.Method == http.MethodPost && r.URL.Path == "/api/downloaded":
+			s.titleDownloaded(w, r)
 		case r.URL.Path == "/shroombrew-compat.js":
 			data, _ := shopFiles.ReadFile("shop/compat.js")
 			if publicPreview(r) || !isWiiClient(r) {

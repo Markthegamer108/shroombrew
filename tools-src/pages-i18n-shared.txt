@@ -1,0 +1,86 @@
+Account Activity
+Add Wii Points
+Auto
+Back
+Blocks
+Blocks after Download:
+Blocks to Download:
+Browse homebrew and official Wii Shop titles, collect Wii Points with a card number and download verified software.
+Buy Wii Points
+Choose Download on a title. It is saved as a channel on the Wii Menu, in Wii System Memory or on an SD Card.
+Choose where to save it
+Compatible Controllers
+Continue
+Current Wii Points:
+Date
+Download
+Download Confirmation
+Download Software
+Downloading
+Downloads
+Enter a Friend's Code
+Error Code:
+Friend Code
+Friends & Rewards
+Genre
+Get a new code
+Getting Wii Points
+Gift
+Gifts for you
+Important Info
+Important Info:
+Language
+Language:
+Link
+Link to the website
+Music Off
+Music On
+No
+No purchases yet.
+OK
+On the Wii Shop Channel, you use Wii Points to download software.
+Open Blocks:
+Please choose a location to download the data to.
+Please install the patched IOS80 listed in the Shroombrew install process to install homebrew content.
+Please note that Wii Points will not be deducted from your account until the transaction is successful.
+Please note the following when downloading this software:
+Publisher
+Quit
+Redeem
+Redeem Wii Points Card
+Remove Wii Shop Channel Account
+SD Card
+Scratch off the silver area on the back of the Wii Points Card to reveal the Wii Points Card activation number. Enter this number below.
+Selection Confirmation
+Settings and Features
+Shop Home
+Shop music:
+Shopping Made Easy with Wii Points
+Shroombrew Help
+Shroombrew is a free service, and so are its Wii Points. If someone charged you for it, you were scammed - ask for your money back.
+That page doesn't exist.
+The first time you start the channel it copies the app to your SD card, so keep the card inserted.
+This offer has expired.
+Title
+Titles You've Downloaded
+Visit support.nintendo.com for assistance.
+Welcome to Shroombrew
+Welcome to Shroombrew!
+Wii Points
+Wii Points Card
+Wii Points Card Activation Number
+Wii Points after Download:
+Wii Points to Download:
+Wii Shop look adapted with permission from Nathan Boehm / Comp Arison (wiishopchannel.net). Catalog: Open Shop Channel. Server foundation: WiiSOAP. Logo: mushroom by Austin Andrews (Material Design Icons). Shroombrew is a free service.
+Wii System Memory
+Yes
+You are downloading
+You can add Wii Points in two ways: by redeeming a Wii Points Card purchased at retail or by buying them with a credit card here.
+You can download this software again without using any Wii Points.
+You got a gift!
+You may no longer download a title for free.
+You need more Wii Points.
+Your Friend Code
+Your Wii Points and purchases are saved for this Wii on the server.
+Your friend code
+with a Credit Card

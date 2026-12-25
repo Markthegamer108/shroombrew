@@ -93,6 +93,9 @@ func Synthesize(o SynthOptions) ([]byte, error) {
 	w.TMD.SystemVersionHigh = 1
 	w.TMD.SystemVersionLow = o.IOS
 	w.TMD.Region = 0xffff // region free
+	// Hardware access, as the Homebrew Channel has it (its TMD says 3 too). The
+	// forwarder hands it on only to apps whose meta.xml asks for it.
+	w.TMD.AccessRightsFlags = 3
 	w.TMD.NumberOfContents = uint16(len(contents))
 	w.TMD.BootIndex = ContentProgram
 	w.TMD.Contents = make([]wadlib.ContentRecord, len(contents))

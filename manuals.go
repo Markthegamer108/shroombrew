@@ -251,6 +251,15 @@ func (s *storefront) manualFile(w http.ResponseWriter, r *http.Request) {
 		// Serve the archived helpers; an optional missing index.js gets an empty
 		// ES3 file instead of a noisy 404.
 		rel := path.Clean(rest)
+		if rel == "images/spacer.png" { // Nintendo's guides use it to keep space free
+			file := filepath.Join(nathanSiteRoot, "oss", "oss", "common", "images", "spacer.gif")
+			if _, err := os.Stat(file); err == nil {
+				w.Header().Set("Content-Type", "image/gif")
+				w.Header().Set("Cache-Control", "public, max-age=86400")
+				http.ServeFile(w, r, file)
+				return
+			}
+		}
 		if strings.HasPrefix(rel, "js/") && !strings.Contains(rel, "..") {
 			name := path.Base(rel)
 			if name != "" && name != "." && name != "/" {
