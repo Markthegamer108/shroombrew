@@ -45,9 +45,10 @@ Behind a reverse proxy, make sure it sets `X-Forwarded-Proto`. And please don't 
 
 ## Thanks
 
-- Nathan Boehm / Comp Arison of [wiishopchannel.net](https://wiishopchannel.net/), for letting us use the frontend and pointing us to the [Wii Shop Channel HTML backup](https://archive.org/details/WiiShopChannelBackup)
+- Nathan Boehm / Comp Arison of [wiishopchannel.net](https://wiishopchannel.net/), for permission to use the frontend and for pointing to the [Wii Shop Channel HTML backup](https://archive.org/details/WiiShopChannelBackup)
 - [Open Shop Channel](https://oscwii.org/) for the homebrew catalog
 - [WiiSOAP](https://github.com/OpenShopChannel/WiiSOAP), which the server is built on
+- Austin Andrews of [Material Design Icons](https://github.com/Templarian/MaterialDesign), who drew the mushroom in the logo (Apache License 2.0)
 
 ## License
 
