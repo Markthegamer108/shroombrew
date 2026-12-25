@@ -123,3 +123,15 @@ func TestMissing(t *testing.T) {
 		}
 	}
 }
+
+func TestRank(t *testing.T) {
+	all := []*discordgo.Role{{ID: "o", Name: "Owner", Position: 22}, {ID: "m", Name: "Moderator", Position: 21}, {ID: "h", Name: "Helper", Position: 2},
+		{ID: "w", Name: "Wii", Position: 19}, {ID: "x", Name: "Muted", Position: 30}}
+	r := func(has ...string) int { return rank(all, has, false) }
+	if !(rank(all, nil, true) > r("o") && r("o") > r("m") && r("m") > r("h") && r("h") > r()) {
+		t.Fatal("order")
+	}
+	if r("m") != r("m", "w", "x") || r() != r("w", "x") {
+		t.Fatal("picked roles and punishments must not count")
+	}
+}

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"math"
 	"net/url"
 	"slices"
 	"strings"
@@ -70,12 +71,24 @@ func (b *bot) restrict(by *discordgo.Member, d discordgo.ApplicationCommandInter
 			return "Bots cannot be restricted."
 		}
 	}
+	if target == nil {
+		return "This person is not on the server."
+	}
+	roles, err := b.s.GuildRoles(b.guild)
+	if err != nil {
+		log.Print("restrict: ", err)
+		return "That did not work. Please try again."
+	}
+	owner := ""
+	if g, err := b.s.State.Guild(b.guild); err == nil {
+		owner = g.OwnerID
+	}
 	id := b.roleIDs()[role]
 	switch {
-	case target == nil:
-		return "This person is not on the server."
-	case give && target.Permissions&(discordgo.PermissionModerateMembers|discordgo.PermissionAdministrator) != 0:
-		return "Staff cannot be restricted. Take their staff role away first."
+	case user == by.User.ID:
+		return "You cannot do this to yourself."
+	case rank(roles, by.Roles, by.User.ID == owner) <= rank(roles, target.Roles, user == owner):
+		return "Only someone with a higher role can do this to <@" + user + ">."
 	case id == "" || !slices.ContainsFunc(restrictions, func(r restriction) bool { return r.role == role }):
 		return "The role \"" + role + "\" does not exist any more."
 	case give == slices.Contains(target.Roles, id):
@@ -85,7 +98,6 @@ func (b *bot) restrict(by *discordgo.Member, d discordgo.ApplicationCommandInter
 		return "<@" + user + "> does not have this restriction."
 	}
 	why := discordgo.WithAuditLogReason(auditReason(by.User.Username, reason))
-	var err error
 	line := "<@" + by.User.ID + "> restricted <@" + user + ">: **" + role + "**"
 	if give {
 		err = b.s.GuildMemberRoleAdd(b.guild, user, id, why)
@@ -107,6 +119,32 @@ func (b *bot) restrict(by *discordgo.Member, d discordgo.ApplicationCommandInter
 		}
 	}
 	return "Done."
+}
+
+// rank is how high someone stands: the place of their highest role in the
+// server's role list, with the server owner above everyone. The roles people
+// pick themselves and the restrictions do not count. Discord uses the same
+// order for timeouts, kicks and bans.
+func rank(all []*discordgo.Role, has []string, owner bool) int {
+	if owner {
+		return math.MaxInt
+	}
+	top := 0
+	for _, r := range all {
+		if r.Position > top && slices.Contains(has, r.ID) && !unranked(r.Name) {
+			top = r.Position
+		}
+	}
+	return top
+}
+
+func unranked(role string) bool {
+	for _, g := range roleGroups {
+		if slices.ContainsFunc(g.choices, func(c roleChoice) bool { return c.role == role }) {
+			return true
+		}
+	}
+	return slices.ContainsFunc(restrictions, func(r restriction) bool { return r.role == role })
 }
 
 // auditReason is the text for Discord's audit log, which allows 512 characters
