@@ -411,7 +411,7 @@
 "wz_ios56_dl": "下载已修补的 IOS56",
 "wz_ios80_p": "可选：将软件安装到 SD 卡需要已修补的 IOS80。",
 "wz_ios80_dl": "下载已修补的 IOS80（可选）",
-"wz_ios80_note": "仅适用于普通 Wii，不适用于 Wii U 或 Wii mini。YAWMME 提示韩国密钥（Korean key）警告？说明你用的是另一个 IOS80 文件，请改为下载这里的文件。不需要使用 KoreanKii。",
+"wz_ios80_note": "仅适用于普通 Wii，不适用于 Wii U 或 Wii mini。",
 "wz_wii_s1": "将下载的 WAD 复制到 SD 卡或 U 盘的 WAD 文件夹中。",
 "wz_wii_s3": "将Wii购物频道、已修补的 IOS56 和已修补的 IOS80（如已下载）安装到系统内存（NAND）。",
 "wz_wii_s4": "启动Wii购物频道。",

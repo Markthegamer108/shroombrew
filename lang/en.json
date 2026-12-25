@@ -391,7 +391,7 @@
 "wz_ios56_dl": "Download patched IOS56",
 "wz_ios80_p": "Optional: patched IOS80 is needed to install titles to the SD card.",
 "wz_ios80_dl": "Download patched IOS80 (optional)",
-"wz_ios80_note": "Made for the original Wii, not for the Wii U or Wii mini. Does YAWMME warn you about a Korean key? Then you have a different IOS80 file. Download this one instead. You don't need KoreanKii.",
+"wz_ios80_note": "Only for the original Wii, not for the Wii U or Wii mini.",
 "wz_wii_s1": "Copy the WADs you downloaded to the WAD folder on your SD card or USB drive.",
 "wz_wii_s3": "Install Wii Shop Channel, patched IOS56 and patched IOS80 (if you downloaded it) to system memory (NAND).",
 "wz_wii_s4": "Launch Wii Shop Channel.",

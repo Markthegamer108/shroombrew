@@ -442,7 +442,7 @@
 "wz_ios56_dl": "Gepatchtes IOS56 herunterladen",
 "wz_ios80_p": "Optional: Um Titel auf der SD-Karte zu installieren, brauchst du das gepatchte IOS80.",
 "wz_ios80_dl": "Gepatchtes IOS80 herunterladen (optional)",
-"wz_ios80_note": "Nur für die normale Wii, nicht für Wii U oder Wii mini. YAWMME warnt vor einem koreanischen Schlüssel? Dann hast du eine andere IOS80-Datei. Lade stattdessen diese hier herunter. KoreanKii brauchst du nicht.",
+"wz_ios80_note": "Nur für die normale Wii, nicht für Wii U oder Wii mini.",
 "wz_wii_s1": "Kopiere die heruntergeladenen WADs in den Ordner WAD auf deiner SD-Karte oder deinem USB-Stick.",
 "wz_wii_s3": "Installiere den Wii-Shop-Kanal, das gepatchte IOS56 und das gepatchte IOS80 (falls heruntergeladen) im Systemspeicher (NAND).",
 "wz_wii_s4": "Starte den Wii-Shop-Kanal.",
