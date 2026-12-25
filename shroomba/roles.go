@@ -10,7 +10,7 @@ import (
 // texts.json; a console or a language is called the same everywhere.
 type roleChoice struct{ role, text string }
 
-// roleGroups are the only roles the bot gives out. None has any permissions.
+// roleGroups are the only roles people can pick. None has any permissions.
 var roleGroups = []struct {
 	id, label string
 	choices   []roleChoice

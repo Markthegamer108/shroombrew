@@ -97,6 +97,8 @@ func (b *bot) interaction(s *discordgo.Session, i *discordgo.InteractionCreate) 
 		switch i.ApplicationCommandData().Name {
 		case "roles":
 			answer(reply, b.rolePicker(i.Member.Roles, lang))
+		case "restrict", "unrestrict":
+			answer(reply, &discordgo.InteractionResponseData{Content: b.restrict(i.Member, i.ApplicationCommandData()), Flags: discordgo.MessageFlagsEphemeral, AllowedMentions: &discordgo.MessageAllowedMentions{}})
 		case "rules":
 			answer(reply, b.private("rules", lang))
 		case "status":

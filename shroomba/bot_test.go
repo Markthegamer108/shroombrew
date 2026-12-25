@@ -69,3 +69,57 @@ func TestGreeting(t *testing.T) {
 	b.joined(&discordgo.Message{GuildID: "1", Author: &discordgo.User{ID: "42"}})
 	b.joined(&discordgo.Message{GuildID: "1", Type: discordgo.MessageTypeGuildMemberJoin, Author: &discordgo.User{ID: "9", Bot: true}})
 }
+
+// Nobody can pick (or take away) a punishment themselves.
+func TestRestrictionsAreNotPickable(t *testing.T) {
+	for _, g := range roleGroups {
+		for _, c := range g.choices {
+			for _, r := range restrictions {
+				if c.role == r.role {
+					t.Fatal(c.role)
+				}
+			}
+		}
+	}
+	for _, c := range restrictCommands() {
+		if c.DefaultMemberPermissions == nil || *c.DefaultMemberPermissions != discordgo.PermissionModerateMembers {
+			t.Fatal(c.Name, "is open to everyone")
+		}
+	}
+}
+
+func TestRestrictRefuses(t *testing.T) {
+	b := &bot{}
+	if s := b.restrict(&discordgo.Member{User: &discordgo.User{ID: "1"}}, discordgo.ApplicationCommandInteractionData{Name: "restrict"}); s != "Only moderators can do this." {
+		t.Fatal(s)
+	}
+}
+
+func TestAuditReason(t *testing.T) {
+	if s := auditReason("m", ""); s != "m" {
+		t.Fatal(s)
+	}
+	if s := auditReason("m", strings.Repeat("日本", 100)); len(s) > 512 {
+		t.Fatal(len(s))
+	}
+}
+
+func TestMissing(t *testing.T) {
+	o := func(id string, deny int64) *discordgo.PermissionOverwrite {
+		return &discordgo.PermissionOverwrite{ID: id, Deny: deny}
+	}
+	for i, c := range []struct {
+		has  []*discordgo.PermissionOverwrite
+		want int64
+	}{
+		{nil, 7},
+		{[]*discordgo.PermissionOverwrite{o("role", 7)}, 0},
+		{[]*discordgo.PermissionOverwrite{o("role", 1)}, 7},
+		{[]*discordgo.PermissionOverwrite{o("all", 3)}, 4},
+		{[]*discordgo.PermissionOverwrite{o("all", 3), o("role", 4)}, 0},
+	} {
+		if got := missing(&discordgo.Channel{PermissionOverwrites: c.has}, "role", "all", 7); got != c.want {
+			t.Error(i, got)
+		}
+	}
+}

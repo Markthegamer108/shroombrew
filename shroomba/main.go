@@ -1,6 +1,6 @@
 // Shroomba is the bot on Shroombrew's Discord server. It answers /status,
-// greets new members, lets people pick their roles, copies well-liked messages to #hall-of-fame
-// and posts the weekly update. It stores nothing: what it has to remember it
+// greets new members, lets people pick their roles, gives moderators /restrict,
+// copies well-liked messages to #hall-of-fame and posts the weekly update. It stores nothing: what it has to remember it
 // reads back from its own messages. Outages are posted by the status monitor
 // (status-worker), which still works when this computer does not.
 package main
@@ -42,6 +42,11 @@ func main() {
 	s.AddHandler(func(_ *discordgo.Session, e *discordgo.MessageReactionRemove) { b.starred(e.MessageReaction) })
 	s.AddHandler(func(_ *discordgo.Session, e *discordgo.MessageDelete) { b.deleted(e.ID) })
 	s.AddHandler(func(_ *discordgo.Session, e *discordgo.MessageDeleteBulk) { b.deleted(e.Messages...) })
+	s.AddHandler(func(_ *discordgo.Session, e *discordgo.ChannelCreate) {
+		if e.GuildID == b.guild {
+			b.enforce(e.Channel)
+		}
+	})
 	shown := make(chan struct{}, 1)
 	s.AddHandler(func(*discordgo.Session, *discordgo.Ready) {
 		select {
@@ -53,7 +58,7 @@ func main() {
 		log.Fatal(err)
 	}
 	defer s.Close()
-	if _, err := s.ApplicationCommandBulkOverwrite(s.State.User.ID, b.guild, commands); err != nil {
+	if _, err := s.ApplicationCommandBulkOverwrite(s.State.User.ID, b.guild, append(commands, restrictCommands()...)); err != nil {
 		log.Print("commands: ", err)
 	}
 	if err := b.posts(); err != nil {
@@ -61,6 +66,11 @@ func main() {
 	}
 	if err := b.loadHall(); err != nil {
 		log.Print("hall of fame: ", err)
+	}
+	if list, err := s.GuildChannels(b.guild); err != nil {
+		log.Print("channels: ", err)
+	} else {
+		go b.enforce(list...) // slow the first time, Discord limits it
 	}
 	log.Print("Shroomba is online")
 
