@@ -32,6 +32,11 @@ const (
 	WarnStageWidth  = 700
 	WarnStageHeight = 500
 
+	// WarnUnpacked is the largest unpacked movie seen to start. A game cut to
+	// 15 MB ran in Dolphin; at 18 MB and above the player crashed while loading,
+	// whatever its heap sizes were.
+	WarnUnpacked = 15000000
+
 	maxTags = 1 << 20
 )
 
@@ -81,6 +86,13 @@ func warningsFor(info Info) []Warning {
 		out = append(out, Warning{
 			Code:    "version-9",
 			Message: "Flash 9 movies only run reliably in some Wii Flash bases; test this one on a console before publishing it",
+		})
+	}
+	if info.FileLength > WarnUnpacked {
+		out = append(out, Warning{
+			Code: "movie-too-large",
+			Message: fmt.Sprintf("the movie is %.1f MB unpacked; movies of 18 MB and more crashed while loading, so test this one or split it into several files",
+				float64(info.FileLength)/1e6),
 		})
 	}
 	if info.Width > WarnStageWidth || info.Height > WarnStageHeight {

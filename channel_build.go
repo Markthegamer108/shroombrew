@@ -29,7 +29,9 @@ const flashFetchLimit = 512 << 20
 
 // Synthesized channels use a title version above the catalog's, so a console
 // that already has the old Open Shop Channel release downloads the new one.
-const channelVersionBase = 20000
+// Raise it by 1000 when the forwarder changes: stored channels are then rebuilt.
+// 21000: the forwarder got its Wii Menu entry point (earlier channels crashed).
+const channelVersionBase = 21000
 
 // maxInstallBytes is all the room a Wii has: 2163 blocks of 128 KiB. The song
 // packs of the Just Dance games are up to four times that and fit no console.

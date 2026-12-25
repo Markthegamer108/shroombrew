@@ -18,4 +18,7 @@ if ($LASTEXITCODE) { throw 'payload.c failed' }
 if ($LASTEXITCODE) { throw 'link failed' }
 & elf2dol "$out\forwarder.elf" "$out\forwarder.dol"
 if ($LASTEXITCODE) { throw 'elf2dol failed' }
+# The Wii Menu starts a channel at 0x80003400, not at the DOL's entry point.
+& python -I "$here\add_stub.py" "$out\forwarder.dol" "$out\forwarder.dol"
+if ($LASTEXITCODE) { throw 'add_stub failed' }
 "built $out\forwarder.dol ($((Get-Item "$out\forwarder.dol").Length) bytes)"
