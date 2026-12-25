@@ -1,4 +1,4 @@
-// from 6d99ae3552bf0f340dfbfe287442c5db0a291911
+// from fab8b29f43f55841ed6657cd92bdbae300416d3b
 (function(){window.shroomWii=true
 if(!window.shroomNativeAPI){try{window.shroomNativeAPI={shop:typeof wiiShop!=="undefined"?wiiShop:null,ec:typeof ECommerceInterface!=="undefined"?ECommerceInterface:null}}catch(e){}}try{if(!document.head){document.head=document.getElementsByTagName("head")[0]}}catch(e){}if(!Array.from){Array.from=function(s){var out=[],i=0,c
 s=String(s)
@@ -235,7 +235,7 @@ if(q&&q["catch"]){q["catch"](function(){})}})}}function stopMusic(){wantsMusic=f
 if(audio){audio.pause()}}var UNLOCK=["pointerdown","mousedown","touchend","keydown","click"]
 function unlock(){if(!wantsMusic||!audio){return}if(navigator.userActivation&&!navigator.userActivation.isActive){return}audio.muted=false
 if(audio.paused){startMusic()}if(!audio.paused){for(var i=0;i<UNLOCK.length;i++){document.removeEventListener(UNLOCK[i],unlock,true)}}}var ICON={snow:{colors:["#fff"],edge:"#6cc4ee",shape:"flake"},coins:{colors:["#ffd23f"],edge:"#a86f00"},petals:{colors:["#ffb7d5","#ff8fbf"],edge:"#d9668f"},confetti:{colors:["#34beed","#f5c400","#e8445a","#4cc46e","#a65fd8"]},notes:{colors:["#2e9e53"],shape:"note"},twinkle:{colors:["#fff6a8"],edge:"#c99a00",shape:"star"},piano:{colors:["#222","#fff"],edge:"#222"},glitch:{colors:["#ff6a00","#8e44ad","#32d74b"]},gloom:{filter:"grayscale(1)",colors:["#8fb3cc"],shape:"rain"},lofi:{filter:"sepia(.55) saturate(.7)",colors:[]},smallcaps:{filter:"saturate(.4)",colors:[]},metal:{colors:["#c0392b"],edge:"#300"},swamp:{filter:"hue-rotate(70deg)",colors:["#6aa84f"]},disco:{colors:["#ff3cac","#784ba0","#2b86c5","#ffd23f"]},concert:{colors:["#ffe9a8"],edge:"#b8860b",shape:"star"},jazz:{colors:["#c39bd3","#f5b041"]},parchment:{filter:"sepia(.8)",colors:[]},crayon:{colors:["#ff595e","#ffca3a","#8ac926","#1982c4"]},speed:{colors:["#fff"],edge:"#34beed",shape:"rain"},pulse:{colors:["#e8445a"]},shake:{colors:["#e74c3c"]},stall:{colors:["#bbb"]},wobble:{colors:["#f39c12","#34beed"]},reverse:{filter:"invert(1) hue-rotate(180deg)",colors:[]}}
-var SPOTS=[[9,9,4.5],[53,8,3.5],[31,5,2.8],[57,31,4],[6,37,3.4],[47,55,4.5],[16,56,3.2],[37,34,2.4]]
+var SPOTS=[[10,10,4],[54,10,4],[11,51,4.4],[53,51,4.4]]
 var iconLinks=null,iconBase=null
 function iconDecor(){var list=todays()
 for(var i=0;i<list.length;i++){if(ICON[list[i].name]&&get(list[i].name)){return ICON[list[i].name]}}return null}function spot(g,look,x,y,r,k){var color=look.colors[k%look.colors.length]

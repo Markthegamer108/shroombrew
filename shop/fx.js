@@ -635,7 +635,8 @@
     pulse: { colors: ["#e8445a"] }, shake: { colors: ["#e74c3c"] }, stall: { colors: ["#bbb"] },
     wobble: { colors: ["#f39c12", "#34beed"] }, reverse: { filter: "invert(1) hue-rotate(180deg)", colors: [] }
   };
-  var SPOTS = [[9, 9, 4.5], [53, 8, 3.5], [31, 5, 2.8], [57, 31, 4], [6, 37, 3.4], [47, 55, 4.5], [16, 56, 3.2], [37, 34, 2.4]];
+  // The four corners, so the mushroom stays clear at 16 pixels.
+  var SPOTS = [[10, 10, 4], [54, 10, 4], [11, 51, 4.4], [53, 51, 4.4]];
   var iconLinks = null, iconBase = null;
   function iconDecor() {
     var list = todays();
