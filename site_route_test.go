@@ -16,7 +16,6 @@ func TestRewriteSiteRoute(t *testing.T) {
 		{"/shroombrew/cards.html", "/community/cards.html", ""},
 		{"/shroombrew/lang/en.json", "/community/lang/en.json", ""},
 		{"/community/", "/community/", ""},
-		{"/wiiwave/", "/wiiwave/", ""},
 		{"/ravage/", "/ravage/", ""},
 		{"/healthz", "/healthz", ""},
 		{"/oss/serv/W_01.html", "/oss/serv/W_01.html", ""},

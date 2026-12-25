@@ -66,7 +66,7 @@ T = {
 "n_more": ["and {n} more", "und {n} weitere", "et {n} de plus", "y {n} más", "e altri {n}", "e mais {n}", "en nog {n}", "ほか{n}本", "외 {n}개", "以及另外 {n} 款", "以及另外 {n} 款"],
 }
 SITE = ["st_c_operational", "st_c_degraded_performance", "st_c_partial_outage", "st_c_major_outage", "st_c_under_maintenance",
-        "st_g_wiishopchannel", "st_n_wii-shop", "st_n_catalog-db", "st_n_wfc-dns", "st_n_wfc-login", "st_n_wfc-match", "st_title"]
+        "st_g_wiishopchannel", "st_n_wii-shop", "st_n_catalog-db", "st_title"]
 
 out = {}
 for i, (code, name) in enumerate(LANGS):

@@ -84,9 +84,6 @@
   "st_g_wiishopchannel": "Wii-Shop-Kanal",
   "st_n_wii-shop": "Shop auf der Wii",
   "st_n_catalog-db": "Katalog-Datenbank",
-  "st_n_wfc-dns": "Wii-DNS",
-  "st_n_wfc-login": "Anmeldung",
-  "st_n_wfc-match": "Spielersuche",
   "st_title": "Status"
  },
  "fr": {
@@ -132,9 +129,6 @@
   "st_g_wiishopchannel": "Chaîne Boutique Wii",
   "st_n_wii-shop": "Boutique sur la Wii",
   "st_n_catalog-db": "Base de données du catalogue",
-  "st_n_wfc-dns": "DNS Wii",
-  "st_n_wfc-login": "Connexion",
-  "st_n_wfc-match": "Recherche de joueurs",
   "st_title": "État"
  },
  "es": {
@@ -180,9 +174,6 @@
   "st_g_wiishopchannel": "Canal Tienda Wii",
   "st_n_wii-shop": "Tienda en la Wii",
   "st_n_catalog-db": "Base de datos del catálogo",
-  "st_n_wfc-dns": "DNS para Wii",
-  "st_n_wfc-login": "Inicio de sesión",
-  "st_n_wfc-match": "Emparejamiento",
   "st_title": "Estado"
  },
  "it": {
@@ -228,9 +219,6 @@
   "st_g_wiishopchannel": "Canale Wii Shop",
   "st_n_wii-shop": "Negozio sulla Wii",
   "st_n_catalog-db": "Database del catalogo",
-  "st_n_wfc-dns": "DNS Wii",
-  "st_n_wfc-login": "Accesso",
-  "st_n_wfc-match": "Ricerca giocatori",
   "st_title": "Stato"
  },
  "pt": {
@@ -276,9 +264,6 @@
   "st_g_wiishopchannel": "Canal Wii Shop",
   "st_n_wii-shop": "Loja no Wii",
   "st_n_catalog-db": "Banco de dados do catálogo",
-  "st_n_wfc-dns": "DNS do Wii",
-  "st_n_wfc-login": "Login",
-  "st_n_wfc-match": "Busca de partidas",
   "st_title": "Status"
  },
  "nl": {
@@ -324,9 +309,6 @@
   "st_g_wiishopchannel": "Wii Shop Kanaal",
   "st_n_wii-shop": "Shop op de Wii",
   "st_n_catalog-db": "Catalogusdatabase",
-  "st_n_wfc-dns": "Wii-DNS",
-  "st_n_wfc-login": "Inloggen",
-  "st_n_wfc-match": "Matchmaking",
   "st_title": "Status"
  },
  "ja": {
@@ -372,9 +354,6 @@
   "st_g_wiishopchannel": "Wiiショッピングチャンネル",
   "st_n_wii-shop": "Wiiのショップ",
   "st_n_catalog-db": "カタログデータベース",
-  "st_n_wfc-dns": "Wii用DNS",
-  "st_n_wfc-login": "ログイン",
-  "st_n_wfc-match": "マッチメイキング",
   "st_title": "ステータス"
  },
  "ko": {
@@ -420,9 +399,6 @@
   "st_g_wiishopchannel": "Wii 쇼핑 채널",
   "st_n_wii-shop": "Wii의 샵",
   "st_n_catalog-db": "카탈로그 데이터베이스",
-  "st_n_wfc-dns": "Wii DNS",
-  "st_n_wfc-login": "로그인",
-  "st_n_wfc-match": "매치메이킹",
   "st_title": "상태"
  },
  "zh-cn": {
@@ -468,9 +444,6 @@
   "st_g_wiishopchannel": "Wii购物频道",
   "st_n_wii-shop": "Wii 上的商店",
   "st_n_catalog-db": "目录数据库",
-  "st_n_wfc-dns": "Wii DNS",
-  "st_n_wfc-login": "登录",
-  "st_n_wfc-match": "玩家匹配",
   "st_title": "状态"
  },
  "zh-tw": {
@@ -516,9 +489,6 @@
   "st_g_wiishopchannel": "Wii購物頻道",
   "st_n_wii-shop": "Wii 上的商店",
   "st_n_catalog-db": "目錄資料庫",
-  "st_n_wfc-dns": "Wii DNS",
-  "st_n_wfc-login": "登入",
-  "st_n_wfc-match": "玩家配對",
   "st_title": "狀態"
  }
 }
