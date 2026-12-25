@@ -442,6 +442,7 @@
 "wz_ios56_dl": "Télécharger l'IOS56 patché",
 "wz_ios80_p": "Facultatif : l'IOS80 patché est nécessaire pour installer des titres sur la carte SD.",
 "wz_ios80_dl": "Télécharger l'IOS80 patché (facultatif)",
+"wz_ios80_note": "Uniquement pour la Wii d'origine, pas pour la Wii U ni la Wii mini. YAWMME vous avertit d'une clé coréenne ? Vous avez alors un autre fichier IOS80. Téléchargez plutôt celui-ci. KoreanKii n'est pas nécessaire.",
 "wz_wii_s1": "Copiez les WAD téléchargés dans le dossier WAD de votre carte SD ou de votre clé USB.",
 "wz_wii_s3": "Installez la Chaîne Boutique Wii, l'IOS56 patché et l'IOS80 patché (si vous l'avez téléchargé) dans la mémoire système (NAND).",
 "wz_wii_s4": "Lancez la Chaîne Boutique Wii.",

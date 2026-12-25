@@ -411,6 +411,7 @@
 "wz_ios56_dl": "Gepatchte IOS56 downloaden",
 "wz_ios80_p": "Optioneel: de gepatchte IOS80 is nodig om titels op de SD-kaart te installeren.",
 "wz_ios80_dl": "Gepatchte IOS80 downloaden (optioneel)",
+"wz_ios80_note": "Alleen voor de gewone Wii, niet voor de Wii U of Wii mini. Waarschuwt YAWMME voor een Koreaanse sleutel? Dan heb je een ander IOS80-bestand. Download in plaats daarvan dit bestand. KoreanKii heb je niet nodig.",
 "wz_wii_s1": "Kopieer de gedownloade WAD's naar de map WAD op je SD-kaart of USB-stick.",
 "wz_wii_s3": "Installeer het Wii Shop Kanaal, de gepatchte IOS56 en de gepatchte IOS80 (als je die hebt gedownload) in het systeemgeheugen (NAND).",
 "wz_wii_s4": "Start het Wii Shop Kanaal.",
