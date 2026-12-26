@@ -74,6 +74,11 @@ var shroomNativeClient = navigator.userAgent.indexOf('Wii Shop Channel/') !== -1
 var shroomNativeHandle = null;
 if (shroomNativeClient && typeof wiiShop !== 'undefined') {
   try { shroomNativeHandle = new wiiShop(); } catch (e) {}
+  // The channel's connection watchdog (error 209601) is armed once when the
+  // first page has loaded and is cleared by reading .connecting. A page left
+  // before the interval below fires never clears it, so read it on every
+  // page load as well (the startup page runs this before the watchdog is armed).
+  try { if (shroomNativeHandle) { var shroomInitialConnecting = shroomNativeHandle.connecting; } } catch (e) {}
   setInterval(function() { try { if (shroomNativeHandle) { var waiting = shroomNativeHandle.connecting; } } catch(e) {} }, 30000);
 }
 // The channel paints the widescreen margins itself. Its default wallpaper (0)
