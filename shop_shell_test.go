@@ -136,6 +136,32 @@ func TestCompatScriptPicksTheWelcomeWallpaper(t *testing.T) {
 	}
 }
 
+// The channel's watchdog timer (SB-401 / 209601) is cleared only by reading
+// .connecting. It runs out after 100 s even when pages load normally, so the
+// script must read it straight away on every page load, not only every 30 s.
+func TestCompatClearsWatchdogOnEveryPageLoad(t *testing.T) {
+	src, err := shopFiles.ReadFile("shop/compat.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(src)
+	start := strings.Index(s, "if (shroomNativeClient && typeof wiiShop !== 'undefined') {")
+	if start < 0 {
+		t.Fatal("compat.js lost its native client setup")
+	}
+	rest := s[start:]
+	interval := strings.Index(rest, "setInterval(function()")
+	if interval < 0 {
+		t.Fatal("compat.js lost its connecting interval")
+	}
+	if !strings.Contains(rest[:interval], "shroomNativeHandle.connecting") {
+		t.Error("compat.js must read .connecting immediately when the script loads")
+	}
+	if !strings.Contains(rest[interval:], "shroomNativeHandle.connecting") {
+		t.Error("compat.js must keep reading .connecting every 30 s")
+	}
+}
+
 func TestShellPanelModes(t *testing.T) {
 	for body, want := range map[string]string{
 		`<div class="panel"><p>x</p></div>`:                          `<div id="shopPanel"><div class="inner">`,
