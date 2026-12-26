@@ -432,15 +432,15 @@
    "zip": "flash/punchin.swf",
    "icon": ""
   },
-  "size": 11609114,
+  "size": 11609111,
   "file_size": {
-   "zip_compressed": 209114,
-   "zip_uncompressed": 209114
+   "zip_compressed": 209111,
+   "zip_uncompressed": 209111
   },
   "shop": {
    "title_id": "0001000153465855",
    "title_version": 1,
-   "contents_size": 11609114
+   "contents_size": 11609111
   },
   "flash_settings": {
    "quality": "medium",
