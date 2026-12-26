@@ -3,7 +3,7 @@ import json, pathlib, shutil, calendar
 H = pathlib.Path(__file__).resolve().parent; T = H.parent.parent/'flash-test-20261224'
 ADDED = calendar.timegm((2026, 12, 26, 12, 0, 0))
 KADO = 'First released on KadoKado, Motion Twin\'s arcade site.'
-LICENSE = 'Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash.'
+LICENSE = 'Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash.'
 SP = {'b': 'space', '1': 'space', '2': 'space'}
 G = [
  ('hammerfest', 'H', 'Hammerfest', '', 'Platformer', 'Igor the snowman climbs down a deep cave with a bag full of bombs.',
