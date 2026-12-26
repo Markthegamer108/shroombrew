@@ -113,7 +113,7 @@ func (s *storefront) makeWelcomeLists(region string) []welcomeList {
 		return list
 	}
 	everything := func(catalogApp) bool { return true }
-	homebrew := func(app catalogApp) bool { return !app.Licensed }
+	homebrew := func(app catalogApp) bool { return !app.Licensed && !app.Flash }
 	section := func(category string) func(catalogApp) bool {
 		return func(app catalogApp) bool { return app.Licensed && app.Category == category }
 	}
@@ -125,9 +125,16 @@ func (s *storefront) makeWelcomeLists(region string) []welcomeList {
 		fresh,
 		newest(byName("Virtual Console", welcomeVC, section("Virtual Console")), section("Virtual Console")),
 		newest(byName("WiiWare", welcomeWiiWare, section("WiiWare")), section("WiiWare")),
-		newest(welcomeList{Label: "Homebrew Games"}, func(app catalogApp) bool { return !app.Licensed && app.Category == "games" }),
 	}
-	return lists
+	// The page has room for five lists. New Flash games have the last one for
+	// their first 30 days, homebrew games otherwise.
+	flash := newest(welcomeList{Label: "Flash Games"}, func(app catalogApp) bool {
+		return app.Flash && app.Added > 0 && time.Since(time.Unix(app.Added, 0)) < 30*24*time.Hour
+	})
+	if len(flash.Titles) == 4 {
+		return append(lists, flash)
+	}
+	return append(lists, newest(welcomeList{Label: "Homebrew Games"}, func(app catalogApp) bool { return !app.Licensed && app.Category == "games" }))
 }
 
 // welcomeNew lists the titles that get the NEW badge: the New Homebrew list

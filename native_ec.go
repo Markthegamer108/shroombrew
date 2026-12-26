@@ -54,7 +54,8 @@ func jsString(s string) string {
 // (sdToNAND/sdToSD, 236x184) side by side at 46,169 and 326,169, each with its
 // label inside the picture; only Back underneath. A disabled choice gets the
 // original's point_gray.png laid over it (#sdDisable). Homebrew always goes
-// to the SD Card, so its Wii System Memory button is never available.
+// to the SD Card, so its Wii System Memory button is never available; a Flash
+// title needs no files on the card and gets both, like WiiWare.
 func writeDestinationChoice(w http.ResponseWriter, r *http.Request, app catalogApp, id string, needBlocks int) {
 	lang := langFor(r)
 	esc := html.EscapeString
@@ -75,7 +76,7 @@ func writeDestinationChoice(w http.ResponseWriter, r *http.Request, app catalogA
 			` onmouseout="document.getElementById('` + box + `Img').src='` + shellImg + img + `_a.png'" onmouseover="document.getElementById('` + box + `Img').src='` + shellImg + img + `_b.png';try{wiiFocusSound()}catch(e){}"><img src="/oss/oss/common/images//spacer.gif" width="236" height="184" border="0" alt=""></a>` +
 			gray(box, true) + `</div>`
 	}
-	homebrew := !app.Licensed
+	homebrew := !app.Licensed && !app.Flash
 	content := `<div class="panel dl"><div id="dlMsg"><table width="100%" height="100%" cellpadding="0" cellspacing="0"><tr><td align="left" valign="middle"><span id="reasonText" class="buttonTextBlackM">` + esc(tl(lang, "w_dest_q")) + `</span></td></tr></table></div>` +
 		choice("dlNand", "nand", "sdToNAND", tl(lang, "w_nand"), !homebrew) + choice("dlSd", "sd", "sdToSD", tl(lang, "w_sd"), true) +
 		sdCheckScript(tl(lang, "w_need_ios80"), needBlocks, tl(lang, "x_nospace")) + `</div>` +
@@ -232,13 +233,13 @@ func (s *storefront) nativeECHandler(next http.Handler) http.Handler {
 		} else if destination != "sd" && destination != "nand" {
 			http.Error(w, "Choose nand or sd", http.StatusBadRequest)
 			return
-		} else if !app.Licensed && destination == "nand" {
+		} else if !app.Licensed && !app.Flash && destination == "nand" {
 			// Homebrew is only offered on the SD Card (its Wii System
 			// Memory button is grayed out); Wii System Memory comes with
 			// the SD copy when the Wii Menu question is answered Yes.
 			http.Redirect(w, r, "/native-ec/title/"+packageID, http.StatusSeeOther)
 			return
-		} else if !app.Licensed && destination == "sd" {
+		} else if !app.Licensed && !app.Flash && destination == "sd" {
 			switch r.URL.Query().Get("home") {
 			case "1":
 				home = true

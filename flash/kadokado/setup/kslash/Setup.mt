@@ -1,0 +1,53 @@
+class Setup {
+	static var NAME = "K-Slash";
+	static var SAVE = "kslash";
+	static var HOW = "+Control Pad: run and jump\nUp again in the air: jump twice\nB: throw a blade";
+	static var POINTER = false;
+	static function list() : Array<{c : Setup, f : String, v : Setup}> {
+		return [{c : Std.cast(Cs), f : "SIZE", v : null},
+			{c : Std.cast(Cs), f : "PLAT_ECART", v : null},
+			{c : Std.cast(Cs), f : "ST_NORMAL", v : null},
+			{c : Std.cast(Cs), f : "ST_CLIMB", v : null},
+			{c : Std.cast(Cs), f : "ST_FLY", v : null},
+			{c : Std.cast(Cs), f : "ST_DEATH", v : null},
+			{c : Std.cast(Cs), f : "ST_SHOOT", v : null},
+			{c : Std.cast(Cs), f : "OPT_KATANA", v : null},
+			{c : Std.cast(Cs), f : "OPT_FLAMES", v : null},
+			{c : Std.cast(Cs), f : "OPT_SCROLL", v : null},
+			{c : Std.cast(Cs), f : "mcw", v : null},
+			{c : Std.cast(Cs), f : "mch", v : null},
+			{c : Std.cast(Cs), f : "game", v : null},
+			{c : Std.cast(Cs), f : "C0", v : null},
+			{c : Std.cast(Cs), f : "C10", v : null},
+			{c : Std.cast(Cs), f : "C30", v : null},
+			{c : Std.cast(Cs), f : "C50", v : null},
+			{c : Std.cast(Cs), f : "C100", v : null},
+			{c : Std.cast(Cs), f : "C120", v : null},
+			{c : Std.cast(Cs), f : "C200", v : null},
+			{c : Std.cast(Cs), f : "C300", v : null},
+			{c : Std.cast(Cs), f : "C1000", v : null},
+			{c : Std.cast(Cs), f : "C5000", v : null},
+			{c : Std.cast(Cs), f : "C8000", v : null},
+			{c : Std.cast(Game), f : "DP_BG", v : null},
+			{c : Std.cast(Game), f : "DP_BACK", v : null},
+			{c : Std.cast(Game), f : "DP_MAP", v : null},
+			{c : Std.cast(Game), f : "DP_FRONT", v : null},
+			{c : Std.cast(Game), f : "DP_INTER", v : null},
+			{c : Std.cast(Game), f : "DP_MAPBG", v : null},
+			{c : Std.cast(Game), f : "DP_DECOR", v : null},
+			{c : Std.cast(Game), f : "DP_SHADE", v : null},
+			{c : Std.cast(Game), f : "DP_BONUS", v : null},
+			{c : Std.cast(Game), f : "DP_MONSTER", v : null},
+			{c : Std.cast(Game), f : "DP_HERO", v : null},
+			{c : Std.cast(Game), f : "DP_SHOOT", v : null},
+			{c : Std.cast(Game), f : "DP_PARTS", v : null},
+			{c : Std.cast(Game), f : "XMAX", v : null},
+			{c : Std.cast(Game), f : "YMAX", v : null},
+			{c : Std.cast(Game), f : "NIGHT_CODE", v : null},
+			{c : Std.cast(Hero), f : "SPEED", v : null},
+			{c : Std.cast(Hero), f : "JUMP_EXTEND", v : null},
+			{c : Std.cast(Hero), f : "JUMP_START", v : null},
+			{c : Std.cast(Hero), f : "STAR_SPEED", v : null},
+			{c : Std.cast(Hero), f : "QUEUE_SPACE", v : null}];
+	}
+}

@@ -1,0 +1,682 @@
+[
+ {
+  "slug": "hammerfest",
+  "name": "Hammerfest",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Platformer",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Igor the snowman climbs down a deep cave with a bag full of bombs.",
+   "long": "Igor the snowman wants his nose back, and it is at the bottom of a very deep cave. Drop bombs to freeze the fruit living there, then push the frozen fruit off the ledges. Every level goes one floor deeper, with hidden items and quests to find on the way.\n\n+Control Pad: walk. A or Up: jump. B: drop a bomb or kick it. +: pause. -: map.\n\nFirst released in 2006 as a browser game. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, saved progress, and no online account needed. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/hammerfest.swf",
+   "icon": ""
+  },
+  "size": 16418202,
+  "file_size": {
+   "zip_compressed": 5018202,
+   "zip_uncompressed": 5018202
+  },
+  "shop": {
+   "title_id": "0001000153465848",
+   "title_version": 1,
+   "contents_size": 16418202
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "hammerfest"
+   ],
+   "buttons": {
+    "a": "up",
+    "b": "space",
+    "plus": "p",
+    "minus": "c",
+    "1": "d",
+    "2": "m"
+   }
+  }
+ },
+ {
+  "slug": "iron-chouquette",
+  "name": "Iron Chouquette",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Shooter",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A space shooter where every new weapon is also a bomb.",
+   "long": "Fly through waves of strange enemies and pick up their weapons. In a tight spot you can give up your last weapon for one big blast.\n\n+Control Pad: fly. B: shoot. A: give up a weapon for a blast.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/iron-chouquette.swf",
+   "icon": ""
+  },
+  "size": 11838372,
+  "file_size": {
+   "zip_compressed": 438372,
+   "zip_uncompressed": 438372
+  },
+  "shop": {
+   "title_id": "0001000153465849",
+   "title_version": 1,
+   "contents_size": 11838372
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "ironchouquette"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space",
+    "a": "ctrl"
+   }
+  }
+ },
+ {
+  "slug": "k-slash",
+  "name": "K-Slash",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Action",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A small ninja, a bamboo forest and only so many blades.",
+   "long": "Jump from ledge to ledge through a bamboo forest and throw your blades at whatever lives there. They run out, so make each one count.\n\n+Control Pad: run and jump, Up again in the air jumps twice. B: throw a blade.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/k-slash.swf",
+   "icon": ""
+  },
+  "size": 11717772,
+  "file_size": {
+   "zip_compressed": 317772,
+   "zip_uncompressed": 317772
+  },
+  "shop": {
+   "title_id": "000100015346584B",
+   "title_version": 1,
+   "contents_size": 11717772
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "kslash"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space",
+    "a": "up"
+   }
+  }
+ },
+ {
+  "slug": "oursouinvader",
+  "name": "Oursouinvader",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Shooter",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A sea urchin against rows and rows of crabs.",
+   "long": "The crabs are coming down, row after row, and only one sea urchin stands in their way. Shoot them before they reach the sea floor.\n\n+Control Pad: move. B: shoot.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/oursouinvader.swf",
+   "icon": ""
+  },
+  "size": 11773131,
+  "file_size": {
+   "zip_compressed": 373131,
+   "zip_uncompressed": 373131
+  },
+  "shop": {
+   "title_id": "000100015346584F",
+   "title_version": 1,
+   "contents_size": 11773131
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "oursouinvader"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "paradice",
+  "name": "Paradice",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Push blocks of ice together on a frozen beach.",
+   "long": "It is freezing on this beach. Push new ice blocks up from below and join blocks of one color before the pile gets too high.\n\nLeft and Right: turn the row of ice. Up or B: push it up.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/paradice.swf",
+   "icon": ""
+  },
+  "size": 11571347,
+  "file_size": {
+   "zip_compressed": 171347,
+   "zip_uncompressed": 171347
+  },
+  "shop": {
+   "title_id": "0001000153465850",
+   "title_version": 1,
+   "contents_size": 11571347
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "paradice"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "flushee",
+  "name": "Flushee",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Push little monsters into the pile, four of a kind go pop.",
+   "long": "Every row can be pushed. Slide your little monster in from the side and bring four of one kind together. Your moves are limited.\n\nPoint at a row and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/flushee.swf",
+   "icon": ""
+  },
+  "size": 11505892,
+  "file_size": {
+   "zip_compressed": 105892,
+   "zip_uncompressed": 105892
+  },
+  "shop": {
+   "title_id": "0001000153465846",
+   "title_version": 1,
+   "contents_size": 11505892
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "flushee"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "kaskade-2",
+  "name": "Kaskade 2",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Clear big groups of blocks with only a few turns.",
+   "long": "Pick a group of blocks of one color and it is gone, and the rest slides down. Big groups score much more, and you only get a few turns.\n\nPoint at blocks of one color and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/kaskade-2.swf",
+   "icon": ""
+  },
+  "size": 11467229,
+  "file_size": {
+   "zip_compressed": 67229,
+   "zip_uncompressed": 67229
+  },
+  "shop": {
+   "title_id": "0001000153465843",
+   "title_version": 1,
+   "contents_size": 11467229
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "kaskade2"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "safari",
+  "name": "Safari",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Shooter",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Drive a jeep through the jungle and shoot what comes flying.",
+   "long": "Your jeep has a cannon on the back, and the sky is full of flying creatures. Keep driving, aim well and watch your ammunition.\n\nLeft and Right: drive. Point and hold A: shoot.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/safari.swf",
+   "icon": ""
+  },
+  "size": 11637995,
+  "file_size": {
+   "zip_compressed": 237995,
+   "zip_uncompressed": 237995
+  },
+  "shop": {
+   "title_id": "0001000153465853",
+   "title_version": 1,
+   "contents_size": 11637995
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "safari"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "alphabounce",
+  "name": "Alphabounce",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Break bricks and catch 26 bonuses, one for every letter.",
+   "long": "A brick breaker with a bonus for every letter of the alphabet, from Attract to Zeal. Some help you, some really do not.\n\nPoint to move the pad. A or B: launch the ball.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/alphabounce.swf",
+   "icon": ""
+  },
+  "size": 11540540,
+  "file_size": {
+   "zip_compressed": 140540,
+   "zip_uncompressed": 140540
+  },
+  "shop": {
+   "title_id": "0001000153465842",
+   "title_version": 1,
+   "contents_size": 11540540
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "alphabounce"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "punchin",
+  "name": "Punchin'",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Sports",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Dodge, then hit back.",
+   "long": "A boxing match against ever tougher opponents. Watch their gloves, step aside at the right moment and hit back right away for a counter.\n\nLeft and Right: dodge. B: punch.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/punchin.swf",
+   "icon": ""
+  },
+  "size": 11609114,
+  "file_size": {
+   "zip_compressed": 209114,
+   "zip_uncompressed": 209114
+  },
+  "shop": {
+   "title_id": "0001000153465855",
+   "title_version": 1,
+   "contents_size": 11609114
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "punchin"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "mini-race",
+  "name": "Mini-Race",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Racing",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Toy cars on a track painted on the floor.",
+   "long": "Somebody painted a race track on the wooden floor. Hold the trigger to speed up, but let go before the bends or your toy car flies off.\n\nB: go faster.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/mini-race.swf",
+   "icon": ""
+  },
+  "size": 11670485,
+  "file_size": {
+   "zip_compressed": 270485,
+   "zip_uncompressed": 270485
+  },
+  "shop": {
+   "title_id": "000100015346584D",
+   "title_version": 1,
+   "contents_size": 11670485
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "minirace"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "razor",
+  "name": "Razor",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Slice long lines of little monsters.",
+   "long": "A saw blade waits below a wall of little monsters. Send it up through monsters of one color: the longer the slice, the higher the score. With cartoon blood.\n\nLeft and Right: move the blade. Up: slice.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/razor.swf",
+   "icon": ""
+  },
+  "size": 11745384,
+  "file_size": {
+   "zip_compressed": 345384,
+   "zip_uncompressed": 345384
+  },
+  "shop": {
+   "title_id": "0001000153465852",
+   "title_version": 1,
+   "contents_size": 11745384
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "razor"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "spirale",
+  "name": "Spirale",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Stop the marbles before they reach the middle.",
+   "long": "A long row of marbles rolls along a spiral track. Shoot marbles into it, join the same colors and clear the track before the row gets to the end.\n\nPoint and press A to shoot.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/spirale.swf",
+   "icon": ""
+  },
+  "size": 11544124,
+  "file_size": {
+   "zip_compressed": 144124,
+   "zip_uncompressed": 144124
+  },
+  "shop": {
+   "title_id": "0001000153465857",
+   "title_version": 1,
+   "contents_size": 11544124
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "spirale"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "digestomax",
+  "name": "Digestomax",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A hungry bird that eats fruit and puts it back elsewhere.",
+   "long": "This bird eats any fruit it stands on and can put it back somewhere else. Use that to bring fruits of one kind together.\n\nLeft, Right and Down: walk and eat. B: put back what you ate.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/digestomax.swf",
+   "icon": ""
+  },
+  "size": 11535227,
+  "file_size": {
+   "zip_compressed": 135227,
+   "zip_uncompressed": 135227
+  },
+  "shop": {
+   "title_id": "0001000153465844",
+   "title_version": 1,
+   "contents_size": 11535227
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "digestomax"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "atlanteine",
+  "name": "Atlanteine",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Roll across sinking islands and find the way out.",
+   "long": "Roll from island to island, push stones out of your way and reach the exit before the time is up. Falling into the water ends the trip.\n\n+Control Pad: roll and push stones.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/wii-shroombrew-channel, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/atlanteine.swf",
+   "icon": ""
+  },
+  "size": 11516184,
+  "file_size": {
+   "zip_compressed": 116184,
+   "zip_uncompressed": 116184
+  },
+  "shop": {
+   "title_id": "0001000153465841",
+   "title_version": 1,
+   "contents_size": 11516184
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "atlanteine"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ }
+]

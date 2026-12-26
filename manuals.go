@@ -234,6 +234,12 @@ func (s *storefront) manualPage(w http.ResponseWriter, r *http.Request) {
 	}
 	ref, ok := findManual(id, langFor(r))
 	if !ok {
+		// A Flash title's HOME Menu has "View Detailed Instructions", which
+		// opens this address: its shop page has the controls.
+		if app, found := s.appByTitleID(id); found && app.Flash {
+			http.Redirect(w, r, "/oss/serv/B_06.html?titleId="+id, http.StatusFound)
+			return
+		}
 		http.Error(w, "No operations guide is available for this title.", http.StatusNotFound)
 		return
 	}

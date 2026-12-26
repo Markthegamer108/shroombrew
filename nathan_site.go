@@ -408,6 +408,8 @@ func consoleLabel(category string) string {
 		return "DLC"
 	case "Channels":
 		return "Wii Channel"
+	case "Flash":
+		return "Flash"
 	}
 	return "Homebrew"
 }

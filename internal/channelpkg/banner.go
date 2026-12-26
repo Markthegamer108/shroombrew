@@ -274,12 +274,22 @@ func channelIcon(data []byte, title string) ([]byte, error) {
 	if len(data) > 0 {
 		src, err := png.Decode(bytes.NewReader(data))
 		if err == nil {
-			xdraw.CatmullRom.Scale(dst, dst.Bounds(), src, src.Bounds(), draw.Src, nil)
+			xdraw.CatmullRom.Scale(dst, dst.Bounds(), src, bannerPart(src.Bounds()), draw.Src, nil)
 			return libtpl.ToRGB5A3(dst)
 		}
 	}
 	fillShroombrewTile(dst, title)
 	return libtpl.ToRGB5A3(dst)
+}
+
+// bannerPart is the middle part of a picture in the banner's 128x48 shape: a
+// 4:3 shop picture is cut, not squeezed.
+func bannerPart(r image.Rectangle) image.Rectangle {
+	if cut := r.Dy() - r.Dx()*48/128; r.Dx() < 2*r.Dy() && cut > 0 {
+		r.Min.Y += cut / 2
+		r.Max.Y -= cut - cut/2
+	}
+	return r
 }
 
 func fillShroombrewTile(dst *image.RGBA, title string) {
