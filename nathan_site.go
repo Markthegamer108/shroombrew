@@ -91,10 +91,27 @@ func normalizeDotRows(text string) string {
 	return text
 }
 
+var htmlScript = regexp.MustCompile(`(?is)<script\b.*?</script>`)
+
+// es3Scripts puts let, const and ** into the console browser's older
+// JavaScript. On a page only its scripts change: "let go" in a title's
+// description is not a declaration.
+func es3Scripts(text string) string {
+	es3 := func(js string) string {
+		return wiiPower.ReplaceAllString(wiiModernDeclaration.ReplaceAllString(js, "var"), "Math.pow($1, $2)")
+	}
+	if !htmlScript.MatchString(text) {
+		if strings.HasPrefix(strings.TrimSpace(text), "<") {
+			return text
+		}
+		return es3(text)
+	}
+	return htmlScript.ReplaceAllStringFunc(text, es3)
+}
+
 func legacyWiiFrontend(text string) string {
-	text = wiiModernDeclaration.ReplaceAllString(text, "var")
+	text = es3Scripts(text)
 	text = strings.ReplaceAll(text, ".goto(", "['goto'](")
-	text = wiiPower.ReplaceAllString(text, "Math.pow($1, $2)")
 	// The desktop copies comment out the console's own objects (shop.js,
 	// keyboard.js); on a console every page that touched "shop" stopped.
 	text = strings.Replace(text, "//var shop = new wiiShop() ;", "var shop = (typeof wiiShop != 'undefined') ? new wiiShop() : null;", 1)
