@@ -12,13 +12,13 @@ import (
 )
 
 const (
-	// wadInstallFile is the WSC-Patcher r5 build for the wiirw.bot.nu base
+	// wadInstallFile is the patched channel, version 22, for the wiirw.bot.nu base
 	// domain with the special-day renderer and music (cmd/channelfx-wad), the
 	// same file as shroombrew.org's download. It is kept outside the repository
 	// because it contains Nintendo code.
-	wadInstallFile = "./wads/WiiShop-Shroombrew-v21-r5.wad"
-	wadInstallName = "WiiShop-Shroombrew-v21-r5.wad"
-	wadInstallSHA  = "ec92a980f48afed267d49cbd4294f554e7d67ae5525e01bfa762f28d2b09fcff"
+	wadInstallFile = "./wads/WiiShop-Shroombrew-v22.wad"
+	wadInstallName = "WiiShop-Shroombrew-v22.wad"
+	wadInstallSHA  = "e9a55551252aded6331fe79875521e123d912a14667a82a9a466075a86d190a9"
 )
 
 var (
