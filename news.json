@@ -1,5 +1,35 @@
 [
  {
+  "date": "2026-12-26",
+  "title": {
+   "en": "New shop WAD, version 22",
+   "de": "Neue Shop-WAD, Version 22",
+   "fr": "Nouveau WAD de la boutique, version 22",
+   "es": "Nuevo WAD de la tienda, versión 22",
+   "it": "Nuovo WAD del negozio, versione 22",
+   "pt": "Novo WAD da loja, versão 22",
+   "nl": "Nieuwe winkel-WAD, versie 22",
+   "ja": "ショップの新しいWAD、バージョン22",
+   "ko": "새 쇼핑 채널 WAD, 버전 22",
+   "zh-cn": "新版商店 WAD，版本 22",
+   "zh-tw": "新版商店 WAD，版本 22"
+  },
+  "body": {
+   "en": "Install this one by hand. From then on, the shop channel offers new versions itself. Errors also have their own SB numbers now, explained at shroombrew.org/support. Get it at shroombrew.org/wad.",
+   "de": "Diese installierst du noch von Hand. Danach bietet der Shop-Kanal neue Versionen selbst an. Fehler haben jetzt auch eigene SB-Nummern, erklärt auf shroombrew.org/support. Du bekommst sie auf shroombrew.org/wad.",
+   "fr": "Celui-ci s'installe encore à la main. Ensuite, la chaîne propose elle-même les nouvelles versions. Les erreurs ont aussi leurs propres numéros SB, expliqués sur shroombrew.org/support. À télécharger sur shroombrew.org/wad.",
+   "es": "Este todavía se instala a mano. Después, el propio canal de la tienda ofrece las versiones nuevas. Los errores también tienen ahora sus números SB, explicados en shroombrew.org/support. Descárgalo en shroombrew.org/wad.",
+   "it": "Questo si installa ancora a mano. Dopo, il canale del negozio propone da solo le nuove versioni. Anche gli errori ora hanno i loro numeri SB, spiegati su shroombrew.org/support. Scaricalo da shroombrew.org/wad.",
+   "pt": "Este ainda é instalado à mão. Depois dele, o próprio canal da loja oferece as novas versões. Os erros agora também têm números SB, explicados em shroombrew.org/support. Baixe em shroombrew.org/wad.",
+   "nl": "Deze installeer je nog zelf. Daarna biedt het winkelkanaal nieuwe versies zelf aan. Fouten hebben nu ook eigen SB-nummers, uitgelegd op shroombrew.org/support. Je vindt hem op shroombrew.org/wad.",
+   "ja": "このWADは手動でインストールしてください。次からは、ショッピングチャンネルが新しいバージョンを案内します。エラーにはSB番号が付き、説明は shroombrew.org/support にあります。ダウンロードは shroombrew.org/wad から。",
+   "ko": "이번 WAD는 직접 설치해 주세요. 다음부터는 쇼핑 채널이 새 버전을 알려 줍니다. 오류에도 SB 번호가 생겼으며 설명은 shroombrew.org/support 에 있습니다. shroombrew.org/wad 에서 받으세요.",
+   "zh-cn": "这个 WAD 需要手动安装。以后商店频道会自己提示新版本。错误现在也有自己的 SB 编号，说明见 shroombrew.org/support。请在 shroombrew.org/wad 下载。",
+   "zh-tw": "這個 WAD 需要手動安裝。以後商店頻道會自己提示新版本。錯誤現在也有自己的 SB 編號，說明見 shroombrew.org/support。請在 shroombrew.org/wad 下載。"
+  },
+  "link": "https://shroombrew.org/wad"
+ },
+ {
   "date": "2026-12-24",
   "title": {
    "en": "Shroombrew is on Discord",
