@@ -15,6 +15,7 @@ rest of this repository. Motion Twin has nothing to do with Shroombrew and does 
 
 - `kadokado/wii`, `kadokado/wiimt`: a small shell in place of the KadoKado website: title, controls, score, best score.
 - `kadokado/english.py`: the few French words in the games, in English. Test switches turned off.
+- `kadokado/quadrikolor_gfx_text.py`: the French HUD labels of Quadrikolor, which sit in `gfx.swf`, in English.
 - `kadokado/games.list`: the games, their names and their controls.
 - `hammerfest/wii/Wii.mt`: menu, quests, options and saved progress in place of the Hammerfest website. No account,
   no server, no two-player modes.

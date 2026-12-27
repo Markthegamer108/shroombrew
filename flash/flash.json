@@ -678,5 +678,500 @@
     "2": "space"
    }
   }
+ },
+ {
+  "slug": "kaskade",
+  "name": "Kaskade",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Point at a group of two or more colored blocks to clear it.",
+   "long": "An 8 by 8 board full of colored blocks. Pick a group of two or more of the same color and it bursts in a cloud of sparks. Bigger groups score more, and every level adds more colors to the board.\n\nPoint at a group of two or more and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/kaskade.swf",
+   "icon": ""
+  },
+  "size": 11453097,
+  "file_size": {
+   "zip_compressed": 53097,
+   "zip_uncompressed": 53097
+  },
+  "shop": {
+   "title_id": "0001000153465845",
+   "title_version": 1,
+   "contents_size": 11453097
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "kaskade"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "bactery",
+  "name": "Bactery",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Swap germs to line up three or more of a kind.",
+   "long": "A board crowded with colorful germs. Point at one germ and then at its neighbor to swap them; line up three or more of the same germ and they burst, and new ones drop in. Clear enough of them to move on to the next level.\n\nPoint at a germ, then at another to swap them.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/bactery.swf",
+   "icon": ""
+  },
+  "size": 11500150,
+  "file_size": {
+   "zip_compressed": 100150,
+   "zip_uncompressed": 100150
+  },
+  "shop": {
+   "title_id": "0001000153465859",
+   "title_version": 1,
+   "contents_size": 11500150
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "bactery"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "electrolink",
+  "name": "Electrolink",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Turn the pipes and bring the power from left to right.",
+   "long": "A grid of pipes with power waiting on the left side and a row of lamps on the right. Press A on a pipe to turn it and build a path from left to right before the two minutes run out. Longer paths and quick chains score more.\n\nPoint at a pipe and press A to turn it.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/electrolink.swf",
+   "icon": ""
+  },
+  "size": 11510551,
+  "file_size": {
+   "zip_compressed": 110551,
+   "zip_uncompressed": 110551
+  },
+  "shop": {
+   "title_id": "000100015346584C",
+   "title_version": 1,
+   "contents_size": 11510551
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "electrolink"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "f1-champion",
+  "name": "F1 Champion",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Racing",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A top-down Formula 1 race on a winding track.",
+   "long": "Your Formula 1 car speeds up on a winding road. Steer between the walls, grab what lies on the track and keep your car alive.\n\nLeft and Right: steer. Up: accelerate.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/f1-champion.swf",
+   "icon": ""
+  },
+  "size": 11513354,
+  "file_size": {
+   "zip_compressed": 113354,
+   "zip_uncompressed": 113354
+  },
+  "shop": {
+   "title_id": "0001000153465847",
+   "title_version": 1,
+   "contents_size": 11513354
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "f1champion"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "ellon",
+  "name": "Ellon",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Shooter",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Fly over a night city and shoot the monsters in the sky.",
+   "long": "A small flying hero against dragons, drones and other strange monsters above the city. Land on the ground to charge a bigger shot, take off again and let it go.\n\n+Control Pad: move and fly. Down: land. B: shoot.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/ellon.swf",
+   "icon": ""
+  },
+  "size": 11784270,
+  "file_size": {
+   "zip_compressed": 384270,
+   "zip_uncompressed": 384270
+  },
+  "shop": {
+   "title_id": "000100015346584A",
+   "title_version": 1,
+   "contents_size": 11784270
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "ellon"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "red-raid",
+  "name": "Red Raid",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Strategy",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "One squad against waves of aliens from all sides.",
+   "long": "Aliens are closing in from every side of the map. Pick your soldiers, send them where the line is thin, and they will shoot on their own at whatever comes close.\n\nPoint at a soldier and press A. Press A on the ground to send them. Drag to pick a group. B: pick the others.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/red-raid.swf",
+   "icon": ""
+  },
+  "size": 11626969,
+  "file_size": {
+   "zip_compressed": 226969,
+   "zip_uncompressed": 226969
+  },
+  "shop": {
+   "title_id": "0001000153465854",
+   "title_version": 1,
+   "contents_size": 11626969
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "redraid"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "hexile",
+  "name": "Hexile",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Strategy",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Take the hexes and hold the land.",
+   "long": "A turn-based battle for a board of hex tiles. Each turn you get a group of soldiers: send them to an empty tile and weaker neighbors come over to your side. The computer takes its turn after yours.\n\nPoint at an empty hex and press A. Weaker neighbors join your side.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/hexile.swf",
+   "icon": ""
+  },
+  "size": 11478753,
+  "file_size": {
+   "zip_compressed": 78753,
+   "zip_uncompressed": 78753
+  },
+  "shop": {
+   "title_id": "000100015346584E",
+   "title_version": 1,
+   "contents_size": 11478753
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "hexile"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "quadrikolor",
+  "name": "Quadrikolor",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Space billiards: launch your ball and sink the others.",
+   "long": "Seven coloured balls float in a box with a hole in each corner. Aim your white ball, pick the right speed and send it flying to knock the others in. Each shot uses fuel.\n\nPoint where you want to go and press A. Press A again at the right speed to launch. B: aim again.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/quadrikolor.swf",
+   "icon": ""
+  },
+  "size": 11496808,
+  "file_size": {
+   "zip_compressed": 96808,
+   "zip_uncompressed": 96808
+  },
+  "shop": {
+   "title_id": "0001000153465851",
+   "title_version": 1,
+   "contents_size": 11496808
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "quadrikolor"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "memopsy",
+  "name": "Memopsy",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Puzzle",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Find the matching pairs before you run out of lives.",
+   "long": "A memory game with food pictures on the cards. Turn two cards at a time; every matching pair scores points, every wrong pair costs a life. Later levels bring more cards.\n\nPoint at two cards and press A. A wrong pair costs a life.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/memopsy.swf",
+   "icon": ""
+  },
+  "size": 11458438,
+  "file_size": {
+   "zip_compressed": 58438,
+   "zip_uncompressed": 58438
+  },
+  "shop": {
+   "title_id": "0001000153465856",
+   "title_version": 1,
+   "contents_size": 11458438
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "memopsy"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "invasion",
+  "name": "Invasion",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Strategy",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Place your soldiers, then push through the enemy lines.",
+   "long": "On a small grid you first place your soldiers wherever you like, while the monsters do the same. Then hover at the side of an enemy where your line is longer, click, and your soldiers push in and wipe out the monsters behind it.\n\nPress A on an empty square to place a soldier. When your line is longer, point at that side of an enemy and press A to attack.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/invasion.swf",
+   "icon": ""
+  },
+  "size": 11772132,
+  "file_size": {
+   "zip_compressed": 372132,
+   "zip_uncompressed": 372132
+  },
+  "shop": {
+   "title_id": "0001000153465858",
+   "title_version": 1,
+   "contents_size": 11772132
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "invasion"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "chakras",
+  "name": "Chakras",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "Hit each chakra the moment it lights up.",
+   "long": "Seven chakras on a meditating figure light up one after another. Tap the glowing one while it still shines to score and refill your energy. Black ones are traps: leave them alone.\n\nPress A when a chakra lights up. Do not press A on a black one. Press early for more points.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/chakras.swf",
+   "icon": ""
+  },
+  "size": 11865951,
+  "file_size": {
+   "zip_compressed": 465951,
+   "zip_uncompressed": 465951
+  },
+  "shop": {
+   "title_id": "000100015346585A",
+   "title_version": 1,
+   "contents_size": 11865951
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "chakras"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
  }
 ]
