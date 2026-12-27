@@ -161,9 +161,14 @@ func approvedPackageURL(raw string) (*url.URL, error) {
 			return nil, errors.New("package URL is not an approved MarioCube WAD source")
 		}
 	case "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com":
-		// The open-source Homebrew Channel's releases (FIX94/hbc, GitHub
-		// repository 106138111), and nothing else on GitHub.
-		if !strings.HasPrefix(u.Path, "/FIX94/hbc/releases/download/") && !strings.HasPrefix(u.Path, "/github-production-release-asset/106138111/") {
+		// Only pinned community release repositories are approved on GitHub:
+		// - FIX94/hbc (open-source Homebrew Channel, repo ID 106138111)
+		// - tobais200/kickwii-project (KickWii, repo ID 1449881264)
+		allowed := strings.HasPrefix(u.Path, "/FIX94/hbc/releases/download/") ||
+			strings.HasPrefix(u.Path, "/github-production-release-asset/106138111/") ||
+			strings.HasPrefix(u.Path, "/tobais200/kickwii-project/releases/download/") ||
+			strings.HasPrefix(u.Path, "/github-production-release-asset/1449881264/")
+		if !allowed {
 			return nil, errors.New("package URL is not an approved GitHub release")
 		}
 	default:

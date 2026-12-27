@@ -276,6 +276,8 @@ func TestInstallURLRejectsUnapprovedHosts(t *testing.T) {
 func TestInstallURLAllowsHomebrewChannelRelease(t *testing.T) {
 	for _, raw := range []string{
 		"https://github.com/FIX94/hbc/releases/download/1.1.4-1/Homebrew.Channel.-.OHBC.wad",
+		"https://github.com/tobais200/kickwii-project/releases/download/v1.8.5/kickwii.wad",
+		"https://release-assets.githubusercontent.com/github-production-release-asset/1449881264/test-asset",
 		"https://release-assets.githubusercontent.com/github-production-release-asset/106138111/a12460d8-b10c-11e7-8655-89747638b954?sp=r",
 	} {
 		if _, err := approvedPackageURL(raw); err != nil {

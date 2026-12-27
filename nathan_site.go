@@ -698,7 +698,7 @@ var shopChannels = map[string]bool{
 	"mii-channel": true, "netflix-for-wii": true, "bbc-iplayer": true, "kirby-tv-channel": true,
 	"legend-of-zelda-the-skyward-sword-save-d": true, "wii-u-transfer-tool": true,
 	// LOVEFiLM is left out: no copy of its WAD is known (MarioCube has none).
-	"youtube": true, "homebrew-channel-open-source-edition": true,
+	"youtube": true, "homebrew-channel-open-source-edition": true, "kickwii": true,
 	"photo-channel-v1-1": true, "zelda-save-data-update-channel-2": true,
 	"internet-channel": true, "everybody-votes-channel": true, "mii-contest-channel": true,
 	"nintendo-channel": true, "today-and-tomorrow-channel": true,
