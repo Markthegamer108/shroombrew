@@ -706,6 +706,19 @@ var shopChannels = map[string]bool{
 	"wii-speak-channel-2-0": true,
 	"mii-channel-symbols": true, "wii-kara-no-hikkoshi": true,
 	"zelda-data-bug-channel-2": true, "zelda-data-shuufuku-channel-2": true,
+	// WiiLink-patched channels (recipes in wad_recipes.go)
+	"forecast-channel": true, "news-channel": true,
+	"wii-no-ma-channel": true, "digicam-print-channel": true, "demae-channel": true,
+	// Disc-game channels (00010004)
+	"mario-kart-channel": true, "rabbids-channel": true,
+	"wii-fit-channel": true, "wii-fit-plus-channel": true,
+	// Utility / restore channels from MarioCube
+	"wii-system-transfer": true, "wii-internet": true, "tv-no-toma": true,
+	"wii-fit-body-check-channel": true, "photo-channel-v1-0-restore-program": true,
+	"usb-flash-optimization": true, "wii-u-main-unit-update-repair-program": true,
+	// Preserved streaming channels (original services discontinued)
+	"amazon-instant-video": true, "crunchyroll": true,
+	"hulu-plus": true, "watchever": true,
 }
 
 type classicTitleRow struct {
