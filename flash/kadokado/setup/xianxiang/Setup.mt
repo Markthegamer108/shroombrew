@@ -1,13 +1,13 @@
 class Setup {
-	static var NAME = "xianxiang";
+	static var NAME = "Xianxiang";
 	static var SAVE = "xianxiang";
-	static var HOW = "";
+	static var HOW = "Point at matching tiles\nand press A to connect them.";
 	static var POINTER = true;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Const), f : "LVL_WIDTH", v : null},
 			{c : Std.cast(Const), f : "LVL_HEIGHT", v : null},
-			{c : Std.cast(Const), f : "BASE_X", v : null},
-			{c : Std.cast(Const), f : "BASE_Y", v : null},
+			{c : Std.cast(Const), f : "DOWNE_X", v : null},
+			{c : Std.cast(Const), f : "DOWNE_Y", v : null},
 			{c : Std.cast(Const), f : "CARD_WIDTH", v : null},
 			{c : Std.cast(Const), f : "CARD_HEIGHT", v : null},
 			{c : Std.cast(Const), f : "auto", v : null},

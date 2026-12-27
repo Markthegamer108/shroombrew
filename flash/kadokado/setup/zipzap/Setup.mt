@@ -1,7 +1,7 @@
 class Setup {
-	static var NAME = "zipzap";
+	static var NAME = "Zip Zap";
 	static var SAVE = "zipzap";
-	static var HOW = "";
+	static var HOW = "Point up/down (or Up and Down)\nPress A or B to pop balloons.";
 	static var POINTER = true;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Ballon), f : "speed", v : null},

@@ -1,8 +1,8 @@
 class Setup {
-	static var NAME = "popcorn";
+	static var NAME = "Popcorn";
 	static var SAVE = "popcorn";
-	static var HOW = "";
-	static var POINTER = true;
+	static var HOW = "Left and Right: move\nB: jump   +: confirm";
+	static var POINTER = false;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Boss), f : "FR_END_STD", v : null},
 			{c : Std.cast(Boss), f : "FR_START_LAUNCH", v : null},
@@ -23,7 +23,7 @@ class Setup {
 			{c : Std.cast(Cs), f : "CM_STD", v : null},
 			{c : Std.cast(Cs), f : "game", v : null},
 			{c : Std.cast(Game), f : "LIMIT", v : null},
-			{c : Std.cast(Game), f : "DP_BASE", v : null},
+			{c : Std.cast(Game), f : "DP_DOWNE", v : null},
 			{c : Std.cast(Game), f : "DP_BG", v : null},
 			{c : Std.cast(Game), f : "DP_DECOR", v : null},
 			{c : Std.cast(Game), f : "DP_CORN", v : null},

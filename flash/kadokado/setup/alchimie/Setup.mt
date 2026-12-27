@@ -1,8 +1,8 @@
 class Setup {
-	static var NAME = "alchimie";
+	static var NAME = "Alchimie";
 	static var SAVE = "alchimie";
-	static var HOW = "";
-	static var POINTER = true;
+	static var HOW = "Left and Right: move\nDown: drop   Up or B: rotate";
+	static var POINTER = false;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Const), f : "game", v : null},
 			{c : Std.cast(Const), f : "WIDTH", v : null},

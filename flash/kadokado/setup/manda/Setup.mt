@@ -1,8 +1,8 @@
 class Setup {
-	static var NAME = "manda";
+	static var NAME = "Manda";
 	static var SAVE = "manda";
-	static var HOW = "";
-	static var POINTER = true;
+	static var HOW = "Left and Right: move\nUp: jump";
+	static var POINTER = false;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Bonus), f : "CISEAUX_COUNT", v : null},
 			{c : Std.cast(Bonus), f : "POTION_BLEUES", v : null},
@@ -26,13 +26,13 @@ class Setup {
 			{c : Std.cast(Const), f : "SNAKE_QUEUE_ELT_SIZE", v : null},
 			{c : Std.cast(Const), f : "SNAKE_SPEED_INCREMENT", v : null},
 			{c : Std.cast(Const), f : "FRICTION", v : null},
-			{c : Std.cast(Const), f : "BONUS_PROBAS", v : null},
+			{c : Std.cast(Const), f : "BONUS_PRODOWN", v : null},
 			{c : Std.cast(Const), f : "BONUS_FREQ", v : null},
 			{c : Std.cast(Const), f : "BONUS_MAX", v : null},
 			{c : Std.cast(Const), f : "FRUITS_FREQ", v : null},
 			{c : Std.cast(Const), f : "FRUITS_MAX", v : null},
 			{c : Std.cast(Const), f : "FBARRE_MAX", v : null},
-			{c : Std.cast(Const), f : "FBARRE_FRUIT_BASE", v : null},
+			{c : Std.cast(Const), f : "FBARRE_FRUIT_DOWNE", v : null},
 			{c : Std.cast(Const), f : "FBARRE_FRUIT_TIMEOUT", v : null},
 			{c : Std.cast(Const), f : "FBARRE_FRUIT_EAT", v : null},
 			{c : Std.cast(Const), f : "C5", v : null},

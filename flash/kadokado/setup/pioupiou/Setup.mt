@@ -1,8 +1,8 @@
 class Setup {
-	static var NAME = "pioupiou";
+	static var NAME = "Pioupiou";
 	static var SAVE = "pioupiou";
-	static var HOW = "";
-	static var POINTER = true;
+	static var HOW = "Left and Right: move\nand keep hopping upward.";
+	static var POINTER = false;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Const), f : "LVL_WIDTH", v : null},
 			{c : Std.cast(Const), f : "LVL_HEIGHT", v : null},
@@ -16,8 +16,8 @@ class Setup {
 			{c : Std.cast(Const), f : "PLAN_BONUS", v : null},
 			{c : Std.cast(Const), f : "PLAN_BLOCK", v : null},
 			{c : Std.cast(Const), f : "BLK_SPEED", v : null},
-			{c : Std.cast(Const), f : "BONUS_PROBAS", v : null},
-			{c : Std.cast(Const), f : "BONUS_PROBAS_TBL", v : null},
+			{c : Std.cast(Const), f : "BONUS_PRODOWN", v : null},
+			{c : Std.cast(Const), f : "BONUS_PRODOWN_TBL", v : null},
 			{c : Std.cast(Const), f : "BONUS_POINTS", v : null},
 			{c : Std.cast(Hero), f : "FALLING", v : null},
 			{c : Std.cast(Hero), f : "NORMAL", v : null},

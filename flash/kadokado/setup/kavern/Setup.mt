@@ -1,14 +1,14 @@
 class Setup {
-	static var NAME = "kavern";
+	static var NAME = "Kavern";
 	static var SAVE = "kavern";
-	static var HOW = "";
-	static var POINTER = true;
+	static var HOW = "Left and Right: move\nDown: dig or drop";
+	static var POINTER = false;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Const), f : "WIDTH", v : null},
 			{c : Std.cast(Const), f : "HEIGHT", v : null},
 			{c : Std.cast(Const), f : "BLOCK_SIZE", v : null},
 			{c : Std.cast(Const), f : "LEGUMES_POINTS", v : null},
-			{c : Std.cast(Const), f : "BONUS_PROBAS", v : null},
+			{c : Std.cast(Const), f : "BONUS_PRODOWN", v : null},
 			{c : Std.cast(Const), f : "PLAN_BG", v : null},
 			{c : Std.cast(Const), f : "PLAN_TERRE", v : null},
 			{c : Std.cast(Const), f : "PLAN_BLOCKS", v : null},

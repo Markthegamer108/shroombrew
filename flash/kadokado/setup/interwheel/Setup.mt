@@ -1,7 +1,7 @@
 class Setup {
 	static var NAME = "Interwheel";
 	static var SAVE = "interwheel";
-	static var HOW = "";
+	static var HOW = "Point and press A or B\nto launch through the turning wheels.";
 	static var POINTER = true;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Blob), f : "GROUND_SPEED", v : null},
@@ -13,7 +13,7 @@ class Setup {
 			{c : Std.cast(Cs), f : "mch", v : null},
 			{c : Std.cast(Cs), f : "SIDE", v : null},
 			{c : Std.cast(Cs), f : "SPACE", v : null},
-			{c : Std.cast(Cs), f : "VIEW_WHEEL", v : null},
+			{c : Std.cast(Cs), f : "LIFEW_WHEEL", v : null},
 			{c : Std.cast(Cs), f : "START_WHEEL_ID", v : null},
 			{c : Std.cast(Cs), f : "WMAX", v : null},
 			{c : Std.cast(Cs), f : "DIF", v : null},

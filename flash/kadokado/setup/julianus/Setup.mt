@@ -1,7 +1,7 @@
 class Setup {
 	static var NAME = "Julianus";
 	static var SAVE = "julianus";
-	static var HOW = "";
+	static var HOW = "Point to steer (or +Control Pad).\nPress A or B for action.";
 	static var POINTER = true;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Bulle), f : "gravity", v : null},

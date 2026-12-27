@@ -1,7 +1,7 @@
 class Setup {
-	static var NAME = "Opalus2";
+	static var NAME = "Opalus 2";
 	static var SAVE = "opalus2";
-	static var HOW = "";
+	static var HOW = "Point at gems and press A\nto select and clear them.";
 	static var POINTER = true;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Blob), f : "RANGE", v : null},

@@ -1,7 +1,7 @@
 class Setup {
-	static var NAME = "hypercube";
+	static var NAME = "Hypercube";
 	static var SAVE = "hypercube";
-	static var HOW = "";
+	static var HOW = "Point and press A to grab cubes.\nB: rotate or release.";
 	static var POINTER = true;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Cs), f : "mcw", v : null},

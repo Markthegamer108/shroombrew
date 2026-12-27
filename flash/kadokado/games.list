@@ -23,45 +23,44 @@ quadrikolor|quadrikolor|Quadrikolor|1|Aim with the pointer and press A.\nPress A
 memopsy|memopsy|Memopsy|1|Point at two cards and press A.\nFind all the matching pairs.\nA wrong pair costs a life.
 invasion|invasion|Invasion|1|Place soldiers on empty squares.\nAttack an enemy from the side\nwhere your line is longer.
 chakras|chakras|Chakras|1|Press A when a chakra lights up.\nDo not press A on a black one.\nPress early for more points.
-
-abcrevolution|abcrevolution|ABC Revolution|1|Point and press A.
-alchimie|alchimie|Alchimie|1|Point and press A.
-Autrement|autrement|Autrement|1|Point and press A.
-Binary|binary|Binary|1|Point and press A.
-cerealpunk|cerealpunk|Cereal Punk|1|Point and press A.
-Chocomouche|chocomouche|Choco Mouche|1|Point and press A.
-Cooking Lili|cookinglili|Cooking Lili|1|Point and press A.
-Cosmo-Crash|cosmocrash|Cosmo Crash|1|Point and press A.
-crepuscud|crepuscud|Crepuscud|1|Point and press A.
-Cyclopean|cyclopean|Cyclopean|1|Point and press A.
-drakhan|drakhan|Drakhan|1|Point and press A.
-hypercube|hypercube|Hypercube|1|Point and press A.
-Interwheel|interwheel|Interwheel|1|Point and press A.
-Julianus|julianus|Julianus|1|Point and press A.
-kanji|kanji|Kanji|1|Point and press A.
-Kanji_Gaiden|kanjigaiden|Kanji Gaiden|1|Point and press A.
-KanjiNightmare|kanjinightmare|Kanji Nightmare|1|Point and press A.
-kavern|kavern|Kavern|1|Point and press A.
-killbulle|killbulle|Kill Bulle|1|Point and press A.
-Kinker Surprise|kinkersurprise|Kinker Surprise|1|Point and press A.
-linea|linea|Linea|1|Point and press A.
-Logico|logico|Logico|1|Point and press A.
-magmax|magmax|Magmax|1|Point and press A.
-manda|manda|Manda|1|Point and press A.
-onu|onu|Onu|1|Point and press A.
-Opalus|opalus|Opalus|1|Point and press A.
-Opalus2|opalus2|Opalus 2|1|Point and press A.
-pioupiou|pioupiou|Pioupiou|1|Point and press A.
-Pioutch|pioutch|Pioutch|1|Point and press A.
-popcorn|popcorn|Popcorn|1|Point and press A.
-PuzzleSnake|puzzlesnake|Puzzle Snake|1|Point and press A.
-sploutch|sploutch|Sploutch|1|Point and press A.
-superstamp|superstamp|Super Stamp|1|Point and press A.
-Synapses|synapses|Synapses|1|Point and press A.
-Tout-Caen|toutcaen|Tout-Caen|1|Point and press A.
-toymaniak|toymaniak|Toymaniak|1|Point and press A.
-train|train|Train|1|Point and press A.
-Travoltax|travoltax|Travoltax|1|Point and press A.
-tubulo|tubulo|Tubulo|1|Point and press A.
-xianxiang|xianxiang|Xianxiang|1|Point and press A.
-zipzap|zipzap|Zip Zap|1|Point and press A.
+abcrevolution|abcrevolution|ABC Revolution|0|French word typing game.\nRequires a USB keyboard (A-Z).
+alchimie|alchimie|Alchimie|0|Left and Right: move\nDown: drop   Up or B: rotate
+Autrement|autrement|Autrement|1|Point at a spot and press A\nto stamp the pattern on the board.
+Binary|binary|Binary|1|Point at matching marbles\nand press A to clear them.
+cerealpunk|cerealpunk|Cereal Punk|0|Left and Right: move\nUp: grab   Down: drop
+Chocomouche|chocomouche|Choco Mouche|1|Point at chocolate squares\nand press A to clear them.
+Cooking Lili|cookinglili|Cooking Lili|1|Point at ingredients and press A\nto swap and match them.
+Cosmo-Crash|cosmocrash|Cosmo Crash|0|Left and Right: steer\nUp: thrust
+crepuscud|crepuscud|Crepuscud|1|Point at incoming missiles\nand press A to intercept them.
+Cyclopean|cyclopean|Cyclopean|1|Left and Right: turn   Up/Down: zoom\nPoint and press A or B: shoot
+drakhan|drakhan|Drakhan|1|Point and press A to shoot.\nLeft and Right: turn the wheel.
+hypercube|hypercube|Hypercube|1|Point and press A to grab cubes.\nB: rotate or release.
+Interwheel|interwheel|Interwheel|1|Point and press A or B\nto launch through the turning wheels.
+Julianus|julianus|Julianus|1|Point to steer (or +Control Pad).\nPress A or B for action.
+kanji|kanji|Kanji|0|Left and Right: run\nUp or B: jump   Down: crouch
+Kanji_Gaiden|kanjigaiden|Kanji Gaiden|0|Left and Right: move\nB: throw
+KanjiNightmare|kanjinightmare|Kanji Nightmare|1|+Control Pad: run and jump\nPoint and press A or B: attack
+kavern|kavern|Kavern|0|Left and Right: move\nDown: dig or drop
+killbulle|killbulle|Kill Bulle|0|Left and Right: move\nB: shoot bubbles
+Kinker Surprise|kinkersurprise|Kinker Surprise|1|Point at tiles and press A\nto select and clear matches.
+linea|linea|Linea|0|+Control Pad: move the line\nSteer clear of the walls.
+Logico|logico|Logico|1|Point at colored marbles\nand press A to select them.
+magmax|magmax|Magmax|0|+Control Pad: move\nB: fire or action
+manda|manda|Manda|0|Left and Right: move\nUp: jump
+onu|onu|Onu|1|Point to aim the laser\nPress A to switch or fire.
+Opalus|opalus|Opalus|1|Point at gems and press A\nto select and clear them.
+Opalus2|opalus2|Opalus 2|1|Point at gems and press A\nto select and clear them.
+pioupiou|pioupiou|Pioupiou|0|Left and Right: move\nand keep hopping upward.
+Pioutch|pioutch|Pioutch|0|Left and Right: move\nB: use special power
+popcorn|popcorn|Popcorn|0|Left and Right: move\nB: jump   +: confirm
+PuzzleSnake|puzzlesnake|Puzzle Snake|1|Point at the matching fruit\nand press A to lead the snake.
+sploutch|sploutch|Sploutch|1|Point at slime drops and press A\nto pop matching chains.
+superstamp|superstamp|Super Stamp|1|Point at a spot and press A\nto stamp the pattern on the board.
+Synapses|synapses|Synapses|1|Point and press A to link nodes\nand send the pulse flying.
+Tout-Caen|toutcaen|Tout-Caen|1|Point and press A (or B)\nto dive and catch fish.
+toymaniak|toymaniak|Toymaniak|1|Point at toys and slots\nand press A to sort them.
+train|train|Train|0|+Control Pad: move and switch\nB: shovel coal or change speed
+Travoltax|travoltax|Travoltax|1|Left/Right/Down: move piece\nB or A: rotate and drop
+tubulo|tubulo|Tubulo|1|Point at colored blocks and press A\nto clear matching pipes.
+xianxiang|xianxiang|Xianxiang|1|Point at matching tiles\nand press A to connect them.
+zipzap|zipzap|Zip Zap|1|Point up/down (or Up and Down)\nPress A or B to pop balloons.

@@ -9,6 +9,7 @@ R = [
  ('Alphabounce/src/Game.hx', '"NIVEAU "', '"LEVEL "'),
  ('Digestomax/src/Game.hx', 'FL_TEST =\t\ttrue', 'FL_TEST =\t\tfalse'),
  ('Razor/src/Game.hx', 'ORGIE DANS LE SANG!', 'BLOODBATH!'), ('Razor/src/Game.hx', 'MONSTRUEUX!', 'MONSTROUS!'), ('Razor/src/Game.hx', 'ARCHI-GORE!', 'SUPER GORE!'),
+ ('tubulo/src/Game.hx', '"niveau "', '"Level "'),
 ]
 NAMES = ['ATTRACT', 'BLAST SHIELD', 'CATCH', 'DIMINISH', 'EXTENSION', 'FLAME', 'GLACIER', 'HALO', 'INVERSION', 'JAVELIN', 'KAMIKAZE', 'LASER', 'MULTI-BALL', 'NERVOUS', 'OPEN', 'PROTECTION', 'QUASAR', 'REDUCED SPEED', 'SAFETY BALL', 'TIME', 'UNIFICATION', 'VIBRATION', 'WHISKY', 'XENOPHOBIA', 'YOYO', 'ZEAL']  # one bonus per letter, so each keeps its first letter
 for f, a, b in R:

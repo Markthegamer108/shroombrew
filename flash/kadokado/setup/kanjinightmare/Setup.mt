@@ -1,7 +1,7 @@
 class Setup {
-	static var NAME = "KanjiNightmare";
+	static var NAME = "Kanji Nightmare";
 	static var SAVE = "kanjinightmare";
-	static var HOW = "";
+	static var HOW = "+Control Pad: run and jump\nPoint and press A or B: attack";
 	static var POINTER = true;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Bonus), f : "UNIQUE", v : null},

@@ -1,7 +1,7 @@
 class Setup {
-	static var NAME = "drakhan";
+	static var NAME = "Drakhan";
 	static var SAVE = "drakhan";
-	static var HOW = "";
+	static var HOW = "Point and press A to shoot.\nLeft and Right: turn the wheel.";
 	static var POINTER = true;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Ball), f : "TENSE_LIMIT", v : null},
@@ -35,7 +35,7 @@ class Setup {
 			{c : Std.cast(Cs), f : "MU_MAX", v : null},
 			{c : Std.cast(Cs), f : "C1000", v : null},
 			{c : Std.cast(Cs), f : "C2000", v : null},
-			{c : Std.cast(Cs), f : "SCORE_COMBO_BASE", v : null},
+			{c : Std.cast(Cs), f : "SCORE_COMBO_DOWNE", v : null},
 			{c : Std.cast(Cs), f : "SCORE_COMBO_BONUS", v : null},
 			{c : Std.cast(Cs), f : "SCORE_STAR", v : null},
 			{c : Std.cast(Cs), f : "game", v : null},

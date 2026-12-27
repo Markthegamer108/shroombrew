@@ -385,7 +385,7 @@ class Game {//}
 	function genLevel(){
 
 		// DISPLAY
-		bg.field.text = "niveau "+(lvl+1);
+		bg.field.text = "Level "+(lvl+1);
 
 		// GAIN
 		score = KKApi.getScore();

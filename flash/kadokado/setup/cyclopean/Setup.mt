@@ -1,7 +1,7 @@
 class Setup {
 	static var NAME = "Cyclopean";
 	static var SAVE = "cyclopean";
-	static var HOW = "";
+	static var HOW = "Left and Right: turn   Up/Down: zoom\nPoint and press A or B: shoot";
 	static var POINTER = true;
 	static function list() : Array<{c : Setup, f : String, v : Setup}> {
 		return [{c : Std.cast(Ball), f : "RAY", v : null},
@@ -21,7 +21,7 @@ class Setup {
 			{c : Std.cast(Cs), f : "TIME_MAX", v : null},
 			{c : Std.cast(Cs), f : "BONUS_TIME", v : null},
 			{c : Std.cast(Cs), f : "SCORE_LAP", v : null},
-			{c : Std.cast(Cs), f : "SCORE_BASE", v : null},
+			{c : Std.cast(Cs), f : "SCORE_DOWNE", v : null},
 			{c : Std.cast(Cs), f : "DIR", v : null},
 			{c : Std.cast(Cs), f : "game", v : null},
 			{c : Std.cast(Cs), f : "dm", v : null},
@@ -29,7 +29,7 @@ class Setup {
 			{c : Std.cast(Element), f : "RAY", v : null},
 			{c : Std.cast(Element), f : "BUMP", v : null},
 			{c : Std.cast(Game), f : "DEBUG", v : null},
-			{c : Std.cast(Game), f : "DP_BASE", v : null},
+			{c : Std.cast(Game), f : "DP_DOWNE", v : null},
 			{c : Std.cast(Game), f : "DP_BG", v : null},
 			{c : Std.cast(Game), f : "DP_DECOR", v : null},
 			{c : Std.cast(Game), f : "DP_ELEMENT", v : null},
