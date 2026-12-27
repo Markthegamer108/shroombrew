@@ -295,10 +295,10 @@
           var m = $("more"); App.clear(m);
           if (L.length > shown) {
             m.appendChild(document.createTextNode(I18N.t("t_more", { n: shown }) + " "));
-            var mb = el("button", "btn", I18N.t("t_show_more"));
-            mb.type = "button";
-            mb.addEventListener("click", function () { shown += STEP; render(); });
-            m.appendChild(mb);
+            var moreBtn = el("button", "btn", I18N.t("t_show_more"));
+            moreBtn.type = "button";
+            moreBtn.addEventListener("click", function () { shown += STEP; render(); });
+            m.appendChild(moreBtn);
           }
         }
         function resetRender() { shown = STEP; render(); }
