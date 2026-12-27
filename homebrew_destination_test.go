@@ -43,6 +43,21 @@ func TestHomebrewDestinationGraysOutSystemMemory(t *testing.T) {
 	if !strings.Contains(body, `id="dlNandGray" src="/oss/oss/common/images//banner/point_gray.png" alt="" style="display:none"`) {
 		t.Error("licensed Wii System Memory is grayed out")
 	}
+
+	// Flash games keep both choices and do not show the homebrew IOS80 notice.
+	w = httptest.NewRecorder()
+	writeDestinationChoice(w, httptest.NewRequest("GET", "/native-ec/title/0001000153465848", nil), catalogApp{Name: "Hammerfest", Flash: true}, "0001000153465848", 1)
+	body = w.Body.String()
+	for _, want := range []string{`id="dlNandA"`, "?destination=nand", `id="dlSdA"`, "?destination=sd", "window.shroomIOS80=true"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("flash destination missing %s", want)
+		}
+	}
+	for _, forbid := range []string{"getTitleInfo('0000000100000050')", tl("en", "w_need_ios80")} {
+		if strings.Contains(body, forbid) {
+			t.Errorf("flash destination must not contain %s", forbid)
+		}
+	}
 }
 
 // After SD Card, homebrew with a channel asks about the Wii Menu; the answer

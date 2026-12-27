@@ -21,18 +21,23 @@ const ios80TitleID = "0000000100000050"
 // makeCheckSDIsInserted): every second it lays point_gray.png over the SD
 // Card picture and removes its link while no card is inserted, playing the
 // cancel or select sound when that changes. It also keeps the button off, and
-// says why, while IOS80 is missing. Outside the Wii Shop Channel there is no
-// ec or wiiSDCard object and both checks pass. ES3: the console's Opera.
-func sdCheckScript(ios80Message string, needBlocks int, spaceMessage string) string {
+// says why, while IOS80 is missing (skipped for Flash titles when checkIOS80
+// is false). Outside the Wii Shop Channel there is no ec or wiiSDCard object
+// and both checks pass. ES3: the console's Opera.
+func sdCheckScript(ios80Message string, needBlocks int, spaceMessage string, checkIOS80 bool) string {
+	iosCheck := `var hasIOS=true,was=null;window.shroomIOS80=true;`
+	if checkIOS80 {
+		iosCheck = `function ios80(){try{if(typeof ec=='undefined'||!ec||!ec.getTitleInfo)return true;var t=ec.getTitleInfo('` + ios80TitleID + `');return typeof t=='object'&&t!=null&&t.isOnDevice!=false;}catch(e){return true;}}` +
+			`var hasIOS=ios80(),was=null;window.shroomIOS80=hasIOS;` +
+			`if(!hasIOS){var r=node('reasonText');if(r)r.innerHTML=` + jsString(html.EscapeString(ios80Message)) + `;}`
+	}
 	return `<script type="text/JavaScript">(function(){` +
 		`function node(i){return document.getElementById(i);}` +
 		// ec.getTitleInfo answers an ECTitleInfo object for an installed
 		// title and an error number for one that is not there.
-		`function ios80(){try{if(typeof ec=='undefined'||!ec||!ec.getTitleInfo)return true;var t=ec.getTitleInfo('` + ios80TitleID + `');return typeof t=='object'&&t!=null&&t.isOnDevice!=false;}catch(e){return true;}}` +
 		`var card=null;try{if(typeof wiiSDCard!='undefined')card=new wiiSDCard();}catch(e){}` +
 		`function inserted(){try{return card?card.isInserted()==true:true;}catch(e){return true;}}` +
-		`var hasIOS=ios80(),was=null;window.shroomIOS80=hasIOS;` +
-		`if(!hasIOS){var r=node('reasonText');if(r)r.innerHTML=` + jsString(html.EscapeString(ios80Message)) + `;}` +
+		iosCheck +
 		`function check(){var on=hasIOS&&inserted();var g=node('dlSdGray'),a=node('dlSdA');if(g)g.style.display=on?'none':'';if(a)a.style.display=on?'':'none';` +
 		`if(was!==null&&was!==on&&hasIOS){try{if(on)wiiSelectSound();else wiiCancelSound();}catch(e){}}was=on;}` +
 		`check();setInterval(check,1000);` +
@@ -79,7 +84,7 @@ func writeDestinationChoice(w http.ResponseWriter, r *http.Request, app catalogA
 	homebrew := !app.Licensed && !app.Flash
 	content := `<div class="panel dl"><div id="dlMsg"><table width="100%" height="100%" cellpadding="0" cellspacing="0"><tr><td align="left" valign="middle"><span id="reasonText" class="buttonTextBlackM">` + esc(tl(lang, "w_dest_q")) + `</span></td></tr></table></div>` +
 		choice("dlNand", "nand", "sdToNAND", tl(lang, "w_nand"), !homebrew) + choice("dlSd", "sd", "sdToSD", tl(lang, "w_sd"), true) +
-		sdCheckScript(tl(lang, "w_need_ios80"), needBlocks, tl(lang, "x_nospace")) + `</div>` +
+		sdCheckScript(tl(lang, "w_need_ios80"), needBlocks, tl(lang, "x_nospace"), !app.Flash) + `</div>` +
 		`<div class="foot">` + shopLink("/oss/serv/B_05.html?titleId="+id, tl(lang, "w_back")) + `</div>`
 	writeShopPage(w, tl(lang, "w_dest_title"), content)
 }
