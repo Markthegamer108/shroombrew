@@ -168,10 +168,16 @@ func approvedPackageURL(raw string) (*url.URL, error) {
 		// Only pinned community release repositories are approved on GitHub:
 		// - FIX94/hbc (open-source Homebrew Channel, repo ID 106138111)
 		// - tobais200/kickwii-project (KickWii, repo ID 1449881264)
+		// - ITotalJustice/ftpsrv (ftpsrv Wii FTP server, repo ID 894197064)
+		// - KakarottoCake/Riftwii (RiftWii loader/platform, repo ID 1378858500)
 		allowed := strings.HasPrefix(u.Path, "/FIX94/hbc/releases/download/") ||
 			strings.HasPrefix(u.Path, "/github-production-release-asset/106138111/") ||
 			strings.HasPrefix(u.Path, "/tobais200/kickwii-project/releases/download/") ||
-			strings.HasPrefix(u.Path, "/github-production-release-asset/1449881264/")
+			strings.HasPrefix(u.Path, "/github-production-release-asset/1449881264/") ||
+			strings.HasPrefix(u.Path, "/ITotalJustice/ftpsrv/releases/download/") ||
+			strings.HasPrefix(u.Path, "/github-production-release-asset/894197064/") ||
+			strings.HasPrefix(u.Path, "/KakarottoCake/Riftwii/releases/download/") ||
+			strings.HasPrefix(u.Path, "/github-production-release-asset/1378858500/")
 		if !allowed {
 			return nil, errors.New("package URL is not an approved GitHub release")
 		}
@@ -448,6 +454,13 @@ func readInstallArchive(archive *zip.Reader, destination, slug string) (installM
 	manifest := installManifest{Slug: slug}
 	var extracted int64
 	seen := make(map[string]bool)
+	stripSDPrefix := false
+	for _, entry := range archive.File {
+		if entry.Name == "sd-card/apps/"+slug+"/boot.dol" || entry.Name == "sd-card/apps/"+slug+"/boot.elf" {
+			stripSDPrefix = true
+			break
+		}
+	}
 	for _, entry := range archive.File {
 		if entry.FileInfo().IsDir() {
 			continue
@@ -455,7 +468,17 @@ func readInstallArchive(archive *zip.Reader, destination, slug string) (installM
 		if !entry.FileInfo().Mode().IsRegular() {
 			return installManifest{}, errors.New("archive contains a non-regular file")
 		}
-		relative, err := safeInstallPath(fatNameChars.Replace(entry.Name))
+		entryName := entry.Name
+		if stripSDPrefix {
+			if !strings.HasPrefix(entryName, "sd-card/") {
+				continue
+			}
+			entryName = strings.TrimPrefix(entryName, "sd-card/")
+			if entryName == "" {
+				continue
+			}
+		}
+		relative, err := safeInstallPath(fatNameChars.Replace(entryName))
 		if err != nil {
 			return installManifest{}, err
 		}

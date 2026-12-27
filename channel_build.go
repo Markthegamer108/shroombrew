@@ -249,17 +249,31 @@ func (s *storefront) buildChannel(ctx context.Context, app catalogApp) error {
 	version := synthVersion(app)
 
 	// The same validation the ZIP installer uses: safe names, no duplicates,
-	// every file regular, and apps/<slug>/boot.dol present. Nothing is written
-	// to disk: big packages (MAME, Neverball) filled the temporary folder.
+	// every file regular, and apps/<slug>/boot.dol present (or under sd-card/,
+	// as in RiftWii's release ZIP). Nothing is written to disk: big packages
+	// (MAME, Neverball) filled the temporary folder.
 	archive, err := zip.NewReader(bytes.NewReader(payload), int64(len(payload)))
 	if err != nil {
 		return fmt.Errorf("validate app package: %w", err)
 	}
+	icon := s.iconFor(ctx, app)
+	if hasSDCardPrefix(archive, app.Slug) {
+		repacked, zipIcon, err := repackPrefixedZip(payload, "sd-card/", app.Slug, false)
+		if err != nil {
+			return fmt.Errorf("repack sd-card ZIP: %w", err)
+		}
+		payload = repacked
+		if len(icon) == 0 && len(zipIcon) > 0 {
+			icon = zipIcon
+		}
+		archive, err = zip.NewReader(bytes.NewReader(payload), int64(len(payload)))
+		if err != nil {
+			return fmt.Errorf("validate repacked package: %w", err)
+		}
+	}
 	if _, err := readInstallArchive(archive, "", app.Slug); err != nil {
 		return fmt.Errorf("validate app package: %w", err)
 	}
-
-	icon := s.iconFor(ctx, app)
 	wad, err := channelpkg.BuildChannel(channelpkg.Channel{
 		Slug:         app.Slug,
 		Name:         app.Name,
@@ -446,6 +460,19 @@ func (s *storefront) buildLicensedZipChannel(ctx context.Context, app catalogApp
 // dirs) into a clean SD-root ZIP suitable for readInstallArchive and the
 // Shroombrew forwarder. If apps/<slug>/icon.png is present, it is returned too.
 func repackCopyToSDZip(raw []byte, slug string) ([]byte, []byte, error) {
+	return repackPrefixedZip(raw, "COPY_TO_SD/", slug, true)
+}
+
+func hasSDCardPrefix(archive *zip.Reader, slug string) bool {
+	for _, f := range archive.File {
+		if f.Name == "sd-card/apps/"+slug+"/boot.dol" || f.Name == "sd-card/apps/"+slug+"/boot.elf" {
+			return true
+		}
+	}
+	return false
+}
+
+func repackPrefixedZip(raw []byte, prefix, slug string, skipWAD bool) ([]byte, []byte, error) {
 	src, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
 	if err != nil {
 		return nil, nil, err
@@ -455,18 +482,19 @@ func repackCopyToSDZip(raw []byte, slug string) ([]byte, []byte, error) {
 	var icon []byte
 	var copied int64
 	wantIcon := strings.ToLower("apps/" + slug + "/icon.png")
+	prefixLow := strings.ToLower(prefix)
 	for _, f := range src.File {
 		if f.FileInfo().IsDir() || !f.FileInfo().Mode().IsRegular() {
 			continue
 		}
 		name := strings.ReplaceAll(f.Name, "\\", "/")
 		low := strings.ToLower(name)
-		if !strings.HasPrefix(low, "copy_to_sd/") {
+		if !strings.HasPrefix(low, prefixLow) {
 			continue
 		}
-		rel := name[len("COPY_TO_SD/"):]
+		rel := name[len(prefix):]
 		relLow := strings.ToLower(rel)
-		if rel == "" || strings.HasPrefix(relLow, "wad/") {
+		if rel == "" || (skipWAD && strings.HasPrefix(relLow, "wad/")) {
 			continue
 		}
 		rel, err = safeInstallPath(fatNameChars.Replace(rel))
