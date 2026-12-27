@@ -1,0 +1,52 @@
+class Setup {
+	static var NAME = "manda";
+	static var SAVE = "manda";
+	static var HOW = "";
+	static var POINTER = true;
+	static function list() : Array<{c : Setup, f : String, v : Setup}> {
+		return [{c : Std.cast(Bonus), f : "CISEAUX_COUNT", v : null},
+			{c : Std.cast(Bonus), f : "POTION_BLEUES", v : null},
+			{c : Std.cast(Const), f : "WIDTH", v : null},
+			{c : Std.cast(Const), f : "HEIGHT", v : null},
+			{c : Std.cast(Const), f : "COLOR_SNAKE_DEFAULT", v : null},
+			{c : Std.cast(Const), f : "COLOR_SNAKE_BORDER_DEFAULT", v : null},
+			{c : Std.cast(Const), f : "COLOR_SNAKE_INVINCIBLE", v : null},
+			{c : Std.cast(Const), f : "COLOR_SNAKE_BORDER_INVINCIBLE", v : null},
+			{c : Std.cast(Const), f : "PLAN_FRUITS_SHADE", v : null},
+			{c : Std.cast(Const), f : "PLAN_SNAKE", v : null},
+			{c : Std.cast(Const), f : "PLAN_FRUITS", v : null},
+			{c : Std.cast(Const), f : "PLAN_PARTICULES", v : null},
+			{c : Std.cast(Const), f : "PLAN_POPSCORE", v : null},
+			{c : Std.cast(Const), f : "PLAN_JACKPOT", v : null},
+			{c : Std.cast(Const), f : "SNAKE_DEFAULT_SPEED", v : null},
+			{c : Std.cast(Const), f : "SNAKE_MIN_SPEED", v : null},
+			{c : Std.cast(Const), f : "SNAKE_FAST_SPEED_COEF", v : null},
+			{c : Std.cast(Const), f : "SNAKE_DEFAULT_TURN", v : null},
+			{c : Std.cast(Const), f : "SNAKE_DEFAULT_LENGTH", v : null},
+			{c : Std.cast(Const), f : "SNAKE_QUEUE_ELT_SIZE", v : null},
+			{c : Std.cast(Const), f : "SNAKE_SPEED_INCREMENT", v : null},
+			{c : Std.cast(Const), f : "FRICTION", v : null},
+			{c : Std.cast(Const), f : "BONUS_PROBAS", v : null},
+			{c : Std.cast(Const), f : "BONUS_FREQ", v : null},
+			{c : Std.cast(Const), f : "BONUS_MAX", v : null},
+			{c : Std.cast(Const), f : "FRUITS_FREQ", v : null},
+			{c : Std.cast(Const), f : "FRUITS_MAX", v : null},
+			{c : Std.cast(Const), f : "FBARRE_MAX", v : null},
+			{c : Std.cast(Const), f : "FBARRE_FRUIT_BASE", v : null},
+			{c : Std.cast(Const), f : "FBARRE_FRUIT_TIMEOUT", v : null},
+			{c : Std.cast(Const), f : "FBARRE_FRUIT_EAT", v : null},
+			{c : Std.cast(Const), f : "C5", v : null},
+			{c : Std.cast(Const), f : "C10", v : null},
+			{c : Std.cast(Const), f : "C20", v : null},
+			{c : Std.cast(Const), f : "C30", v : null},
+			{c : Std.cast(Const), f : "C50", v : null},
+			{c : Std.cast(Const), f : "C100", v : null},
+			{c : Std.cast(Const), f : "C200", v : null},
+			{c : Std.cast(Const), f : "C700", v : null},
+			{c : Std.cast(Const), f : "C1900", v : null},
+			{c : Std.cast(Const), f : "C3000", v : null},
+			{c : Std.cast(Const), f : "C4000", v : null},
+			{c : Std.cast(Const), f : "C6000", v : null},
+			{c : Std.cast(Const), f : "LEVEL_BOUNDS", v : null}];
+	}
+}

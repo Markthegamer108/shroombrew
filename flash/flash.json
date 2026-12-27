@@ -1173,5 +1173,1895 @@
     "2": "space"
    }
   }
+ },
+ {
+  "slug": "abcrevolution",
+  "name": "ABC Revolution",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/abcrevolution.swf",
+   "icon": ""
+  },
+  "size": 11517669,
+  "file_size": {
+   "zip_compressed": 117669,
+   "zip_uncompressed": 117669
+  },
+  "shop": {
+   "title_id": "0001000153463031",
+   "title_version": 1,
+   "contents_size": 11517669
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "abcrevolution"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "alchimie",
+  "name": "Alchimie",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/alchimie.swf",
+   "icon": ""
+  },
+  "size": 11468901,
+  "file_size": {
+   "zip_compressed": 68901,
+   "zip_uncompressed": 68901
+  },
+  "shop": {
+   "title_id": "0001000153463032",
+   "title_version": 1,
+   "contents_size": 11468901
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "alchimie"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "autrement",
+  "name": "Autrement",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/autrement.swf",
+   "icon": ""
+  },
+  "size": 11488434,
+  "file_size": {
+   "zip_compressed": 88434,
+   "zip_uncompressed": 88434
+  },
+  "shop": {
+   "title_id": "0001000153463033",
+   "title_version": 1,
+   "contents_size": 11488434
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "autrement"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "binary",
+  "name": "Binary",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/binary.swf",
+   "icon": ""
+  },
+  "size": 11506965,
+  "file_size": {
+   "zip_compressed": 106965,
+   "zip_uncompressed": 106965
+  },
+  "shop": {
+   "title_id": "0001000153463034",
+   "title_version": 1,
+   "contents_size": 11506965
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "binary"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "cerealpunk",
+  "name": "Cereal Punk",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/cerealpunk.swf",
+   "icon": ""
+  },
+  "size": 11493325,
+  "file_size": {
+   "zip_compressed": 93325,
+   "zip_uncompressed": 93325
+  },
+  "shop": {
+   "title_id": "0001000153463035",
+   "title_version": 1,
+   "contents_size": 11493325
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "cerealpunk"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "chocomouche",
+  "name": "Choco Mouche",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/chocomouche.swf",
+   "icon": ""
+  },
+  "size": 11659367,
+  "file_size": {
+   "zip_compressed": 259367,
+   "zip_uncompressed": 259367
+  },
+  "shop": {
+   "title_id": "0001000153463036",
+   "title_version": 1,
+   "contents_size": 11659367
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "chocomouche"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "cookinglili",
+  "name": "Cooking Lili",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/cookinglili.swf",
+   "icon": ""
+  },
+  "size": 11569257,
+  "file_size": {
+   "zip_compressed": 169257,
+   "zip_uncompressed": 169257
+  },
+  "shop": {
+   "title_id": "0001000153463037",
+   "title_version": 1,
+   "contents_size": 11569257
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "cookinglili"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "cosmocrash",
+  "name": "Cosmo Crash",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/cosmocrash.swf",
+   "icon": ""
+  },
+  "size": 11508955,
+  "file_size": {
+   "zip_compressed": 108955,
+   "zip_uncompressed": 108955
+  },
+  "shop": {
+   "title_id": "0001000153463038",
+   "title_version": 1,
+   "contents_size": 11508955
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "cosmocrash"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "crepuscud",
+  "name": "Crepuscud",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/crepuscud.swf",
+   "icon": ""
+  },
+  "size": 11462272,
+  "file_size": {
+   "zip_compressed": 62272,
+   "zip_uncompressed": 62272
+  },
+  "shop": {
+   "title_id": "0001000153463039",
+   "title_version": 1,
+   "contents_size": 11462272
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "crepuscud"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "cyclopean",
+  "name": "Cyclopean",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/cyclopean.swf",
+   "icon": ""
+  },
+  "size": 11524678,
+  "file_size": {
+   "zip_compressed": 124678,
+   "zip_uncompressed": 124678
+  },
+  "shop": {
+   "title_id": "0001000153463041",
+   "title_version": 1,
+   "contents_size": 11524678
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "cyclopean"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "drakhan",
+  "name": "Drakhan",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/drakhan.swf",
+   "icon": ""
+  },
+  "size": 11539757,
+  "file_size": {
+   "zip_compressed": 139757,
+   "zip_uncompressed": 139757
+  },
+  "shop": {
+   "title_id": "0001000153463042",
+   "title_version": 1,
+   "contents_size": 11539757
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "drakhan"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "hypercube",
+  "name": "Hypercube",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/hypercube.swf",
+   "icon": ""
+  },
+  "size": 11464355,
+  "file_size": {
+   "zip_compressed": 64355,
+   "zip_uncompressed": 64355
+  },
+  "shop": {
+   "title_id": "0001000153463043",
+   "title_version": 1,
+   "contents_size": 11464355
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "hypercube"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "interwheel",
+  "name": "Interwheel",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/interwheel.swf",
+   "icon": ""
+  },
+  "size": 11548468,
+  "file_size": {
+   "zip_compressed": 148468,
+   "zip_uncompressed": 148468
+  },
+  "shop": {
+   "title_id": "0001000153463044",
+   "title_version": 1,
+   "contents_size": 11548468
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "interwheel"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "julianus",
+  "name": "Julianus",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/julianus.swf",
+   "icon": ""
+  },
+  "size": 11633784,
+  "file_size": {
+   "zip_compressed": 233784,
+   "zip_uncompressed": 233784
+  },
+  "shop": {
+   "title_id": "0001000153463045",
+   "title_version": 1,
+   "contents_size": 11633784
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "julianus"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "kanji",
+  "name": "Kanji",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/kanji.swf",
+   "icon": ""
+  },
+  "size": 11519118,
+  "file_size": {
+   "zip_compressed": 119118,
+   "zip_uncompressed": 119118
+  },
+  "shop": {
+   "title_id": "0001000153463046",
+   "title_version": 1,
+   "contents_size": 11519118
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "kanji"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "kanjigaiden",
+  "name": "Kanji Gaiden",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/kanjigaiden.swf",
+   "icon": ""
+  },
+  "size": 12159926,
+  "file_size": {
+   "zip_compressed": 759926,
+   "zip_uncompressed": 759926
+  },
+  "shop": {
+   "title_id": "0001000153463047",
+   "title_version": 1,
+   "contents_size": 12159926
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "kanjigaiden"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "kanjinightmare",
+  "name": "Kanji Nightmare",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/kanjinightmare.swf",
+   "icon": ""
+  },
+  "size": 11817142,
+  "file_size": {
+   "zip_compressed": 417142,
+   "zip_uncompressed": 417142
+  },
+  "shop": {
+   "title_id": "0001000153463048",
+   "title_version": 1,
+   "contents_size": 11817142
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "kanjinightmare"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "kavern",
+  "name": "Kavern",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/kavern.swf",
+   "icon": ""
+  },
+  "size": 11481555,
+  "file_size": {
+   "zip_compressed": 81555,
+   "zip_uncompressed": 81555
+  },
+  "shop": {
+   "title_id": "0001000153463049",
+   "title_version": 1,
+   "contents_size": 11481555
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "kavern"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "killbulle",
+  "name": "Kill Bulle",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/killbulle.swf",
+   "icon": ""
+  },
+  "size": 11555158,
+  "file_size": {
+   "zip_compressed": 155158,
+   "zip_uncompressed": 155158
+  },
+  "shop": {
+   "title_id": "000100015346304A",
+   "title_version": 1,
+   "contents_size": 11555158
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "killbulle"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "kinkersurprise",
+  "name": "Kinker Surprise",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/kinkersurprise.swf",
+   "icon": ""
+  },
+  "size": 11471095,
+  "file_size": {
+   "zip_compressed": 71095,
+   "zip_uncompressed": 71095
+  },
+  "shop": {
+   "title_id": "000100015346304B",
+   "title_version": 1,
+   "contents_size": 11471095
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "kinkersurprise"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "linea",
+  "name": "Linea",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/linea.swf",
+   "icon": ""
+  },
+  "size": 11507185,
+  "file_size": {
+   "zip_compressed": 107185,
+   "zip_uncompressed": 107185
+  },
+  "shop": {
+   "title_id": "000100015346304C",
+   "title_version": 1,
+   "contents_size": 11507185
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "linea"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "logico",
+  "name": "Logico",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/logico.swf",
+   "icon": ""
+  },
+  "size": 11470773,
+  "file_size": {
+   "zip_compressed": 70773,
+   "zip_uncompressed": 70773
+  },
+  "shop": {
+   "title_id": "000100015346304D",
+   "title_version": 1,
+   "contents_size": 11470773
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "logico"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "magmax",
+  "name": "Magmax",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/magmax.swf",
+   "icon": ""
+  },
+  "size": 11528299,
+  "file_size": {
+   "zip_compressed": 128299,
+   "zip_uncompressed": 128299
+  },
+  "shop": {
+   "title_id": "000100015346304E",
+   "title_version": 1,
+   "contents_size": 11528299
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "magmax"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "manda",
+  "name": "Manda",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/manda.swf",
+   "icon": ""
+  },
+  "size": 11645889,
+  "file_size": {
+   "zip_compressed": 245889,
+   "zip_uncompressed": 245889
+  },
+  "shop": {
+   "title_id": "000100015346304F",
+   "title_version": 1,
+   "contents_size": 11645889
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "manda"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "onu",
+  "name": "Onu",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/onu.swf",
+   "icon": ""
+  },
+  "size": 11521496,
+  "file_size": {
+   "zip_compressed": 121496,
+   "zip_uncompressed": 121496
+  },
+  "shop": {
+   "title_id": "0001000153463050",
+   "title_version": 1,
+   "contents_size": 11521496
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "onu"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "opalus",
+  "name": "Opalus",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/opalus.swf",
+   "icon": ""
+  },
+  "size": 11442784,
+  "file_size": {
+   "zip_compressed": 42784,
+   "zip_uncompressed": 42784
+  },
+  "shop": {
+   "title_id": "0001000153463051",
+   "title_version": 1,
+   "contents_size": 11442784
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "opalus"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "opalus2",
+  "name": "Opalus 2",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/opalus2.swf",
+   "icon": ""
+  },
+  "size": 11516125,
+  "file_size": {
+   "zip_compressed": 116125,
+   "zip_uncompressed": 116125
+  },
+  "shop": {
+   "title_id": "0001000153463052",
+   "title_version": 1,
+   "contents_size": 11516125
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "opalus2"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "pioupiou",
+  "name": "Pioupiou",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/pioupiou.swf",
+   "icon": ""
+  },
+  "size": 11451433,
+  "file_size": {
+   "zip_compressed": 51433,
+   "zip_uncompressed": 51433
+  },
+  "shop": {
+   "title_id": "0001000153463053",
+   "title_version": 1,
+   "contents_size": 11451433
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "pioupiou"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "pioutch",
+  "name": "Pioutch",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/pioutch.swf",
+   "icon": ""
+  },
+  "size": 11622081,
+  "file_size": {
+   "zip_compressed": 222081,
+   "zip_uncompressed": 222081
+  },
+  "shop": {
+   "title_id": "0001000153463054",
+   "title_version": 1,
+   "contents_size": 11622081
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "pioutch"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "popcorn",
+  "name": "Popcorn",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/popcorn.swf",
+   "icon": ""
+  },
+  "size": 11487409,
+  "file_size": {
+   "zip_compressed": 87409,
+   "zip_uncompressed": 87409
+  },
+  "shop": {
+   "title_id": "0001000153463055",
+   "title_version": 1,
+   "contents_size": 11487409
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "popcorn"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "puzzlesnake",
+  "name": "Puzzle Snake",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/puzzlesnake.swf",
+   "icon": ""
+  },
+  "size": 11472513,
+  "file_size": {
+   "zip_compressed": 72513,
+   "zip_uncompressed": 72513
+  },
+  "shop": {
+   "title_id": "0001000153463056",
+   "title_version": 1,
+   "contents_size": 11472513
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "puzzlesnake"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "sploutch",
+  "name": "Sploutch",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/sploutch.swf",
+   "icon": ""
+  },
+  "size": 11547076,
+  "file_size": {
+   "zip_compressed": 147076,
+   "zip_uncompressed": 147076
+  },
+  "shop": {
+   "title_id": "0001000153463057",
+   "title_version": 1,
+   "contents_size": 11547076
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "sploutch"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "superstamp",
+  "name": "Super Stamp",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/superstamp.swf",
+   "icon": ""
+  },
+  "size": 11488425,
+  "file_size": {
+   "zip_compressed": 88425,
+   "zip_uncompressed": 88425
+  },
+  "shop": {
+   "title_id": "0001000153463058",
+   "title_version": 1,
+   "contents_size": 11488425
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "superstamp"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "synapses",
+  "name": "Synapses",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/synapses.swf",
+   "icon": ""
+  },
+  "size": 11480785,
+  "file_size": {
+   "zip_compressed": 80785,
+   "zip_uncompressed": 80785
+  },
+  "shop": {
+   "title_id": "0001000153463059",
+   "title_version": 1,
+   "contents_size": 11480785
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "synapses"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "toutcaen",
+  "name": "Tout-Caen",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/toutcaen.swf",
+   "icon": ""
+  },
+  "size": 11489225,
+  "file_size": {
+   "zip_compressed": 89225,
+   "zip_uncompressed": 89225
+  },
+  "shop": {
+   "title_id": "000100015346305A",
+   "title_version": 1,
+   "contents_size": 11489225
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "toutcaen"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "toymaniak",
+  "name": "Toymaniak",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/toymaniak.swf",
+   "icon": ""
+  },
+  "size": 11457033,
+  "file_size": {
+   "zip_compressed": 57033,
+   "zip_uncompressed": 57033
+  },
+  "shop": {
+   "title_id": "0001000153463130",
+   "title_version": 1,
+   "contents_size": 11457033
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "toymaniak"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "train",
+  "name": "Train",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/train.swf",
+   "icon": ""
+  },
+  "size": 12810781,
+  "file_size": {
+   "zip_compressed": 1410781,
+   "zip_uncompressed": 1410781
+  },
+  "shop": {
+   "title_id": "0001000153463131",
+   "title_version": 1,
+   "contents_size": 12810781
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "train"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "travoltax",
+  "name": "Travoltax",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/travoltax.swf",
+   "icon": ""
+  },
+  "size": 11504449,
+  "file_size": {
+   "zip_compressed": 104449,
+   "zip_uncompressed": 104449
+  },
+  "shop": {
+   "title_id": "0001000153463132",
+   "title_version": 1,
+   "contents_size": 11504449
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "travoltax"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "tubulo",
+  "name": "Tubulo",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/tubulo.swf",
+   "icon": ""
+  },
+  "size": 11456683,
+  "file_size": {
+   "zip_compressed": 56683,
+   "zip_uncompressed": 56683
+  },
+  "shop": {
+   "title_id": "0001000153463133",
+   "title_version": 1,
+   "contents_size": 11456683
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "tubulo"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "xianxiang",
+  "name": "Xianxiang",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/xianxiang.swf",
+   "icon": ""
+  },
+  "size": 11480016,
+  "file_size": {
+   "zip_compressed": 80016,
+   "zip_uncompressed": 80016
+  },
+  "shop": {
+   "title_id": "0001000153463134",
+   "title_version": 1,
+   "contents_size": 11480016
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "xianxiang"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "zipzap",
+  "name": "Zip Zap",
+  "author": "Motion Twin",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Arcade",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A game by Motion Twin, adapted for the Wii.",
+   "long": "A Motion Twin arcade game, adapted for the Wii: pointer controls, a saved best score and English text.\n\nPoint and press A.\n\nFirst released on KadoKado, Motion Twin's arcade site. Made by Motion Twin and shared by them under the license CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Changed for the Wii by Shroombrew: Wii Remote controls, English text and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/zipzap.swf",
+   "icon": ""
+  },
+  "size": 11499737,
+  "file_size": {
+   "zip_compressed": 99737,
+   "zip_uncompressed": 99737
+  },
+  "shop": {
+   "title_id": "0001000153463135",
+   "title_version": 1,
+   "contents_size": 11499737
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "zipzap"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "space",
+    "2": "space"
+   }
+  }
+ },
+ {
+  "slug": "bfdia-5b",
+  "name": "BFDIA 5b",
+  "author": "Cary Huang",
+  "category": "Flash",
+  "version": "1.0",
+  "flash": true,
+  "price": 0,
+  "genre": "Adventure",
+  "players": "For 1 player",
+  "controllers": [
+   "RvlCtrl"
+  ],
+  "description": {
+   "short": "A platformer with 53 levels, made by Cary Huang.",
+   "long": "Run and jump through 53 levels, find the exit and watch the story unfold. Made by Cary Huang and released under the GNU General Public License version 3.\n\nArrow keys: move. B or 1: jump. 2: use. Enter: advance dialogue.\n\nFirst released in 2013 as a browser game. Released under the GNU General Public License version 3 (www.gnu.org/licenses/gpl-3.0). Changed for the Wii by Shroombrew: embedded level data, Wii Remote controls and a saved best score. The changed source code is on GitHub: Markthegamer108/shroombrew, folder flash."
+  },
+  "release_date": 1798286400,
+  "added": 1798286400,
+  "url": {
+   "zip": "flash/bfdia-5b.swf",
+   "icon": ""
+  },
+  "size": 12858131,
+  "file_size": {
+   "zip_compressed": 1458131,
+   "zip_uncompressed": 1458131
+  },
+  "shop": {
+   "title_id": "0001000153464246",
+   "title_version": 1,
+   "contents_size": 12858131
+  },
+  "flash_settings": {
+   "quality": "medium",
+   "saves": [
+    "bfdia5b"
+   ],
+   "buttons": {
+    "b": "space",
+    "1": "z",
+    "2": "r"
+   }
+  }
  }
 ]
