@@ -244,7 +244,7 @@
     titles: {
       title: "t_title",
       start: function () {
-        var G = [], LIMIT = 300, gs = $("genre"), LICENSED = { "Virtual Console": 1, WiiWare: 1, DLC: 1, Channels: 1 };
+        var G = [], STEP = 300, shown = STEP, gs = $("genre"), LICENSED = { "Virtual Console": 1, WiiWare: 1, DLC: 1, Channels: 1, Flash: 1 };
         function norm(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
         function mb(b) { return b ? (b / 1048576 < 1 ? (b / 1024).toFixed(0) + " KB" : (b / 1048576).toFixed(1) + " MB") : ""; }
         function slugOf(g) { return g.link && g.link.indexOf("/download/") === 0 ? g.link.slice(10) : ""; }
@@ -280,7 +280,7 @@
             return fullTitle(a).localeCompare(fullTitle(b));
           });
           var tb = document.querySelector("#t tbody"); tb.innerHTML = "";
-          L.slice(0, LIMIT).forEach(function (g) {
+          L.slice(0, shown).forEach(function (g) {
             var tr = document.createElement("tr");
             [fullTitle(g), g.console, genreOf(g), g.publisher, g.points == null ? "" : String(g.points), g.date, mb(g.size)].forEach(function (v) { var td = document.createElement("td"); td.textContent = v || ""; tr.appendChild(td); });
             var td = document.createElement("td");
@@ -292,12 +292,20 @@
             tr.appendChild(td); tb.appendChild(tr);
           });
           $("count").textContent = I18N.t("t_count", { n: L.length });
-          $("more").textContent = L.length > LIMIT ? I18N.t("t_more", { n: LIMIT }) : "";
+          var m = $("more"); App.clear(m);
+          if (L.length > shown) {
+            m.appendChild(document.createTextNode(I18N.t("t_more", { n: shown }) + " "));
+            var mb = el("button", "btn", I18N.t("t_show_more"));
+            mb.type = "button";
+            mb.addEventListener("click", function () { shown += STEP; render(); });
+            m.appendChild(mb);
+          }
         }
-        $("q").addEventListener("input", render);
-        $("section").addEventListener("change", function () { fillGenres(); render(); });
-        gs.addEventListener("change", render);
-        $("sort").addEventListener("change", render);
+        function resetRender() { shown = STEP; render(); }
+        $("q").addEventListener("input", resetRender);
+        $("section").addEventListener("change", function () { shown = STEP; fillGenres(); render(); });
+        gs.addEventListener("change", resetRender);
+        $("sort").addEventListener("change", resetRender);
         $("q").focus();
         withGames(function () {
           if (!$("genre")) return;
