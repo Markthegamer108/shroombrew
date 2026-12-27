@@ -11,6 +11,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -364,6 +365,9 @@ func (s *storefront) buildLicensedChannel(ctx context.Context, app catalogApp, i
 	if err != nil {
 		return err
 	}
+	if strings.HasSuffix(strings.ToLower(u.Path), ".zip") {
+		return s.buildLicensedZipChannel(ctx, app, id, u, started)
+	}
 	if err := os.MkdirAll(s.channelsRoot, 0755); err != nil {
 		return err
 	}
@@ -384,6 +388,127 @@ func (s *storefront) buildLicensedChannel(ctx context.Context, app catalogApp, i
 	}
 	log.Printf("channel %s: ready (licensed WAD), %d bytes, version %d, took %s", id, size, manifest.Version, time.Since(started).Round(time.Second))
 	return nil
+}
+
+// buildLicensedZipChannel handles MarioCube COPY_TO_SD forwarder ZIPs (such as
+// Super FX SNES games packaged with Snes9x TX): it strips COPY_TO_SD/, skips
+// WAD/ and README files, validates apps/<slug>/boot.dol, and packs the app into
+// a self-unpacking Shroombrew channel WAD on demand without hosting ROMs.
+func (s *storefront) buildLicensedZipChannel(ctx context.Context, app catalogApp, id string, u *url.URL, started time.Time) error {
+	if !channelpkg.ValidSDApp(app.Slug) {
+		return fmt.Errorf("invalid SD app slug %q", app.Slug)
+	}
+	raw, err := fetchBytes(ctx, s.installs.client, u.String(), channelpkg.MaxPayload)
+	if err != nil {
+		return fmt.Errorf("download forwarder ZIP: %w", err)
+	}
+	payload, zipIcon, err := repackCopyToSDZip(raw, app.Slug)
+	if err != nil {
+		return fmt.Errorf("repack forwarder ZIP: %w", err)
+	}
+	archive, err := zip.NewReader(bytes.NewReader(payload), int64(len(payload)))
+	if err != nil {
+		return fmt.Errorf("validate repacked ZIP: %w", err)
+	}
+	if _, err := readInstallArchive(archive, "", app.Slug); err != nil {
+		return fmt.Errorf("validate repacked ZIP: %w", err)
+	}
+	icon := zipIcon
+	if len(icon) == 0 {
+		icon = s.iconFor(ctx, app)
+	}
+	wad, err := channelpkg.BuildChannel(channelpkg.Channel{
+		Slug:         app.Slug,
+		Name:         app.Name,
+		Author:       app.Author,
+		Version:      app.Version,
+		Description:  app.Description.Short,
+		Category:     app.Category,
+		ReleaseDate:  time.Unix(app.ReleaseDate, 0),
+		IconPNG:      icon,
+		Payload:      payload,
+		TitleID:      mustTitleID(id),
+		TitleVersion: synthVersion(app),
+		Banner:       officialBanner(app.Slug),
+	})
+	if err != nil {
+		return fmt.Errorf("build forwarder channel: %w", err)
+	}
+	manifest, err := channelpkg.Publish(wad, s.channelsRoot, app.Slug, id)
+	if err != nil {
+		return fmt.Errorf("publish forwarder channel: %w", err)
+	}
+	log.Printf("channel %s: ready (MarioCube forwarder ZIP), %d bytes, version %d, took %s", id, len(wad), manifest.Version, time.Since(started).Round(time.Second))
+	return nil
+}
+
+// repackCopyToSDZip extracts files under COPY_TO_SD/ (skipping WAD/ and empty
+// dirs) into a clean SD-root ZIP suitable for readInstallArchive and the
+// Shroombrew forwarder. If apps/<slug>/icon.png is present, it is returned too.
+func repackCopyToSDZip(raw []byte, slug string) ([]byte, []byte, error) {
+	src, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
+	if err != nil {
+		return nil, nil, err
+	}
+	var buf bytes.Buffer
+	dst := zip.NewWriter(&buf)
+	var icon []byte
+	var copied int64
+	wantIcon := strings.ToLower("apps/" + slug + "/icon.png")
+	for _, f := range src.File {
+		if f.FileInfo().IsDir() || !f.FileInfo().Mode().IsRegular() {
+			continue
+		}
+		name := strings.ReplaceAll(f.Name, "\\", "/")
+		low := strings.ToLower(name)
+		if !strings.HasPrefix(low, "copy_to_sd/") {
+			continue
+		}
+		rel := name[len("COPY_TO_SD/"):]
+		relLow := strings.ToLower(rel)
+		if rel == "" || strings.HasPrefix(relLow, "wad/") {
+			continue
+		}
+		rel, err = safeInstallPath(fatNameChars.Replace(rel))
+		if err != nil {
+			return nil, nil, err
+		}
+		if f.UncompressedSize64 > uint64(maxExtractedBytes-copied) {
+			return nil, nil, errors.New("repacked package exceeds size limit")
+		}
+		in, err := f.Open()
+		if err != nil {
+			return nil, nil, err
+		}
+		data, err := io.ReadAll(io.LimitReader(in, int64(f.UncompressedSize64)+1))
+		in.Close()
+		if err != nil || int64(len(data)) != int64(f.UncompressedSize64) {
+			return nil, nil, errors.New("could not read ZIP entry")
+		}
+		copied += int64(len(data))
+		if strings.ToLower(rel) == wantIcon && len(data) <= 1<<20 {
+			icon = data
+		}
+		hdr := &zip.FileHeader{
+			Name:     rel,
+			Method:   zip.Deflate,
+			Modified: f.Modified,
+		}
+		w, err := dst.CreateHeader(hdr)
+		if err != nil {
+			return nil, nil, err
+		}
+		if _, err := w.Write(data); err != nil {
+			return nil, nil, err
+		}
+	}
+	if err := dst.Close(); err != nil {
+		return nil, nil, err
+	}
+	if copied == 0 {
+		return nil, nil, errors.New("no COPY_TO_SD files found in archive")
+	}
+	return buf.Bytes(), icon, nil
 }
 
 // flashTemplate returns the operator-supplied official Flash runtime WAD. Its

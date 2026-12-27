@@ -704,6 +704,8 @@ var shopChannels = map[string]bool{
 	"nintendo-channel": true, "today-and-tomorrow-channel": true,
 	"metroid-prime-3-preview-channel": true, "jam-with-the-band-live": true,
 	"wii-speak-channel-2-0": true,
+	"mii-channel-symbols": true, "wii-kara-no-hikkoshi": true,
+	"zelda-data-bug-channel-2": true, "zelda-data-shuufuku-channel-2": true,
 }
 
 type classicTitleRow struct {
