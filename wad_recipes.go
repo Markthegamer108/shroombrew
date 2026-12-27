@@ -288,6 +288,9 @@ func isWiimmfiWADGame(app catalogApp) bool {
 	if !app.Licensed {
 		return false
 	}
+	if strings.HasSuffix(strings.ToLower(strings.TrimSpace(app.URL.Zip)), ".zip") {
+		return false
+	}
 	return app.Category == "WiiWare" || app.Category == "Virtual Console"
 }
 

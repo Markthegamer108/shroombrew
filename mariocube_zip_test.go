@@ -52,3 +52,22 @@ func TestRepackCopyToSDZip(t *testing.T) {
 		}
 	}
 }
+
+func TestLicensedZipSkipsWiimmfiRecipe(t *testing.T) {
+	app := catalogApp{
+		Slug:     "sfg_snes_sfox1",
+		Category: "Virtual Console",
+		Licensed: true,
+		Shop:     Shop{TitleId: "000100014A315346", Version: 1},
+	}
+	app.URL.Zip = "https://repo.mariocube.com/WADs/Injects/saulfabre/Star_Fox.zip"
+	if isWiimmfiWADGame(app) {
+		t.Fatalf("expected isWiimmfiWADGame to be false for .zip forwarder")
+	}
+	if _, ok := recipeForApp(app); ok {
+		t.Fatalf("expected no Wiimmfi WAD recipe for .zip forwarder")
+	}
+	if !canSynthesize(app) {
+		t.Fatalf("expected canSynthesize to be true for licensed .zip forwarder")
+	}
+}
