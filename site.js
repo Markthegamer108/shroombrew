@@ -30,12 +30,12 @@
     index: { title: "i_title", start: function () { importantInfo($("info")); } },
 
     // The install guide: one step at a time. Buttons with data-go open a step;
-    // /wad?wii, /wad?vwii and /wad?dolphin open that platform directly.
+    // /wad?wii, /wad?dolphin, /wad?3ds, ... open that platform directly.
     wad: {
       title: "wad_h",
       start: function (params) {
-        var steps = { start: 1, backup: 1, platform: 1, wii: 1, vwii: 1, dolphin: 1 };
-        var platforms = { wii: 1, vwii: 1, dolphin: 1 };
+        var steps = { start: 1, backup: 1, platform: 1, wii: 1, vwii: 1, dolphin: 1, azahar: 1, "3ds": 1, melonds: 1, dsi: 1 };
+        var platforms = { wii: 1, vwii: 1, dolphin: 1, azahar: 1, "3ds": 1, melonds: 1, dsi: 1 };
         function go(step, keepScroll) {
           var all = document.querySelectorAll("#wz .wz-step");
           for (var i = 0; i < all.length; i++) all[i].style.display = all[i].getAttribute("data-step") === step ? "" : "none";
