@@ -1,4 +1,4 @@
-// from 03b04457bb1f6d765c09fc862a34bcc0a6f27952
+// from 2a969b9db0588b02461804fa8995c574ebda3d52
 (function(){window.shroomWii=true
 if(!window.shroomNativeAPI){try{window.shroomNativeAPI={shop:typeof wiiShop!=="undefined"?wiiShop:null,ec:typeof ECommerceInterface!=="undefined"?ECommerceInterface:null}}catch(e){}}try{if(!document.head){document.head=document.getElementsByTagName("head")[0]}}catch(e){}if(!Array.from){Array.from=function(s){var out=[],i=0,c
 s=String(s)
@@ -241,7 +241,7 @@ function decorateIcon(){if(!document.querySelectorAll){return}var i,list=todays(
 if(!iconLinks){iconLinks=[]
 var found=document.querySelectorAll('link[rel~="icon"]')
 for(i=0;i<found.length;i++){found[i].setAttribute("data-sb-href",found[i].getAttribute("href"))
-iconLinks.push(found[i])}}for(i=0;i<list.length&&!url;i++){if(get(list[i].name)){url=base+"/day-icons/"+list[i].name+".png?v=1"}}function setAll(href){for(var j=0;j<iconLinks.length;j++){iconLinks[j].setAttribute("href",href||iconLinks[j].getAttribute("data-sb-href"))}}if(!url){setAll(null)
+iconLinks.push(found[i])}}for(i=0;i<list.length&&!url;i++){if(get(list[i].name)){url=base+"/day-icons/"+list[i].name+".png?v=2"}}function setAll(href){for(var j=0;j<iconLinks.length;j++){iconLinks[j].setAttribute("href",href||iconLinks[j].getAttribute("data-sb-href"))}}if(!url){setAll(null)
 return}if(!iconLinks.length){var l=document.createElement("link")
 l.rel="icon"
 l.setAttribute("data-sb-href","/favicon.ico");(document.head||document.documentElement).appendChild(l)

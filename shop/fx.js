@@ -630,7 +630,7 @@
         iconLinks.push(found[i]);
       }
     }
-    for (i = 0; i < list.length && !url; i++) if (get(list[i].name)) url = base + "/day-icons/" + list[i].name + ".png?v=1";
+    for (i = 0; i < list.length && !url; i++) if (get(list[i].name)) url = base + "/day-icons/" + list[i].name + ".png?v=2";
     function setAll(href) {
       for (var j = 0; j < iconLinks.length; j++) iconLinks[j].setAttribute("href", href || iconLinks[j].getAttribute("data-sb-href"));
     }
