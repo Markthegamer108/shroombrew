@@ -471,7 +471,7 @@
 
   // ---- reversed text -------------------------------------------------------
   // Each text node is reversed once; the original comes back when turned off.
-  var reversed = [], observers = [], reverseOn = false;
+  var reversed = [], observers = [], reverseOn = false, made = {}; // made: reversed text -> original
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, OPTION: 1 };
   function flip(s) { return Array.from ? Array.from(s).reverse().join("") : s.split("").reverse().join(""); }
   function fixNode(t) {
@@ -479,8 +479,12 @@
     for (var a = p; a; a = a.parentNode) if (a.id === "sbfx-panel") return;
     // The shop's dotted divider lines are decoration, not words.
     if (!p || SKIP[p.nodeName] || /(^|\s)dot(\s|$)/.test(p.className || "") || !v || !/\S/.test(v) || t.__sbRev === v) return;
-    var r = flip(v);
-    t.__sbOrig = v; t.__sbRev = r; t.nodeValue = r;
+    // The console's pages build some of their text again after it was reversed.
+    // Such a copy is reversed already: once more would make it normal.
+    var r = v, o = made["t" + v];
+    if (o === undefined) { o = v; r = flip(v); if (r !== v) made["t" + r] = v; }
+    t.__sbOrig = o; t.__sbRev = r;
+    if (r !== v) t.nodeValue = r;
     reversed.push(t);
   }
   function walk(node) {
@@ -523,7 +527,7 @@
       if (t.nodeValue === t.__sbRev) t.nodeValue = t.__sbOrig;
       t.__sbRev = null;
     }
-    reversed = [];
+    reversed = []; made = {};
   }
 
   // ---- music (shroombrew.org only; the shop has its own) -------------------
