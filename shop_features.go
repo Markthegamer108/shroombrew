@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -224,6 +225,16 @@ func (s *storefront) featureHandler(next http.Handler) http.Handler {
 			s.pcCodePage(w, r)
 		case r.URL.Path == "/language":
 			s.setLanguage(w, r)
+		case strings.HasPrefix(r.URL.Path, "/day-icons/"):
+			// the tab icons of the special days (shop/fx.js)
+			data, err := shopFiles.ReadFile("shop/day-icons/" + path.Base(r.URL.Path))
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
+			w.Header().Set("Content-Type", "image/png")
+			w.Header().Set("Cache-Control", "public, max-age=86400")
+			_, _ = w.Write(data)
 		case r.URL.Path == "/shroombrew-season.js" || r.URL.Path == "/shroombrew-fx.js":
 			s.seasonScript(w, r)
 		case r.URL.Path == "/points":

@@ -51,6 +51,28 @@ func TestWiiFXRunsBrowserCode(t *testing.T) {
 	}
 }
 
+// Every special day has its own tab icon, and the shop serves it.
+func TestDayIcons(t *testing.T) {
+	fx, _ := shopFiles.ReadFile("shop/fx.js")
+	h := testShop(t).featureHandler(http.NotFoundHandler())
+	days := regexp.MustCompile(`\{ name: "([a-z]+)", key: "[a-z]"`).FindAllStringSubmatch(string(fx), -1)
+	files, _ := shopFiles.ReadDir("shop/day-icons")
+	if len(files) != len(days) {
+		t.Errorf("%d icons for %d days", len(files), len(days))
+	}
+	for _, d := range days {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", "/day-icons/"+d[1]+".png", nil))
+		if w.Code != 200 || w.Header().Get("Content-Type") != "image/png" || !strings.HasPrefix(w.Body.String(), "\x89PNG") {
+			t.Errorf("%s: %d %s", d[1], w.Code, w.Header().Get("Content-Type"))
+		}
+	}
+	w := httptest.NewRecorder()
+	if h.ServeHTTP(w, httptest.NewRequest("GET", "/day-icons/none.png", nil)); w.Code != 404 {
+		t.Errorf("unknown icon: %d", w.Code)
+	}
+}
+
 // A second function declaration with the same name in the same scope replaces
 // the first everywhere in it (wiifx.js once had two "mul"s: the colour one
 // became the transform one and every filtered colour came out NaN).
