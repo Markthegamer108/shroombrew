@@ -1,4 +1,4 @@
-// from aa5129f11200cae25ed055e0137fbb623f1cbe82
+// from 03b04457bb1f6d765c09fc862a34bcc0a6f27952
 (function(){window.shroomWii=true
 if(!window.shroomNativeAPI){try{window.shroomNativeAPI={shop:typeof wiiShop!=="undefined"?wiiShop:null,ec:typeof ECommerceInterface!=="undefined"?ECommerceInterface:null}}catch(e){}}try{if(!document.head){document.head=document.getElementsByTagName("head")[0]}}catch(e){}if(!Array.from){Array.from=function(s){var out=[],i=0,c
 s=String(s)
@@ -498,7 +498,8 @@ if(tf){out.push("T,"+q12(tf[0])+","+q12(tf[1])+","+q12(tf[2])+","+q12(tf[3])+","
 if(s!==last||now-lastSent>1e3){send(s)
 last=s
 lastSent=now}if(c&&!c.parentNode){send("P|")
-window.shroomFXRecording=null}}function run(){if(!timer){timer=setInterval(tick,40)}tick()}return{apply:function(a){var n
+window.shroomFXRecording=null}}function run(){if(!timer){timer=setInterval(tick,40)
+if(!window.shroomFXRecording){send("P|")}}tick()}return{apply:function(a){var n
 active={}
 for(n in a){if(a.hasOwnProperty(n)&&a[n]){active[n]=true}}run()},cls:function(c,onOff){var i,m,def
 classOn[c]=onOff

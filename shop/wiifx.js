@@ -593,7 +593,15 @@
       // fx.js took its canvas away: the particles stop
       if (c && !c.parentNode) { send("P|"); window.shroomFXRecording = null; }
     }
-    function run() { if (!timer) timer = setInterval(tick, 40); tick(); }
+    function run() {
+      if (!timer) {
+        timer = setInterval(tick, 40);
+        // The channel keeps the last page's falling things. When the day changed
+        // since (snow on 1 January), nothing here would ever clear them.
+        if (!window.shroomFXRecording) send("P|");
+      }
+      tick();
+    }
     return {
       apply: function (a) { var n; active = {}; for (n in a) if (a.hasOwnProperty(n) && a[n]) active[n] = true; run(); },
       cls: function (c, onOff) {
