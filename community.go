@@ -798,9 +798,6 @@ func (s *storefront) communityAPI(w http.ResponseWriter, r *http.Request) {
 		if !read(&in) {
 			return
 		}
-		if in.Points == 0 {
-			in.Points = 1000
-		}
 		if !validCardPoints[in.Points] {
 			jsonErr(w, fmt.Errorf("invalid card value"))
 			return
