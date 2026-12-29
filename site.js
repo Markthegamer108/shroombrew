@@ -30,20 +30,24 @@
     index: { title: "i_title", start: function () { importantInfo($("info")); } },
 
     // The install guide: one step at a time. Buttons with data-go open a step;
-    // /wad?wii, /wad?dolphin, /wad?3ds, ... open that platform directly.
-    wad: {
-      title: "wad_h",
+    // /install?wii, /install?dolphin, /install?3ds, ... open that platform directly,
+    // /install?platform the list of platforms (that is where the old /wad goes).
+    install: {
+      title: "install_h",
       start: function (params) {
-        var steps = { start: 1, backup: 1, platform: 1, wii: 1, vwii: 1, dolphin: 1, azahar: 1, "3ds": 1, melonds: 1, dsi: 1 };
-        var platforms = { wii: 1, vwii: 1, dolphin: 1, azahar: 1, "3ds": 1, melonds: 1, dsi: 1 };
+        var steps = { start: 1, backup: 1, platform: 1, wii: 1, vwii: 1, dolphin: 1, "3ds": 1, dsi: 1 };
+        var platforms = { wii: 1, vwii: 1, dolphin: 1, "3ds": 1, dsi: 1 };
         function go(step, keepScroll) {
           var all = document.querySelectorAll("#wz .wz-step");
           for (var i = 0; i < all.length; i++) all[i].style.display = all[i].getAttribute("data-step") === step ? "" : "none";
-          var href = "/wad" + (platforms[step] ? "?" + step : "");
+          var href = "/install" + (platforms[step] ? "?" + step : "");
           if (href !== location.pathname + location.search) history.replaceState(null, "", href + location.hash);
           if (!keepScroll) window.scrollTo(0, 0);
         }
         var first = "start";
+        // An emulator shares its console's step.
+        if (params.azahar) first = "3ds";
+        if (params.melonds) first = "dsi";
         for (var p in params) if (steps[p]) first = p;
         go(first, true);
         var wz = $("wz");
@@ -746,7 +750,8 @@
     // Old addresses: #cards and #status&down become /cards and /status?down,
     // the old status.html#down becomes /status?down, cards.html becomes /cards.
     var old = /^#([a-z]+)((?:&[^#]*)?)$/.exec(location.hash);
-    if (old && PAGES[old[1]]) history.replaceState(null, "", "/" + old[1] + (old[2] ? "?" + old[2].slice(1) : ""));
+    if (old && old[1] === "wad") history.replaceState(null, "", "/install?platform");
+    else if (old && PAGES[old[1]]) history.replaceState(null, "", "/" + old[1] + (old[2] ? "?" + old[2].slice(1) : ""));
     else if (old && old[1] === "down" && address().name === "status") history.replaceState(null, "", "/status?down");
     else if (/\.html$/.test(location.pathname)) history.replaceState(null, "", location.pathname.replace(/(index)?\.html$/, "") + location.search + location.hash);
     I18N.ready(route);

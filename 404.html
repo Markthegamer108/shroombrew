@@ -5,7 +5,7 @@
 // to that page; anything else goes to the start page. Old #page links are
 // kept, site.js turns them into /page.
 var name = location.pathname.replace(/^\/+|\/+$/g, "").replace(/\.html$/, "");
-var pages = ["cards", "link", "friends", "history", "titles", "support", "status", "wad"];
+var pages = ["cards", "link", "friends", "history", "titles", "support", "status", "install", "wad"];
 location.replace("/" + (pages.indexOf(name) >= 0 ? name : "") + location.search + location.hash);
 </script>
 <meta http-equiv="refresh" content="0; url=/">

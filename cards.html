@@ -38,7 +38,7 @@
      below for the address (/cards, /link, ...); the frame around it, the menu
      and the music stay put while you move between pages. -->
 <header class="top"><h1 id="title" data-i18n="i_title">Shroombrew Community</h1><div class="rule"></div>
-<nav id="nav" data-page="cards"><span class="cur">Home</span><a href="/cards">Wii Points</a><a href="/link">Link</a><a href="/friends">Friends</a><a href="/history">Points history</a><a href="/titles">Titles</a><a href="/support">Support</a><a href="/status">Status</a><a href="https://shop.shroombrew.org/">Wii Shop Channel</a><a href="/wad">WAD</a><a href="/privacy">Privacy</a></nav></header>
+<nav id="nav" data-page="cards"><span class="cur">Home</span><a href="/cards">Wii Points</a><a href="/link">Link</a><a href="/friends">Friends</a><a href="/history">Points history</a><a href="/titles">Titles</a><a href="/support">Support</a><a href="/status">Status</a><a href="https://shop.shroombrew.org/">Wii Shop Channel</a><a href="/install">Install</a><a href="/privacy">Privacy</a></nav></header>
 <div id="msg"></div>
 <main id="view"><!-- prerendered start page --><div id="info"></div>
 <div class="box hero">
@@ -289,9 +289,9 @@
 
 <script src="https://shop.shroombrew.org/shroombrew-season.js" defer></script>
 </div>
-<template id="p-wad">
-<!-- Install guide: one step shows at a time (site.js, PAGES.wad). /wad?wii,
-     /wad?vwii, /wad?dolphin, /wad?3ds, ... open a platform directly.
+<template id="p-install">
+<!-- Install guide: one step shows at a time (site.js, PAGES.install). /install?wii,
+     /install?vwii, /install?dolphin, /install?3ds, ... open a platform directly.
      Platforms that are not out yet show their position in line. -->
 <div id="wz">
 <section class="wz-step" data-step="start">
@@ -320,10 +320,8 @@
   <p class="muted"><span data-i18n="wz_pl_need">A Wii needs the Homebrew Channel before it can install the WAD.</span> <a href="https://wii.hacks.guide/" data-i18n="wz_pl_guide">No homebrew yet? Follow wii.hacks.guide</a></p>
   <h3 data-i18n="wz_soon">Coming soon!</h3>
   <div class="wz-pick wz-soon">
-    <button class="wz-card" data-go="azahar"><b>Azahar</b><span data-i18n="wz_pl_3dsemu">The 2DS/3DS emulator, on a PC</span><span><span data-i18n="wz_line">Position in line:</span> 1</span></button>
-    <button class="wz-card" data-go="3ds"><b>2DS / 3DS</b><span><span data-i18n="wz_line">Position in line:</span> 2</span></button>
-    <button class="wz-card" data-go="melonds"><b>melonDS</b><span data-i18n="wz_pl_dsiemu">The DSi emulator, on a PC</span><span><span data-i18n="wz_line">Position in line:</span> 3</span></button>
-    <button class="wz-card" data-go="dsi"><b>DSi</b><span><span data-i18n="wz_line">Position in line:</span> 4</span></button>
+    <button class="wz-card" data-go="3ds"><b data-i18n="wz_pl_3ds">2DS/3DS and Azahar</b><span><span data-i18n="wz_line_emu">Emulator position in line:</span>&nbsp;1</span><span><span data-i18n="wz_line_con">Console position in line:</span>&nbsp;2</span></button>
+    <button class="wz-card" data-go="dsi"><b data-i18n="wz_pl_dsi">DSi and melonDS</b><span><span data-i18n="wz_line_emu">Emulator position in line:</span>&nbsp;3</span><span><span data-i18n="wz_line_con">Console position in line:</span>&nbsp;4</span></button>
   </div>
   <p class="wz-nav"><button data-go="backup" data-i18n="wz_back">Back</button></p>
 </div>
@@ -335,35 +333,21 @@
   <p class="wz-nav"><button data-go="platform" data-i18n="wz_back">Back</button></p>
 </div>
 </section>
-<section class="wz-step" data-step="azahar" style="display:none">
-<div class="box hero">
-  <h2>Azahar</h2>
-  <p><b data-i18n="wz_soon">Coming soon!</b> <span data-i18n="wz_soon_azahar">Hope you are ready for the 2DS/3DS (Azahar) Shroombrew shop!</span></p>
-  <p><span data-i18n="wz_line">Position in line:</span> 1</p>
-  <p class="wz-nav"><button data-go="platform" data-i18n="wz_back">Back</button></p>
-</div>
-</section>
 <section class="wz-step" data-step="3ds" style="display:none">
 <div class="box hero">
-  <h2>2DS / 3DS</h2>
+  <h2 data-i18n="wz_pl_3ds">2DS/3DS and Azahar</h2>
   <p><b data-i18n="wz_soon">Coming soon!</b> <span data-i18n="wz_soon_3ds">Hope you are ready for the 2DS/3DS Shroombrew shop!</span></p>
-  <p><span data-i18n="wz_line">Position in line:</span> 2</p>
-  <p class="wz-nav"><button data-go="platform" data-i18n="wz_back">Back</button></p>
-</div>
-</section>
-<section class="wz-step" data-step="melonds" style="display:none">
-<div class="box hero">
-  <h2>melonDS</h2>
-  <p><b data-i18n="wz_soon">Coming soon!</b> <span data-i18n="wz_soon_melonds">Hope you are ready for the DSi (melonDS) Shroombrew shop!</span></p>
-  <p><span data-i18n="wz_line">Position in line:</span> 3</p>
+  <p><span data-i18n="wz_line_emu">Emulator position in line:</span>&nbsp;1</p>
+  <p><span data-i18n="wz_line_con">Console position in line:</span>&nbsp;2</p>
   <p class="wz-nav"><button data-go="platform" data-i18n="wz_back">Back</button></p>
 </div>
 </section>
 <section class="wz-step" data-step="dsi" style="display:none">
 <div class="box hero">
-  <h2>DSi</h2>
+  <h2 data-i18n="wz_pl_dsi">DSi and melonDS</h2>
   <p><b data-i18n="wz_soon">Coming soon!</b> <span data-i18n="wz_soon_dsi">Hope you are ready for the DSi Shroombrew shop!</span></p>
-  <p><span data-i18n="wz_line">Position in line:</span> 4</p>
+  <p><span data-i18n="wz_line_emu">Emulator position in line:</span>&nbsp;3</p>
+  <p><span data-i18n="wz_line_con">Console position in line:</span>&nbsp;4</p>
   <p class="wz-nav"><button data-go="platform" data-i18n="wz_back">Back</button></p>
 </div>
 </section>
